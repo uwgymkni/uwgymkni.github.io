@@ -23,9 +23,9 @@ const STAND = (() => {
     },
     /* Nur der neue Stoff: zehn Stationen Integral (Station 2 mit sechs Schritten) und drei zur Normalverteilung */
     8(L) {
-      const z = LS.js('om-nv2-seen', {}), l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = [4, 4, 4, 4, 4, 4, 3];
-      const d = F.reduce((s, n, i) => s + min((((P[i + 1] || {}).d) || []).length, n), 0) + ['glocke', 'sigma', 'formel'].filter(k => z[k]).length;
-      return { d, n: 30, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
+      const l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = { 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 3, n1: 4, n2: 4, n3: 4, n4: 4, n5: 3 };
+      const d = Object.keys(F).reduce((s, k) => s + min(((P[k] || {}).d || []).length, F[k]), 0);
+      return { d, n: 46, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
     },
     M() {
       const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
