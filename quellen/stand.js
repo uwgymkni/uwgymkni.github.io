@@ -21,10 +21,12 @@ const STAND = (() => {
       const P = LS.js('om7-prog', {}); let l = null; Object.keys(P).forEach(k => { if (S7[k] && P[k].t && (!l || P[k].t > P[l].t)) l = k; });
       return { d: sum(Object.keys(S7).map(k => min(((P[k] || {}).d || []).length, S7[k][0]))), n: sum(Object.values(S7).map(s => s[0])), w: 'Schritten', t: l ? S7[l][1] : S7.poldiv[1], neu: !l, z: U[7] + (L ? '?lehrer' : '?schueler') + '#' + (l || 'poldiv') };
     },
+    /* Nur der neue Stoff: zehn Stationen Integral (Station 2 mit sechs Schritten) und drei zur Normalverteilung */
     8(L) {
-      const i = (LS.get('om-i3-visited') || '').split(',').filter(Boolean).length, z = Object.keys(LS.js('om-nv2-seen', {})).filter(k => k !== 'start').length, l = LS.js('om8-last-' + (L ? 'L' : 'S'), null);
-      const tf = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => LS.js('omlz-seen-t' + k, []).length).length;
-      return { d: min(i, 32) + min(z, 7) + tf, n: 48, w: 'Stationen', t: l && l.t ? l.t : 'Fläche = Weg', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'integral/flaeche-weg') };
+      const da = (LS.get('om-i3-visited') || '').split(','), z = LS.js('om-nv2-seen', {}), l = LS.js('om8-last-' + (L ? 'L' : 'S'), null);
+      const S = 'flaeche-weg ein-rechteck bestimmtes-integral dx-bedeutung experimentierflaeche vorzeichen nullstellen stammfunktion-grafisch stammfunktion-symbolisch plus-c akkumulation hauptsatz fb-minus-fa bestimmt-unbestimmt rechenwerkstatt potenzen weitere-funktionen trigonometrie spezielle-stammfunktion bedingungen flaeche-zwischen-graphen wissenschaft wirtschaft auto-motorrad typ2-speicherteich'.split(' ');
+      const d = S.filter(k => da.includes(k)).length + ['glocke', 'sigma', 'formel'].filter(k => z[k]).length + min((((LS.js('om8i-prog', {}).summen || {}).d) || []).length, 6);
+      return { d, n: S.length + 9, w: 'Schritten', t: l && l.t ? l.t : 'Fläche = Weg', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'integral/flaeche-weg') };
     },
     M() {
       const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
