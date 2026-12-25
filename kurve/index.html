@@ -74,10 +74,9 @@ const STAND = (() => {
     },
     /* Nur der neue Stoff: zehn Stationen Integral (Station 2 mit sechs Schritten) und drei zur Normalverteilung */
     8(L) {
-      const da = (LS.get('om-i3-visited') || '').split(','), z = LS.js('om-nv2-seen', {}), l = LS.js('om8-last-' + (L ? 'L' : 'S'), null);
-      const S = 'flaeche-weg ein-rechteck bestimmtes-integral dx-bedeutung experimentierflaeche vorzeichen nullstellen stammfunktion-grafisch stammfunktion-symbolisch plus-c akkumulation hauptsatz fb-minus-fa bestimmt-unbestimmt rechenwerkstatt potenzen weitere-funktionen trigonometrie spezielle-stammfunktion bedingungen flaeche-zwischen-graphen wissenschaft wirtschaft auto-motorrad typ2-speicherteich'.split(' ');
-      const d = S.filter(k => da.includes(k)).length + ['glocke', 'sigma', 'formel'].filter(k => z[k]).length + min((((LS.js('om8i-prog', {}).summen || {}).d) || []).length, 6);
-      return { d, n: S.length + 9, w: 'Schritten', t: l && l.t ? l.t : 'Fläche = Weg', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'integral/flaeche-weg') };
+      const z = LS.js('om-nv2-seen', {}), l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = [4, 4, 4, 4, 4, 4, 3];
+      const d = F.reduce((s, n, i) => s + min((((P[i + 1] || {}).d) || []).length, n), 0) + ['glocke', 'sigma', 'formel'].filter(k => z[k]).length;
+      return { d, n: 30, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
     },
     M() {
       const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
