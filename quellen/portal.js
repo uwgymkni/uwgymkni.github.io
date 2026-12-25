@@ -58,7 +58,7 @@
       }, rahmen: ['#view', '#fr'], innen: '.omhub-float{display:none!important}'
     },
     mathematik_7Kl: {
-      name: '7. Klasse', bild: '<path d="M7 21V8a5 5 0 0 1 10 0v13zM4 21h16"/><path d="M10 11l2 4 2-4"/>', heim: hin('start'),
+      name: '7. Klasse', bild: '<path d="M2 21c7 0 7-9 13-11"/><circle cx="15.500" cy="9.500" r="2.600" fill="currentColor"/><path d="M15.500 2.500v1.200M21.300 9.500h1.200M19.800 5.200l.900-.900M11.200 5.200l-.900-.900M19.800 13.800l.900.900"/>', heim: hin('start'),
       css: 'header.topbar{visibility:hidden}body.nar .rail{top:var(--pl)!important}',
       lies: function () {
         var o = modul(D), h = decodeURIComponent(location.hash.slice(1)), p = h.split('/'), zu = !h || p[0] === 'start', b = q('[data-a=beam]'), t = titel(D), f, C, v;
