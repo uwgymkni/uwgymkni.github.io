@@ -83,7 +83,7 @@
       css: 'header.top{visibility:hidden}.lbar3{padding-top:14px!important}.lbar3>.back,.lbar3>.ttl,.lbar3>.mod{visibility:hidden}.lbar3>.ci-n{position:relative;z-index:2147480100}',
       lies: function () {
         var s = pfad.split('/').pop() || 'index.html', h = location.hash.slice(1), L = q('.lbar3'), hh = q('header.top .hh b'), hb = q('[data-hell]'), bw = q('[data-beamer]'), R = D.documentElement, dk = !R.classList.contains('hell') && !R.classList.contains('beamer'), o = { bar: L || q('header.top'), grund: D.body, extra: [], zu: s === 'index.html' && !L };
-        var akt = s === 'grundkompetenzen.html' ? 0 : s === 'simulator.html' ? 2 : s === 'allgemeines.html' ? 4 : /^ueben/.test(h) ? 1 : 3;
+        var akt = s === 'grundkompetenzen.html' ? 0 : s === 'simulator.html' ? 2 : s === 'allgemeines.html' ? 4 : /^ueben/.test(h) ? 1 : s === 'probematura.html' ? 3 : -1;
         if (hb) o.farbe = [['Hell', !dk, dk && klick(hb)], ['Dunkel', dk, !dk && klick(R.classList.contains('beamer') ? bw : hb)]];
         if (bw) o.extra.push(['Für den Beamer, groß und hell', an(bw), klick(bw)]);
         if (hh) { o.stand = txt(hh) + ' von 36 Punkten'; o.standF = function () { location.href = 'grundkompetenzen.html#plan'; }; }
