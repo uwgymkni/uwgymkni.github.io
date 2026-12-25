@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
+<meta name="description" content="Mathematik für die Oberstufe am Gym Knittelfeld: 5. bis 8. Klasse und Matura auf einer Seite.">
+<meta name="theme-color" content="#BCD6E8">
+<title>Mathematik Oberstufe · Gym Knittelfeld</title>
+<link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png">
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(gabarito.woff2) format("woff2")}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{color:#17222E;font-family:Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #17222E;outline-offset:3px}
+#w{position:relative;width:100%;height:100dvh;min-height:600px;overflow:hidden;transition:background-color .7s;padding:env(safe-area-inset-top,0) 0 0}
+header{position:absolute;z-index:9;left:var(--r);right:var(--r);top:calc(24px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:nowrap;font-size:18px;line-height:1.2}
+header b{font-weight:700}
+.seg{display:flex;padding:4px;gap:2px;border-radius:26px;background:#fff}
+.seg button{border:0;height:44px;padding:0 16px;border-radius:22px;font-size:17px;font-weight:600;background:none}.seg button[aria-pressed=true]{background:#17222E;color:#fff}
+#kopf{position:absolute;z-index:8;left:var(--r)}
+h1{margin:0;font-weight:700;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+#kopf p{margin:12px 0 0;font-size:20px;line-height:1.35}
+#raff{margin-top:8px;border:0;background:none;padding:0;min-height:44px;font-size:18px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.kachel{position:absolute;transition:transform .45s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+.kachel img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.schild{position:absolute;left:56%;top:76.3%;transform-origin:0 0;transform:skewY(-26.6deg);line-height:1;font-weight:700;white-space:nowrap}
+.kachel button{position:absolute;left:11%;top:16%;width:78%;height:72%;border:0;padding:0;background:none;pointer-events:auto;clip-path:polygon(50% 0,100% 38%,100% 70%,50% 100%,0 70%,0 38%)}
+.kachel button:focus-visible{outline:none;background:rgba(255,255,255,.4)}
+#karte{position:absolute;z-index:8;right:var(--r)}
+#karte.neu{animation:auf .3s ease}@keyframes auf{from{opacity:.001;transform:translateY(8px)}}
+h2{margin:0;font-size:28px;line-height:1.1;font-weight:700;text-wrap:balance}
+#karte p{margin:6px 0 14px;font-size:18px;line-height:1.3}
+#los{display:flex;align-items:center;justify-content:center;min-height:60px;padding:8px 22px;border-radius:16px;background:#17222E;color:#fff;font-size:21px;line-height:1.15;font-weight:600;text-align:center;text-wrap:balance}
+#karte nav{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:14px;margin-top:4px}#karte nav a{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600}
+@media (max-width:559px){header{font-size:15px;top:calc(18px + env(safe-area-inset-top,0px))}.seg button{padding:0 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.kachel,#w{transition:none}#karte.neu{animation:none}}
+</style>
+</head>
+<body>
+<div id="w">
+  <header><div><b>Mathematik Oberstufe</b><br>Gym Knittelfeld</div><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="0">Ich lerne</button><button type="button" data-l="1">Ich unterrichte</button></div></header>
+  <div id="kopf"><h1>Vier Jahre Mathematik, Stück für Stück.</h1><p>Was sitzt, bekommt Farbe.</p><button id="raff" type="button"></button></div>
+  <div id="land"></div>
+  <section id="karte" aria-live="polite"><h2></h2><p></p><a id="los"></a><nav aria-label="Bereiche"></nav></section>
+</div>
+<script>
+(() => {
+'use strict';
+/* Lernstand der fünf Bereiche. Alle Module liegen unter derselben Adresse, deshalb kann diese Seite lesen, was sie im Browser speichern. */
+const STAND = (() => {
+  const B = /github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://uwgymkni.github.io';
+  const U = { 5: B + '/mathematik_5kl/', 6: B + '/mathematik_6Kl/mathematik6.html', 7: B + '/mathematik_7Kl/', 8: B + '/mathematik_8Kl/mathematik8.html', M: B + '/maturatrainer/' };
+  const S7 = {"poldiv":[4,"Polynomdivision"],"linfak":[4,"Linearfaktoren"],"imag":[4,"Die Zahl i"],"cmult":[5,"Multiplizieren heißt drehen"],"fundament":[4,"Jede Gleichung hat Lösungen"],"section":[5,"Section Control und Tacho"],"sekante":[5,"Sekante wird Tangente"],"pass":[4,"Steigung in Prozent"],"ablfkt":[4,"Die Ableitungsfunktion"],"potenz":[4,"Die Potenzregel"],"regeln":[4,"Ableitungsregeln"],"bewegung":[5,"Weg, Tempo, Beschleunigung"],"stratos":[4,"Sprung aus 39 Kilometern"],"extrem":[5,"Hoch- und Tiefpunkte"],"kruemmung":[4,"Krümmung und Lenkrad"],"wende":[3,"Der Wendepunkt im Alltag"],"new":[3,"Das NEW-Prinzip"],"werkstatt":[2,"Kurvendiskussion"],"schachtel":[4,"Die beste Schachtel"],"optim":[4,"Die sparsamste Dose"],"aufstellen":[4,"Funktionen aufstellen"],"zenon":[5,"Achilles und die Schildkröte"],"grenzwert":[5,"Beliebig nah"],"stetig":[5,"Ohne Absetzen"],"mikroskop":[4,"Das Funktionenmikroskop"],"sincos":[5,"Sinus und Cosinus"],"expln":[4,"eˣ und ln"],"kette":[5,"Kettenregel"],"zufallsgr":[5,"Das Glücksrad"],"erwartung":[5,"Erwartungswert"],"streuung":[4,"Streuung"],"bernoulli":[5,"Treffer oder daneben"],"binomial":[5,"Binomialverteilung"],"einsatz":[6,"Mindestens, höchstens"]}, SM = {"a":{"ag1-1":["AG 1.1","Zahlenmengen"],"ag1-2":["AG 1.2","Terme, Definitionsmengen, Äquivalenz"],"ag2-1":["AG 2.1","Formeln aufstellen und umformen"],"ag2-2":["AG 2.2","Lineare Gleichungen"],"ag2-3":["AG 2.3","Quadratische Gleichungen"],"ag2-4":["AG 2.4","Lineare Ungleichungen"],"ag2-5":["AG 2.5","Lineare Gleichungssysteme"],"ag3-1":["AG 3.1","Vektoren als Listen im Kontext"],"ag3-2":["AG 3.2","Punkte und Pfeile"],"ag3-3":["AG 3.3","Rechnen mit Vektoren"],"ag3-4":["AG 3.4","Geraden"],"ag3-5":["AG 3.5","Normalvektoren in der Ebene"],"ag4-1":["AG 4.1","Rechtwinkelige Dreiecke"],"ag4-2":["AG 4.2","Einheitskreis"],"fa1-1":["FA 1.1","Ist das eine Funktion?"],"fa1-2":["FA 1.2","Formel und Funktionstyp"],"fa1-3":["FA 1.3","Tabelle und Graph"],"fa1-4":["FA 1.4","Werte ermitteln und deuten"],"fa1-5":["FA 1.5","Eigenschaften von Funktionen"],"fa1-6":["FA 1.6","Schnittpunkte"],"fa1-7":["FA 1.7","Funktionen als Modelle"],"fa1-8":["FA 1.8","Mehrere Veränderliche"],"fa1-9":["FA 1.9","Überblick über Funktionstypen"],"fa2-1":["FA 2.1","Darstellungen wechseln"],"fa2-2":["FA 2.2","k und d ermitteln"],"fa2-3":["FA 2.3","Wirkung von k und d"],"fa2-4":["FA 2.4","Pro Schritt gleich viel"],"fa2-5":["FA 2.5","Passt ein lineares Modell?"],"fa2-6":["FA 2.6","Direkte Proportionalität"],"fa3-1":["FA 3.1","Formen nach der Hochzahl"],"fa3-2":["FA 3.2","Werte und Parameter ermitteln"],"fa3-3":["FA 3.3","Wirkung von a und b"],"fa3-4":["FA 3.4","Indirekte Proportionalität"],"fa4-1":["FA 4.1","Typische Verläufe"],"fa4-2":["FA 4.2","Tabelle und Graph"],"fa4-3":["FA 4.3","Funktionswerte und Argumentwerte"],"fa4-4":["FA 4.4","Grad und Anzahl der Stellen"],"fa5-1":["FA 5.1","Prozent und Faktor"],"fa5-2":["FA 5.2","Werte ermitteln"],"fa5-3":["FA 5.3","Wirkung von c und a"],"fa5-4":["FA 5.4","Pro Schritt mal a"],"fa5-5":["FA 5.5","Halbwertszeit und Verdoppelungszeit"],"fa5-6":["FA 5.6","Passt ein exponentielles Modell?"],"fa6-1":["FA 6.1","Allgemeine Sinusfunktion erkennen"],"fa6-2":["FA 6.2","Werte ermitteln"],"fa6-3":["FA 6.3","Wirkung von a und b"],"fa6-4":["FA 6.4","Periodizität"],"fa6-5":["FA 6.5","Cosinus als verschobener Sinus"],"fa6-6":["FA 6.6","Ableitungen"],"an1-1":["AN 1.1","Absolut, relativ, Faktor"],"an1-2":["AN 1.2","Von der Sekante zur Tangente"],"an1-3":["AN 1.3","Deuten im Kontext"],"an2-1":["AN 2.1","Ableitungsregeln"],"an3-1":["AN 3.1","Ableitungsfunktion und Stammfunktion"],"an3-2":["AN 3.2","Graph und Ableitungsgraph zuordnen"],"an3-3":["AN 3.3","Eigenschaften aus den Ableitungen"],"an4-1":["AN 4.1","Summe von Produkten"],"an4-2":["AN 4.2","Stammfunktion und Hauptsatz"],"an4-3":["AN 4.3","Das Integral deuten"],"ws1-1":["WS 1.1","Werte aus Darstellungen ablesen"],"ws1-2":["WS 1.2","Darstellungen erstellen und wechseln"],"ws1-3":["WS 1.3","Statistische Kennzahlen"],"ws1-4":["WS 1.4","Mittel oder Median?"],"ws2-1":["WS 2.1","Grundraum und Ereignisse"],"ws2-2":["WS 2.2","Relative Häufigkeit als Schätzwert"],"ws2-3":["WS 2.3","Laplace und Pfadregeln"],"ws2-4":["WS 2.4","Binomialkoeffizienten"],"ws3-1":["WS 3.1","Zufallsvariable und Erwartungswert"],"ws3-2":["WS 3.2","Die Binomialverteilung"],"ws3-3":["WS 3.3","Wann ist etwas binomialverteilt?"],"ws3-4":["WS 3.4","Die Normalverteilung"],"ws3-5":["WS 3.5","Intervalle und Quantile"],"t2-1":["T2.1","Wann ändert sich etwas am stärksten?"],"t2-2":["T2.2","Aus der Rate die Menge"],"t2-3":["T2.3","Parameter aus Bedingungen"],"t2-4":["T2.4","Wachstum aus zwei Werten"],"t2-5":["T2.5","Welches Zufallsmodell passt?"]},"k":["AG 1.1","AG 2.1","FA 2.2","WS 1.1","WS 1.3","AG 3.3","AG 3.4","AG 3.5","AG 4.1","AN 1.1","AN 1.3","AN 2.1","AN 3.3","FA 3.2","FA 5.5","AN 4.2","AN 4.3","WS 2.3","WS 3.1","WS 3.2","WS 3.4","WS 3.5"]};
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, js(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { } } };
+  /* Schritte je Kapitel im Schülermodul der 5. und 6. Klasse */
+  const N5 = { zahlenmengen: 19, terme: 21, funktionen: 19, mengen: 14, gleichungen: 14, quad: 48, trig: 51, vek: 35 }, N6 = { fun: 40, poly: 19, log: 16, exp: 41, trig: 21, mod: 16, vek: 24, vek3: 21, stat: 30 };
+  const T6 = { fun: 'Funktionen und Potenzen', poly: 'Polynomfunktionen', log: 'Logarithmus', exp: 'Exponentialfunktionen', trig: 'Sinus und Cosinus', mod: 'Gleichungen und Modelle', vek: 'Vektoren in der Ebene', vek3: 'Vektoren im Raum', stat: 'Daten und Zufall', lin: 'Liniennetz', ggb: 'GeoGebra' };
+  const min = (a, b) => Math.min(+a || 0, b), sum = a => a.reduce((x, y) => x + y, 0);
+  const lies = {
+    5(L) {
+      const d = sum(Object.keys(N5).map(k => min((LS.js('om5sum-' + k + '-S', [0]) || [0])[0], N5[k]))), l = LS.js(L ? 'om5-last-lehrer' : 'om5-last-schueler', null), t = l && String(l[1] || '').split(' · ').pop();
+      return { d, n: sum(Object.values(N5)), w: 'Schritten', t: t || 'Zahlenmengen', neu: !t, z: U[5] + (t ? l[0] : '#zahlenmengen/' + (L ? 'lehrer' : 'schueler')) };
+    },
+    6(L) {
+      const P = LS.js('om6-hub-prog-S', {}), l = LS.js('om6-hub-last-' + (L ? 'L' : 'S'), null), ok = l && T6[l.id];
+      return { d: sum(Object.keys(N6).map(k => min((P[k] || {}).d, N6[k]))), n: sum(Object.values(N6)), w: 'Schritten', t: ok ? (l.t && l.t !== 'Überblick' ? l.t : T6[l.id]) : T6.fun, neu: !ok, z: U[6] + (ok ? '#' + l.id + (l.h ? '/' + l.h : '') : '#fun') };
+    },
+    7(L) {
+      const P = LS.js('om7-prog', {}); let l = null; Object.keys(P).forEach(k => { if (S7[k] && P[k].t && (!l || P[k].t > P[l].t)) l = k; });
+      return { d: sum(Object.keys(S7).map(k => min(((P[k] || {}).d || []).length, S7[k][0]))), n: sum(Object.values(S7).map(s => s[0])), w: 'Schritten', t: l ? S7[l][1] : S7.poldiv[1], neu: !l, z: U[7] + (L ? '?lehrer' : '?schueler') + '#' + (l || 'poldiv') };
+    },
+    8(L) {
+      const i = (LS.get('om-i3-visited') || '').split(',').filter(Boolean).length, z = Object.keys(LS.js('om-nv2-seen', {})).filter(k => k !== 'start').length, l = LS.js('om8-last-' + (L ? 'L' : 'S'), null);
+      const tf = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(k => LS.js('omlz-seen-t' + k, []).length).length;
+      return { d: min(i, 32) + min(z, 7) + tf, n: 48, w: 'Stationen', t: l && l.t ? l.t : 'Fläche = Weg', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'integral/flaeche-weg') };
+    },
+    M() {
+      const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
+      return { d: SM.k.filter(k => g[k]).length, n: SM.k.length, w: 'Kernstationen', t: x ? SM.a[x][1] : 'Probematura', neu: !l, z: x ? U.M + 'grundkompetenzen.html#' + x : U.M + 'probematura.html' };
+    }
+  };
+  /* Die gewählte Ansicht gilt für alle Module, die eine haben */
+  const ansicht = L => { LS.set('portal.ansicht', L ? 'L' : 'S'); LS.set('om5-hub-mode', L ? 'lehrer' : 'schueler'); LS.set('om6-hub-mode', L ? 'L' : 'S'); LS.set('om8-mode', L ? 'L' : 'S'); };
+  const KL = ['5', '6', '7', '8', 'M'];
+  return { U, KL, LS, ansicht, lehrer: () => LS.get('portal.ansicht') === 'L', alle: L => KL.map(k => { const r = lies[k](L); r.d = Math.min(r.d, r.n); r.q = r.d / r.n; return r; }), klasse: () => Math.max(0, KL.indexOf(LS.get('portal.klasse') || '')), merke: (i, seite) => { LS.set('portal.klasse', KL[i]); LS.set('portal.start', seite); } };
+})();
+/* Türen neben dem großen Knopf */
+const TUER = [
+  [['Lernen', STAND.U[5]], ['Höhenmeter', STAND.U[5] + '#uebung/alle'], ['Probeschularbeit', STAND.U[5] + '#uebung/probe']],
+  [['Lernen', STAND.U[6]], ['Liniennetz', STAND.U[6] + '#lin'], ['Probeschularbeit', STAND.U[6] + '#lin/probe']],
+  [['Lernen', STAND.U[7]], ['Meilensteine', STAND.U[7] + '#via'], ['Probeschularbeit', STAND.U[7] + '#via/probe']],
+  [['Lernen', STAND.U[8]], ['Hüttentour', STAND.U[8] + '#huette'], ['Probeschularbeit', STAND.U[8] + '#huette/probe']],
+  [['Lernen', STAND.U.M + 'grundkompetenzen.html'], ['Simulator', STAND.U.M + 'simulator.html'], ['Probematura', STAND.U.M + 'probematura.html']]
+];
+
+const T = [
+  { name: '5. Klasse', b: 'berg', luft: '#BCD6E8', tinte: '#FFFFFF', motto: 'Acht Gipfel bis Juni.' },
+  { name: '6. Klasse', b: 'stadt', luft: '#B7C2DC', tinte: '#FFFFFF', motto: 'Nächster Halt: Matura.' },
+  { name: '7. Klasse', b: 'rom', luft: '#C6D6C9', tinte: '#4A3A1E', motto: 'Alle Wege führen zur Matura.' },
+  { name: '8. Klasse', b: 'wuerfel', luft: '#C9CDD4', tinte: '#FFFFFF', motto: 'Zwei Wege über den Rubikon.' },
+  { name: 'Matura', b: 'flug', luft: '#B4C3E0', tinte: '#FFFFFF', motto: 'Bitte anschnallen.' }
+];
+const $ = s => document.querySelector(s), w = $('#w'), kopf = $('#kopf'), karte = $('#karte'), raff = $('#raff'), ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+let L = STAND.lehrer(), i = STAND.klasse(), D = STAND.alle(L), zeit = 0, laeuft = false, raf = 0;
+T.forEach((t, n) => {
+  const k = document.createElement('div'); k.className = 'kachel'; k.innerHTML = '<img alt=""><img alt=""><span class="schild" aria-hidden="true"></span><button type="button"></button>';
+  const [g, f, s, b] = k.children; g.src = t.b + '-gips.webp'; f.src = t.b + '.webp'; s.textContent = t.name; b.onclick = () => { if (i === n) return; i = n; STAND.merke(i, 'welt'); lage(); text(true); };
+  Object.assign(t, { k, f, s, b });
+});
+$('#land').append(...T.map(t => t.k).reverse());
+/* Treppe aus fünf Stücken. Sichtbare Breite einer Kachel: 0,775 der Bildbreite */
+function lage() {
+  const W = w.clientWidth, H = w.clientHeight, handy = W < 560, hoch = !handy && W / H < 1.1, r = handy ? 18 : 36, q = handy ? .235 : hoch ? .3 : .402, f = handy ? .40 : hoch ? .43 : q * .5015;
+  const unten = handy ? 226 : 34, frei = H - unten - (handy ? 178 : hoch ? 96 : 84), s = Math.min((W - 2 * r) / (.775 + 4 * q), frei / (.868 - (hoch || handy ? .17 : .20) + 4 * f)), dx = (W - 2 * r - .775 * s) / 4;
+  w.style.setProperty('--r', r + 'px'); w.style.backgroundColor = T[i].luft; $('meta[name=theme-color]').content = T[i].luft;
+  kopf.style.top = `calc(${handy ? 88 : 104}px + env(safe-area-inset-top,0px))`; kopf.style.width = handy ? '236px' : hoch ? '400px' : Math.min(620, W * .5) + 'px'; $('h1').style.fontSize = (handy ? 29 : hoch ? 46 : Math.max(38, Math.min(64, W * .0425))) + 'px';
+  karte.style.width = handy ? 'calc(100% - 36px)' : hoch ? '370px' : '360px'; karte.style.bottom = `calc(${handy ? 12 : 28}px + env(safe-area-inset-bottom,0px))`;
+  T.forEach((t, n) => { Object.assign(t.k.style, { width: s + 'px', height: s + 'px', left: r - .1126 * s + n * dx + 'px', top: H - unten - .868 * s - n * f * s + 'px', transform: n === i ? `translateY(${-s * .045}px)` : 'none' }); t.s.style.fontSize = Math.max(11, s * .043) + 'px'; t.b.setAttribute('aria-pressed', String(n === i)); });
+  farbe();
+}
+/* Farbe steigt von unten. Der Zeitraffer füllt die Jahre der Reihe nach. Beim Unterrichten ist alles bunt. */
+function farbe() {
+  T.forEach((t, n) => { const c = L ? 1 : D[n].q + (1 - D[n].q) * Math.max(0, Math.min(1, zeit * 5 - n)), v = 12 + c * 79; t.s.style.color = c > .14 ? t.tinte : '#4B5661'; const m = c <= .001 ? 'linear-gradient(transparent,transparent)' : c >= .999 ? 'none' : `linear-gradient(to top,#000 ${v}%,transparent ${v + 5}%)`; t.f.style.webkitMaskImage = m; t.f.style.maskImage = m; t.b.setAttribute('aria-label', t.name + (L ? '' : `, ${D[n].d} von ${D[n].n} ${D[n].w}`)); });
+}
+function text(neu) {
+  const t = T[i], d = D[i]; karte.querySelector('h2').textContent = t.motto; const p = karte.querySelector('p'); p.hidden = L; p.textContent = d.d ? `${d.d} von ${d.n} ${d.w} geschafft` : 'Noch unberührt'; p.style.marginBottom = '14px'; karte.querySelector('h2').style.marginBottom = L ? '14px' : '';
+  const a = $('#los'); a.href = d.z; a.textContent = (L ? 'Zeigen: ' : d.neu ? 'Anfangen: ' : 'Weiter: ') + d.t; a.onclick = geh;
+  const nav = karte.querySelector('nav'); nav.textContent = ''; TUER[i].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = i === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = geh; nav.append(b); });
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === '1') === L))); raff.hidden = L; raff.textContent = laeuft ? 'Zurück zu heute' : 'Vier Jahre im Zeitraffer';
+  if (neu) { karte.classList.remove('neu'); void karte.offsetWidth; karte.classList.add('neu'); }
+}
+function geh() { STAND.ansicht(L); STAND.merke(i, 'welt'); }
+function raffer(an, danach) {
+  cancelAnimationFrame(raf); laeuft = an; const von = zeit, bis = an ? 1 : 0, dauer = ruhig.matches ? 1 : an ? 5200 : 900, t0 = performance.now(); text();
+  const f = t => { const q = Math.max(0, Math.min(1, (t - t0) / dauer)); zeit = von + (bis - von) * (an ? q : q * (2 - q)); farbe(); if (q < 1) raf = requestAnimationFrame(f); else if (danach) danach(); }; raf = requestAnimationFrame(f);
+}
+raff.onclick = () => raffer(!laeuft);
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === '1'; STAND.ansicht(L); D = STAND.alle(L); laeuft = false; zeit = 0; cancelAnimationFrame(raf); lage(); text(true); });
+addEventListener('resize', lage); addEventListener('pageshow', e => { if (e.persisted) { D = STAND.alle(L); lage(); text(); } });
+lage(); text();
+/* Beim allerersten Besuch einmal zeigen, was hier wachsen kann */
+if (!L && !D.some(d => d.d) && !STAND.LS.get('portal.welt') && !ruhig.matches) { STAND.LS.set('portal.welt', '1'); Promise.all(T.map(t => t.f.decode().catch(() => { }))).then(() => raffer(true, () => setTimeout(() => { if (laeuft) raffer(false); }, 1400))); }
+})();
+</script>
+</body>
+</html>

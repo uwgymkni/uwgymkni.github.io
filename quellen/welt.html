@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
+<meta name="description" content="Mathematik für die Oberstufe am Gym Knittelfeld: 5. bis 8. Klasse und Matura auf einer Seite.">
+<meta name="theme-color" content="#BCD6E8">
+<title>Mathematik Oberstufe · Gym Knittelfeld</title>
+<link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png">
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(gabarito.woff2) format("woff2")}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{color:#17222E;font-family:Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid #17222E;outline-offset:3px}
+#w{position:relative;width:100%;height:100dvh;min-height:600px;overflow:hidden;transition:background-color .7s;padding:env(safe-area-inset-top,0) 0 0}
+header{position:absolute;z-index:9;left:var(--r);right:var(--r);top:calc(24px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:nowrap;font-size:18px;line-height:1.2}
+header b{font-weight:700}
+.seg{display:flex;padding:4px;gap:2px;border-radius:26px;background:#fff}
+.seg button{border:0;height:44px;padding:0 16px;border-radius:22px;font-size:17px;font-weight:600;background:none}.seg button[aria-pressed=true]{background:#17222E;color:#fff}
+#kopf{position:absolute;z-index:8;left:var(--r)}
+h1{margin:0;font-weight:700;line-height:1.02;letter-spacing:-.015em;text-wrap:balance}
+#kopf p{margin:12px 0 0;font-size:20px;line-height:1.35}
+#raff{margin-top:8px;border:0;background:none;padding:0;min-height:44px;font-size:18px;font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.kachel{position:absolute;transition:transform .45s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+.kachel img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.schild{position:absolute;left:56%;top:76.3%;transform-origin:0 0;transform:skewY(-26.6deg);line-height:1;font-weight:700;white-space:nowrap}
+.kachel button{position:absolute;left:11%;top:16%;width:78%;height:72%;border:0;padding:0;background:none;pointer-events:auto;clip-path:polygon(50% 0,100% 38%,100% 70%,50% 100%,0 70%,0 38%)}
+.kachel button:focus-visible{outline:none;background:rgba(255,255,255,.4)}
+#karte{position:absolute;z-index:8;right:var(--r)}
+#karte.neu{animation:auf .3s ease}@keyframes auf{from{opacity:.001;transform:translateY(8px)}}
+h2{margin:0;font-size:28px;line-height:1.1;font-weight:700;text-wrap:balance}
+#karte p{margin:6px 0 14px;font-size:18px;line-height:1.3}
+#los{display:flex;align-items:center;justify-content:center;min-height:60px;padding:8px 22px;border-radius:16px;background:#17222E;color:#fff;font-size:21px;line-height:1.15;font-weight:600;text-align:center;text-wrap:balance}
+#karte nav{display:flex;flex-wrap:wrap;justify-content:space-between;column-gap:14px;margin-top:4px}#karte nav a{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600}
+@media (max-width:559px){header{font-size:15px;top:calc(18px + env(safe-area-inset-top,0px))}.seg button{padding:0 10px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.kachel,#w{transition:none}#karte.neu{animation:none}}
+</style>
+</head>
+<body>
+<div id="w">
+  <header><div><b>Mathematik Oberstufe</b><br>Gym Knittelfeld</div><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="0">Ich lerne</button><button type="button" data-l="1">Ich unterrichte</button></div></header>
+  <div id="kopf"><h1>Vier Jahre Mathematik, Stück für Stück.</h1><p>Was sitzt, bekommt Farbe.</p><button id="raff" type="button"></button></div>
+  <div id="land"></div>
+  <section id="karte" aria-live="polite"><h2></h2><p></p><a id="los"></a><nav aria-label="Bereiche"></nav></section>
+</div>
+<script>
+(() => {
+'use strict';
+/*STAND*/
+const T = [
+  { name: '5. Klasse', b: 'berg', luft: '#BCD6E8', tinte: '#FFFFFF', motto: 'Acht Gipfel bis Juni.' },
+  { name: '6. Klasse', b: 'stadt', luft: '#B7C2DC', tinte: '#FFFFFF', motto: 'Nächster Halt: Matura.' },
+  { name: '7. Klasse', b: 'rom', luft: '#C6D6C9', tinte: '#4A3A1E', motto: 'Alle Wege führen zur Matura.' },
+  { name: '8. Klasse', b: 'wuerfel', luft: '#C9CDD4', tinte: '#FFFFFF', motto: 'Zwei Wege über den Rubikon.' },
+  { name: 'Matura', b: 'flug', luft: '#B4C3E0', tinte: '#FFFFFF', motto: 'Bitte anschnallen.' }
+];
+const $ = s => document.querySelector(s), w = $('#w'), kopf = $('#kopf'), karte = $('#karte'), raff = $('#raff'), ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+let L = STAND.lehrer(), i = STAND.klasse(), D = STAND.alle(L), zeit = 0, laeuft = false, raf = 0;
+T.forEach((t, n) => {
+  const k = document.createElement('div'); k.className = 'kachel'; k.innerHTML = '<img alt=""><img alt=""><span class="schild" aria-hidden="true"></span><button type="button"></button>';
+  const [g, f, s, b] = k.children; g.src = t.b + '-gips.webp'; f.src = t.b + '.webp'; s.textContent = t.name; b.onclick = () => { if (i === n) return; i = n; STAND.merke(i, 'welt'); lage(); text(true); };
+  Object.assign(t, { k, f, s, b });
+});
+$('#land').append(...T.map(t => t.k).reverse());
+/* Treppe aus fünf Stücken. Sichtbare Breite einer Kachel: 0,775 der Bildbreite */
+function lage() {
+  const W = w.clientWidth, H = w.clientHeight, handy = W < 560, hoch = !handy && W / H < 1.1, r = handy ? 18 : 36, q = handy ? .235 : hoch ? .3 : .402, f = handy ? .40 : hoch ? .43 : q * .5015;
+  const unten = handy ? 226 : 34, frei = H - unten - (handy ? 178 : hoch ? 96 : 84), s = Math.min((W - 2 * r) / (.775 + 4 * q), frei / (.868 - (hoch || handy ? .17 : .20) + 4 * f)), dx = (W - 2 * r - .775 * s) / 4;
+  w.style.setProperty('--r', r + 'px'); w.style.backgroundColor = T[i].luft; $('meta[name=theme-color]').content = T[i].luft;
+  kopf.style.top = `calc(${handy ? 88 : 104}px + env(safe-area-inset-top,0px))`; kopf.style.width = handy ? '236px' : hoch ? '400px' : Math.min(620, W * .5) + 'px'; $('h1').style.fontSize = (handy ? 29 : hoch ? 46 : Math.max(38, Math.min(64, W * .0425))) + 'px';
+  karte.style.width = handy ? 'calc(100% - 36px)' : hoch ? '370px' : '360px'; karte.style.bottom = `calc(${handy ? 12 : 28}px + env(safe-area-inset-bottom,0px))`;
+  T.forEach((t, n) => { Object.assign(t.k.style, { width: s + 'px', height: s + 'px', left: r - .1126 * s + n * dx + 'px', top: H - unten - .868 * s - n * f * s + 'px', transform: n === i ? `translateY(${-s * .045}px)` : 'none' }); t.s.style.fontSize = Math.max(11, s * .043) + 'px'; t.b.setAttribute('aria-pressed', String(n === i)); });
+  farbe();
+}
+/* Farbe steigt von unten. Der Zeitraffer füllt die Jahre der Reihe nach. Beim Unterrichten ist alles bunt. */
+function farbe() {
+  T.forEach((t, n) => { const c = L ? 1 : D[n].q + (1 - D[n].q) * Math.max(0, Math.min(1, zeit * 5 - n)), v = 12 + c * 79; t.s.style.color = c > .14 ? t.tinte : '#4B5661'; const m = c <= .001 ? 'linear-gradient(transparent,transparent)' : c >= .999 ? 'none' : `linear-gradient(to top,#000 ${v}%,transparent ${v + 5}%)`; t.f.style.webkitMaskImage = m; t.f.style.maskImage = m; t.b.setAttribute('aria-label', t.name + (L ? '' : `, ${D[n].d} von ${D[n].n} ${D[n].w}`)); });
+}
+function text(neu) {
+  const t = T[i], d = D[i]; karte.querySelector('h2').textContent = t.motto; const p = karte.querySelector('p'); p.hidden = L; p.textContent = d.d ? `${d.d} von ${d.n} ${d.w} geschafft` : 'Noch unberührt'; p.style.marginBottom = '14px'; karte.querySelector('h2').style.marginBottom = L ? '14px' : '';
+  const a = $('#los'); a.href = d.z; a.textContent = (L ? 'Zeigen: ' : d.neu ? 'Anfangen: ' : 'Weiter: ') + d.t; a.onclick = geh;
+  const nav = karte.querySelector('nav'); nav.textContent = ''; TUER[i].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = i === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = geh; nav.append(b); });
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === '1') === L))); raff.hidden = L; raff.textContent = laeuft ? 'Zurück zu heute' : 'Vier Jahre im Zeitraffer';
+  if (neu) { karte.classList.remove('neu'); void karte.offsetWidth; karte.classList.add('neu'); }
+}
+function geh() { STAND.ansicht(L); STAND.merke(i, 'welt'); }
+function raffer(an, danach) {
+  cancelAnimationFrame(raf); laeuft = an; const von = zeit, bis = an ? 1 : 0, dauer = ruhig.matches ? 1 : an ? 5200 : 900, t0 = performance.now(); text();
+  const f = t => { const q = Math.max(0, Math.min(1, (t - t0) / dauer)); zeit = von + (bis - von) * (an ? q : q * (2 - q)); farbe(); if (q < 1) raf = requestAnimationFrame(f); else if (danach) danach(); }; raf = requestAnimationFrame(f);
+}
+raff.onclick = () => raffer(!laeuft);
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === '1'; STAND.ansicht(L); D = STAND.alle(L); laeuft = false; zeit = 0; cancelAnimationFrame(raf); lage(); text(true); });
+addEventListener('resize', lage); addEventListener('pageshow', e => { if (e.persisted) { D = STAND.alle(L); lage(); text(); } });
+lage(); text();
+/* Beim allerersten Besuch einmal zeigen, was hier wachsen kann */
+if (!L && !D.some(d => d.d) && !STAND.LS.get('portal.welt') && !ruhig.matches) { STAND.LS.set('portal.welt', '1'); Promise.all(T.map(t => t.f.decode().catch(() => { }))).then(() => raffer(true, () => setTimeout(() => { if (laeuft) raffer(false); }, 1400))); }
+})();
+</script>
+</body>
+</html>
