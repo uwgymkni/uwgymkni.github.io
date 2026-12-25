@@ -67,7 +67,7 @@
         if (zu) return leer(o, { zu: 1, liste: null });
         try { C = CHAPS; f = p[0].slice(0, 2) === 'k-' ? p[0].slice(2) : (ST.filter(function (s) { return s.id === p[0]; })[0] || {}).ch; } catch (e) { }
         if (f) { v = VIAE.filter(function (x) { return x.ch === f; })[0]; C = C.filter(function (c) { return c.id === f; })[0]; o.ober = C ? C.title : ''; if (p[0].slice(0, 2) === 'k-') t = 'Überblick'; if (v) o.quer = ['Üben', hin('via/tr/v-' + v.id)]; }
-        else if (p[0] === 'via') { var u; try { if (/^(u|e)$/.test(p[1])) u = vukOf(p[2]).via; if (p[1] === 'tr') u = (vukOf(p[2]) || {}).via || p[2].slice(2); v = viaOf(u); } catch (e) { } t = 'Meilensteine'; if (v) o.quer = ['Erklären', hin('k-' + v.ch)]; }
+        else if (p[0] === 'via') { var u; try { if (/^(u|e)$/.test(p[1])) u = vukOf(p[2]).via; if (p[1] === 'tr') u = (vukOf(p[2]) || {}).via || p[2].slice(2); v = viaOf(u); } catch (e) { } t = 'Dunkelkammer'; if (v) o.quer = ['Erklären', hin('k-' + v.ch)]; }
         return leer(o, { titel: t });
       }
     },

@@ -41,7 +41,7 @@ const STAND = (() => {
 const TUER = [
   [['Lernen', STAND.U[5]], ['Höhenmeter', STAND.U[5] + '#uebung/alle'], ['Probeschularbeit', STAND.U[5] + '#uebung/probe']],
   [['Lernen', STAND.U[6]], ['Liniennetz', STAND.U[6] + '#lin'], ['Probeschularbeit', STAND.U[6] + '#lin/probe']],
-  [['Lernen', STAND.U[7]], ['Meilensteine', STAND.U[7] + '#via'], ['Probeschularbeit', STAND.U[7] + '#via/probe']],
+  [['Lernen', STAND.U[7]], ['Dunkelkammer', STAND.U[7] + '#via'], ['Probeschularbeit', STAND.U[7] + '#via/probe']],
   [['Lernen', STAND.U[8]], ['Hüttentour', STAND.U[8] + '#huette'], ['Probeschularbeit', STAND.U[8] + '#huette/probe']],
   [['Lernen', STAND.U.M + 'grundkompetenzen.html'], ['Simulator', STAND.U.M + 'simulator.html'], ['Probematura', STAND.U.M + 'probematura.html']]
 ];
