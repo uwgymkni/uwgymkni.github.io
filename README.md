@@ -18,3 +18,14 @@ Die Module liegen in eigenen Repositories (`mathematik_5kl`, `mathematik_6Kl`, `
 - Schriften kommen aus `schriften/schriften.css`, nie von fonts.googleapis.com: `<link rel="stylesheet" href="https://uwgymkni.github.io/schriften/schriften.css">`.
 - Vorschaubilder von YouTube und das GeoGebra-Skript nicht beim Öffnen laden, sondern erst nach einem Tipp.
 - Kommt ein neuer fremder Dienst dazu oder werden Eingaben gespeichert, gehört das in `impressum/index.html`.
+
+## Unterstufe
+
+`unterstufe/` ist die eigene Startseite für die 1. bis 4. Klasse („Tag und Nacht“). Sie ist von der Oberstufe getrennt.
+
+- 1. Klasse: Repositories `rechnen` (Lernen) und `zahlenwald` (Üben)
+- 2. bis 4. Klasse: Ordner `unterstufe/2-lernen/`, `2-ueben/` bis `4-ueben/`, je eine fertige Datei
+- Neues Modul einsetzen: `python3 quellen/unterstufe.py 2-lernen fertig.html`. Das fügt die Zeile für `unterstufe/modul.js` an und bricht ab, wenn die Datei beim Öffnen etwas Fremdes laden würde.
+- `unterstufe/modul.js` setzt in den Modulen „Alle Klassen“, „Zum Üben“ oder „Zum Lernen“ und das Impressum. In `rechnen` und `zahlenwald` steht dafür die Zeile `<script src="https://uwgymkni.github.io/unterstufe/modul.js" defer></script>` vor `</body>`.
+- Ändert sich die Zahl der Stationen in einem Modul, in `unterstufe/index.html` bei `T` nachziehen.
+- Test: alle Repositories unter einer Adresse bereitstellen, dann `python3 quellen/unterstufe_test.py http://127.0.0.1:8791`

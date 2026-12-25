@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe 1–4">
+<meta name="description" content="Mathematik für die Unterstufe am Gym Knittelfeld: 1. bis 4. Klasse, Lernen und Üben auf einer Seite.">
+<meta name="theme-color" content="#BEDEF0">
+<title>Mathematik Unterstufe · Gym Knittelfeld</title>
+<link rel="icon" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png">
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(gabarito.woff2) format("woff2")}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{color:#17222E;font-family:Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
+a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:5px}
+button{font:inherit;color:inherit;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+#w{--sab:env(safe-area-inset-bottom,0px);--sat:env(safe-area-inset-top,0px);position:relative;width:100%;height:100vh;height:100dvh;min-height:640px;overflow:hidden}
+#sterne{position:absolute;inset:0}
+header{position:absolute;z-index:9;left:var(--r);right:var(--r);top:calc(22px + var(--sat));display:flex;justify-content:space-between;align-items:center;gap:12px;white-space:nowrap;font-size:18px;line-height:1.2}
+.seg{display:flex;padding:4px;gap:2px;border-radius:26px;background:#fff;color:#17222E}
+.seg button{border:0;height:44px;padding:0 16px;border-radius:22px;font-size:17px;font-weight:600;background:none}.seg button[aria-pressed=true]{background:#17222E;color:#fff}
+#kopf{position:absolute;z-index:8;left:var(--r)}
+h1{margin:0;font-weight:700;line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
+#kopf p{margin:10px 0 0;font-size:19px;line-height:1.35}
+#bahn{position:relative;height:60px;margin-top:16px}
+#bahn>div{position:absolute}
+.rinne{inset:6px 0;border-radius:24px}
+.wort{display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:600}
+#kugel{top:0;width:60px;height:60px;border-radius:30px;box-shadow:0 6px 16px rgba(10,16,50,.28);overflow:hidden}
+#kugel div{position:absolute;top:-7px;width:54px;height:54px;border-radius:27px}
+#bahn input{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;margin:0;background:none;cursor:grab;touch-action:pan-y}
+#bahn input::-webkit-slider-thumb{-webkit-appearance:none;width:64px;height:60px;background:none}
+#bahn input::-moz-range-thumb{width:64px;height:60px;border:0;background:none}
+#bahn input:focus-visible{outline:3px solid currentColor;outline-offset:5px;border-radius:36px}
+.kachel{position:absolute;transition:transform .45s cubic-bezier(.2,.9,.25,1);pointer-events:none}
+.kachel img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.schild{position:absolute;left:56.5%;top:82.3%;transform-origin:0 0;transform:skewY(-26.6deg);line-height:1;font-weight:700;white-space:nowrap}
+.kachel button{position:absolute;left:13%;top:30%;width:74%;height:59%;border:0;padding:0;background:none;pointer-events:auto;clip-path:polygon(30% 0,70% 0,100% 45%,100% 66%,50% 100%,0 66%,0 45%)}
+.kachel button:focus-visible{outline:none;background:rgba(255,255,255,.35)}
+#karte{position:absolute;z-index:8;right:var(--r);display:flex;flex-direction:column;gap:9px}
+h2{margin:0;font-size:26px;line-height:1.1;font-weight:700}
+.tuer{display:flex;align-items:center;gap:11px;min-height:62px;padding:6px 16px 6px 13px;border-radius:18px}.tuer:hover{text-decoration:none}
+.tuer svg{flex:none}.tuer>span{flex:1;min-width:0}.tuer b{display:block;font-size:21px;line-height:1.15;font-weight:700}.tuer small{display:block;font-size:var(--u);line-height:1.25}
+.tuer i{flex:none;font-style:normal;font-size:16px;font-weight:600;line-height:1.2;text-align:right;white-space:nowrap}
+#karte nav{display:flex;justify-content:space-between;gap:12px}#karte nav a{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}
+footer{position:absolute;z-index:9;left:var(--r);right:var(--r);bottom:calc(2px + var(--sab));display:flex;gap:24px;font-size:15px;white-space:nowrap;pointer-events:none}
+footer>*{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:4px}
+dialog{width:min(460px,calc(100% - 36px));border:0;padding:24px 26px 14px;border-radius:24px;background:#fff;color:#17222E;box-shadow:0 24px 60px rgba(8,12,40,.4)}dialog::backdrop{background:rgba(8,12,40,.35)}
+dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;background:none;padding:0;min-height:48px;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+@media (max-width:559px){header{font-size:14px}.seg button{padding:0 9px;font-size:13px}footer{font-size:14px;justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){.kachel{transition:none}}
+</style>
+</head>
+<body>
+<div id="w">
+  <svg id="sterne" aria-hidden="true" width="100%" height="100%"></svg>
+  <header><div><b>Mathematik Unterstufe</b><br>Gym Knittelfeld</div><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="">Ich lerne</button><button type="button" data-l="l">Ich unterrichte</button></div></header>
+  <div id="kopf"><h1>Am Tag lernen,<br>in der Nacht üben.</h1><p>Was sitzt, bekommt Farbe. Was geübt ist, leuchtet.</p>
+    <div id="bahn"><div class="rinne"></div><div class="wort" style="inset:0 28px 0 76px" aria-hidden="true">Zieh die Sonne weg</div><div class="wort" style="inset:0 76px 0 28px" aria-hidden="true">Zieh den Mond weg</div><div id="kugel"><div></div></div><input type="range" min="0" max="100" value="0" aria-label="Tag oder Nacht"></div>
+  </div>
+  <div id="land"></div>
+  <section id="karte" aria-live="polite"><h2></h2>
+    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></svg><span><b></b><small></small></span><i></i></a>
+    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M27 25.5A13 13 0 0 1 16 6a14 14 0 1 0 17 17.5 12 12 0 0 1-6 2z"/></svg><span><b>Üben</b><small></small></span><i></i></a>
+    <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a href="/">Ab der 5. Klasse</a></nav>
+  </section>
+  <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Was merkt sich die Seite?</button></footer>
+</div>
+<dialog aria-labelledby="mt"><h2 id="mt">Was merkt sich die Seite?</h2>
+  <p>Was du schon geschafft hast. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht.</p>
+  <p>Du brauchst keinen Namen und kein Passwort. Löschst du die Websitedaten im Browser, fängst du von vorne an.</p>
+  <p>Damit die Seite zu dir kommt, sieht die Firma GitHub die Internetadresse deines Geräts.</p>
+  <form method="dialog"><button>Alles klar</button></form></dialog>
+<script>
+(() => {
+'use strict';
+const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
+const lies = k => { try { return JSON.parse(LS.get(k)) || {}; } catch (e) { return {}; } }, st = d => Object.values(d.st || {}), erf = d => st(d).filter(x => x.e).length, licht = d => st(d).reduce((a, x) => a + (x.l || []).reduce((p, q) => p + q, 0), 0);
+/* l: Lernen, u: Üben. z: Ziel, s: Schlüssel im Speicher, n: wie viel es gibt, e: was gezählt wird, f: Zählung wie im Modul, m: Modul kennt „Vorführen“, a: Seite für Lehrkräfte.
+   Ändert sich die Zahl der Stationen in einem Modul, hier nachziehen. oben: wie weit das Bauwerk im Bild hinaufreicht */
+const T = [
+  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: 170, e: 'Seiten', f: d => d.length || 0 }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
+  { name: '2. Klasse', b: 'koloss', oben: .09, luft: [205, 200, 228], l: { t: 'Der Koloss von Ungefähr', z: '2-lernen/', s: 'om-koloss-2-v2', n: 44, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Nachtschicht im Koloss', z: '2-ueben/', s: 'om-nachtschicht-2-v1', n: 55, e: 'Murksen', f: d => st(d).filter(x => x.s).length } },
+  { name: '3. Klasse', b: 'museum', oben: .02, luft: [178, 222, 224], l: { t: 'Der umgekehrte Einbruch', z: '3-lernen/', s: 'om-elster-3-v1', n: 47, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Mehr Licht!', z: '3-ueben/', s: 'om-licht-3-v1', n: 180, e: 'Lampen', f: licht, a: '#lehr' } },
+  { name: '4. Klasse', b: 'stadt4', oben: .29, luft: [246, 216, 150], l: { t: 'Würfelstadt', z: '4-lernen/', s: 'om-hotel-4-v1', n: 44, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Glück auf!', z: '4-ueben/', s: 'om-bergwerk-4-v1', n: 165, e: 'Flözen', f: licht, a: '#lehr' } }
+];
+const stand = x => { let d = 0; try { d = Math.min(x.n, x.f(lies(x.s))); } catch (e) { } x.d = d; x.q = d / x.n; };
+const $ = s => document.querySelector(s), w = $('#w'), karte = $('#karte'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const NACHT = [22, 27, 66], mix = (a, b, q) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * q)).join(',')})`;
+let L = LS.get('om-unter-ansicht') === 'l', i = 0, v = 0, schau = 0, raf = 0, zeit = 0;
+/* Aus einem Modul zurück: #2-nacht heißt 2. Klasse bei Nacht */
+function adresse() { const m = location.hash.match(/^#([1-4])(?:-(tag|nacht))?$/); i = (m ? +m[1] : +LS.get('om-unter-klasse') || 1) - 1; if (!T[i]) i = 0; if (m && m[2]) v = m[2] === 'nacht' ? 1 : 0; }
+let z0 = 7; const zuf = () => (z0 = z0 * 16807 % 2147483647) / 2147483647;
+$('#sterne').innerHTML = Array.from({ length: 90 }, () => `<circle cx="${(zuf() * 100).toFixed(2)}%" cy="${(zuf() * 78).toFixed(2)}%" r="${(.8 + zuf() * 1.5).toFixed(2)}" fill="#FFF3CF"/>`).join('');
+T.forEach((t, n) => {
+  const k = document.createElement('div'); k.className = 'kachel'; k.innerHTML = '<img alt=""><img alt=""><img alt=""><img alt=""><span class="schild" aria-hidden="true"></span><button type="button"></button>';
+  [...k.children].slice(0, 4).forEach((g, j) => { g.src = `bilder/${t.b}_${['gips', 'tag', 'aus', 'an'][j]}.webp`; });
+  Object.assign(t, { k, c: [...k.children] }); t.c[4].textContent = t.name; t.c[5].onclick = () => { i = n; LS.set('om-unter-klasse', n + 1); lage(); };
+});
+$('#land').append(...T.map(t => t.k).reverse());
+const maske = (el, c, o) => { const p = 10 + c * (90 - o * 100), m = c <= .001 ? 'linear-gradient(transparent,transparent)' : c >= .999 ? 'none' : `linear-gradient(to top,#000 ${p}%,transparent ${p + 5}%)`; el.style.webkitMaskImage = m; el.style.maskImage = m; };
+let bB = 320;
+function lage() {
+  const W = w.clientWidth, H = w.clientHeight, handy = W < 560, hoch = !handy && W / H < 1.1, r = handy ? 18 : 36, q = handy ? .33 : hoch ? .4 : .41, f = q * (handy ? .72 : hoch ? .62 : .5015), unten = handy ? 286 : hoch ? 340 : H > 760 ? 36 : 62;
+  const s = Math.min((W - 2 * r) / (.74 + 3 * q), (H - unten - (handy ? 214 : hoch ? 230 : 84)) / (.876 + 2 * f)), dx = (W - 2 * r - .74 * s) / 3, ko = $('#kopf').style;
+  w.style.setProperty('--r', r + 'px'); w.style.setProperty('--u', W > 1100 || hoch ? '16px' : '15px');
+  ko.top = `calc(${handy ? 82 : hoch || H > 760 ? 96 : 84}px + var(--sat))`; ko.width = handy ? W - 2 * r + 'px' : hoch ? '460px' : Math.min(470, W * .4) + 'px'; $('h1').style.fontSize = (handy ? 27 : hoch ? 46 : Math.max(34, Math.min(48, W * .04))) + 'px'; $('#kopf p').hidden = handy || !hoch && H <= 760;
+  bB = handy ? W - 2 * r : 320; $('#bahn').style.width = bB + 'px';
+  karte.style.width = handy || hoch ? `calc(100% - ${2 * r}px)` : Math.min(380, W * .335) + 'px'; karte.style.bottom = `calc(${handy ? 44 : hoch ? 60 : 14}px + var(--sab))`; $('h2').style.fontSize = H > 760 ? '' : '23px';
+  T.forEach((t, n) => { Object.assign(t.k.style, { width: s + 'px', height: s + 'px', left: r - .13 * s + n * dx + 'px', top: H - unten - .896 * s - n * f * s + 'px', transform: n === i ? `translateY(${-s * .04}px)` : 'none' }); t.c[4].style.fontSize = Math.max(11, s * .046) + 'px'; t.c[5].setAttribute('aria-pressed', String(n === i)); });
+  farbe(); text();
+}
+/* v: 0 Tag, 1 Nacht. schau: beim ersten Besuch kurz alles in Farbe */
+function farbe() {
+  const dunkel = v > .5, voll = L ? 1 : schau, luft = mix(T[i].luft, NACHT, v), tief = '#17222E', b = $('#bahn').children, fest = dunkel ? ['#fff', tief] : [tief, '#fff'], leise = dunkel ? ['rgba(255,255,255,.16)', '#fff'] : ['rgba(255,255,255,.62)', tief];
+  w.style.backgroundColor = luft; w.style.color = dunkel ? '#fff' : tief; $('meta[name=theme-color]').content = luft; $('#sterne').style.opacity = v;
+  b[0].style.background = dunkel ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.62)'; b[1].style.opacity = Math.max(0, 1 - v * 3); b[2].style.opacity = Math.max(0, v * 3 - 2);
+  b[3].style.left = v * (bB - 60) + 'px'; b[3].style.background = dunkel ? '#FFF1C4' : '#FFD23F'; b[3].firstChild.style.left = 62 - v * 40 + 'px'; b[3].firstChild.style.background = mix(T[i].luft, [44, 50, 98], v); b[4].value = Math.round(v * 100); b[4].setAttribute('aria-valuetext', dunkel ? 'Nacht' : 'Tag');
+  T.forEach(t => { const l = Math.max(voll, t.l.q), u = Math.max(voll, t.u.q); maske(t.c[1], l, t.oben); maske(t.c[3], u, t.oben); t.c[2].style.opacity = t.c[3].style.opacity = v; t.c[4].style.color = dunkel || l > .02 ? '#fff' : '#4B5661'; });
+  karte.querySelectorAll('.tuer').forEach((a, n) => { const [bg, fg] = n === +dunkel ? fest : leise; a.style.background = bg; a.style.color = fg; });
+}
+function text() {
+  const t = T[i], A = karte.querySelectorAll('.tuer'); $('h2').textContent = t.name;
+  [t.l, t.u].forEach((x, n) => { const a = A[n]; a.href = x.z + (L ? x.a || (x.m ? '#karte' : '') : x.d && x.z[0] !== '/' ? '#karte' : ''); a.querySelector('small').textContent = x.t; a.querySelector('i').innerHTML = L ? '' : `${x.d} von ${x.n}<br>${x.e}`; if (!n) a.querySelector('b').textContent = L ? 'Vorführen' : 'Lernen'; });
+  $('#probe').href = t.u.z + '#probe'; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
+  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === 'l') === L)));
+}
+/* „Ich lerne / Ich unterrichte“ gilt auch im Modul: Es liest seine Ansicht aus demselben Speicher (m: s oder l) */
+karte.querySelector('.tuer').addEventListener('click', () => { const x = T[i].l; if (!x.m) return; const d = lies(x.s), m = L ? 'l' : 's'; if ((d.m || 's') !== m) LS.set(x.s, JSON.stringify({ ...d, m })); });
+function fahr(z) { cancelAnimationFrame(raf); const a = v, d = ruhig ? 1 : 200 + 700 * Math.abs(z - a), t0 = performance.now(), f = t => { const q = Math.max(0, Math.min(1, (t - t0) / d)); v = a + (z - a) * q * (2 - q); farbe(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
+$('#bahn input').oninput = e => { cancelAnimationFrame(raf); clearTimeout(zeit); v = e.target.value / 100; farbe(); zeit = setTimeout(() => fahr(v > .5 ? 1 : 0), 500); };
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === 'l'; LS.set('om-unter-ansicht', L ? 'l' : 's'); lage(); });
+const D = $('dialog'); $('#merk').onclick = () => D.showModal(); D.onclick = e => { if (e.target === D) D.close(); };
+const lade = () => { T.forEach(t => { stand(t.l); stand(t.u); }); adresse(); lage(); };
+addEventListener('resize', lage); addEventListener('hashchange', lade); addEventListener('pageshow', e => { if (e.persisted) lade(); }); lade();
+/* Beim allerersten Besuch einmal zeigen, was hier wachsen kann */
+if (!L && !ruhig && !LS.get('om-unter-klasse') && !T.some(t => t.l.d + t.u.d)) Promise.all(T.map(t => t.c[1].decode().catch(() => { }))).then(() => {
+  LS.set('om-unter-klasse', i + 1); const t0 = performance.now(), f = t => { const s = (t - t0) / 1000; schau = L ? 0 : Math.max(0, Math.min(1, s < 3.4 ? s / 1.8 : 1 - (s - 3.4) / 1.2)); farbe(); if (s < 4.7 && !L) requestAnimationFrame(f); }; requestAnimationFrame(f);
+});
+})();
+</script>
+</body>
+</html>
