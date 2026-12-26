@@ -5,7 +5,11 @@
 (function () {
   'use strict';
   var pfad = location.pathname, LS = function (k, d) { try { var v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
-  var START = '/' + (LS('portal.start') === 'kurve' ? 'kurve' : 'welt') + '/', D = document;
+  var START = '/kurve/', D = document, N = navigator;
+  /* iPad: Safari bricht sein Vollbild beim Ziehen nach unten ab. Dort hilft nur das Symbol am Home-Bildschirm. */
+  var IPAD = /iPad/.test(N.userAgent) || /Macintosh/.test(N.userAgent) && N.maxTouchPoints > 1, APP = N.standalone || matchMedia('(display-mode: standalone)').matches, HILFE = false;
+  if (!D.querySelector('link[rel=manifest]')) { var mf = D.createElement('link'); mf.rel = 'manifest'; mf.href = '/oberstufe.webmanifest'; D.head.append(mf); }
+  if (!D.querySelector('link[rel=apple-touch-icon]')) { var ai = D.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = '/symbol.png'; D.head.append(ai); }
   function q(s, d) { return (d || D).querySelector(s); }
   function txt(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function da(e) { return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; }
@@ -116,6 +120,7 @@
     '#portal .qu{border:1.5px solid currentColor;padding:0 15px 0 11px;margin:0 4px}' +
     '.portal-seg{display:flex;border:1.5px solid var(--p2);border-radius:12px;padding:2px;margin:0 4px}#portal .portal-seg button,#portal-mehr .portal-seg button{min-height:40px;border-radius:9px;padding:0 13px;position:relative}.portal-seg button::after{content:"";position:absolute;inset:-4px 0}.portal-seg button[aria-pressed=true]{background:var(--pi)!important;color:var(--pb)!important}' +
     '#portal .lauf{position:absolute;left:0;bottom:-1px;height:3px;background:currentColor;transition:width .4s}' +
+    '#portal-mehr .portal-text{font-weight:500;line-height:1.42;font-size:15px;padding:2px 0 14px;border-top:0;min-height:0}' +
     '#portal-zu{position:fixed;inset:0;z-index:2147480200}#portal-mehr{position:fixed;z-index:2147480201;top:calc(var(--pl) + 6px);right:max(10px,env(safe-area-inset-right,0px));width:min(390px,calc(100vw - 20px));max-height:calc(100dvh - var(--pl) - 16px);overflow:auto;padding:4px 16px;border-radius:18px;background:var(--pb);color:var(--pi);border:1px solid var(--p2);box-shadow:0 18px 50px -12px rgba(0,0,0,.55);font:600 16px/1.3 var(--pf)}' +
     '#portal-mehr>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-top:1px solid var(--p2)}#portal-mehr>div:first-child{border-top:0}#portal-mehr .w{display:flex;align-items:center;gap:2px}#portal-mehr .portal-seg{margin:0}#portal-mehr output{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}#portal-mehr button:disabled{opacity:.4;cursor:default}' +
     '#portal-mehr .an{border:1.5px solid var(--p2);min-width:72px}#portal-mehr .an[aria-pressed=true]{background:var(--pi);color:var(--pb)}#portal-mehr .zl{width:100%;justify-content:flex-start;min-height:58px;padding:0;margin:0}' +
@@ -171,7 +176,9 @@
     if (o.fz && o.fz[0]) { s = el('div', 'w'); [0, 2, 1].forEach(function (i) { if (i === 2) { b = D.createElement('output'); b.textContent = o.fz[2] || ''; } else { b = el('button', '', null, function () { o.fz[i].click(); setTimeout(fuell, 60); }); b.textContent = i ? 'A+' : 'A−'; b.setAttribute('aria-label', i ? 'Schrift größer' : 'Schrift kleiner'); b.disabled = o.fz[i].disabled; } s.append(b); }); zeile('Schrift', s); }
     if (o.farbe) zeile('Farben', seg(o.farbe.map(function (x) { return [x[0], x[1], x[2] && function () { x[2](); setTimeout(fuell, 60); }]; }), 'Farben'));
     (o.extra || []).forEach(function (x) { b = el('button', 'an', null, function () { x[2](); setTimeout(fuell, 60); }); b.textContent = x[1] ? 'An' : 'Aus'; b.setAttribute('aria-pressed', String(x[1])); b.setAttribute('aria-label', x[0]); zeile(x[0], b); });
-    if (D.fullscreenEnabled || D.webkitFullscreenEnabled) { var fs = D.fullscreenElement || D.webkitFullscreenElement; b = el('button', 'an', null, function () { var r = D.documentElement; try { if (fs) (D.exitFullscreen || D.webkitExitFullscreen).call(D); else { var p = (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (p && p.catch) p.catch(function () { }); } } catch (e) { } setTimeout(fuell, 400); }); b.textContent = fs ? 'An' : 'Aus'; b.setAttribute('aria-pressed', String(!!fs)); b.setAttribute('aria-label', 'Vollbild'); zeile('Vollbild', b); }
+    if (APP) { /* läuft schon ohne Adressleiste */ }
+    else if (IPAD) { b = el('button', 'an', null, function () { HILFE = !HILFE; fuell(); }); b.textContent = HILFE ? 'Zuklappen' : 'So geht’s'; b.setAttribute('aria-expanded', String(HILFE)); zeile('Ohne Adressleiste', b); if (HILFE) zeile('In Safari auf Teilen tippen (das Kästchen mit dem Pfeil), dann „Zum Home-Bildschirm“. Von diesem Symbol aus geöffnet, füllt Mathe den ganzen Bildschirm. Der Lernstand beginnt dort neu.', null, 'portal-text'); }
+    else if (D.fullscreenEnabled || D.webkitFullscreenEnabled) { var fs = D.fullscreenElement || D.webkitFullscreenElement; b = el('button', 'an', null, function () { var r = D.documentElement; try { if (fs) (D.exitFullscreen || D.webkitExitFullscreen).call(D); else { var p = (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (p && p.catch) p.catch(function () { }); } } catch (e) { } zu(); }); b.textContent = fs ? 'Beenden' : 'Einschalten'; b.setAttribute('aria-label', fs ? 'Vollbild beenden' : 'Vollbild einschalten'); zeile('Vollbild', b); }
     (o.reiter || []).concat(o.neben || []).forEach(function (r) { if (r[1]) { b = el('button', 'zl', null, druck(r[1])); b.textContent = r[0]; zeile(b, null, o.titel && o.reiter && o.reiter.indexOf(r) >= 0 ? '' : 'klein'); } });
     (o.weiter || []).forEach(function (r) { b = el('button', 'zl', null, r[2] ? function () { r[1](b); } : druck(r[1])); b.textContent = r[0]; zeile(b); });
     b = el('a', 'zl'); b.href = 'https://uwgymkni.github.io/impressum/'; b.textContent = 'Impressum, Datenschutz'; zeile(b);

@@ -1,0 +1,18 @@
+{
+ "id": "/kurve/",
+ "name": "Mathematik Oberstufe",
+ "short_name": "Mathe",
+ "lang": "de-AT",
+ "start_url": "/kurve/",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0B1826",
+ "theme_color": "#0B1826",
+ "icons": [
+  {
+   "src": "/symbol.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
