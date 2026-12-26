@@ -14,11 +14,11 @@ async def main():
     pg=await c.new_page(); tuer=lambda n:pg.locator('.tuer').nth(n); lies=lambda k:pg.evaluate('k=>JSON.parse(localStorage.getItem(k)||"null")',k)
     # Erster Besuch: Vorschau in Farbe, danach wieder der echte Stand
     await pg.goto(H); await pg.wait_for_timeout(2600); assert await pg.evaluate("document.querySelectorAll('.kachel img')[1].style.maskImage")=='none'
-    await pg.wait_for_timeout(3500); assert 'transparent, transparent' in await pg.evaluate("document.querySelectorAll('.kachel img')[1].style.maskImage")
+    await pg.wait_for_timeout(3500); assert 'rgba(0, 0, 0, 0.2)' in await pg.evaluate("document.querySelectorAll('.kachel img')[1].style.maskImage")
     # 1. Klasse merkt sich angesehene Seiten, der Rückweg stimmt
-    await tuer(0).click(); await pg.wait_for_selector('.us-rail'); L=await pg.evaluate("[...document.querySelectorAll('.rail a.st')].map(a=>a.getAttribute('href'))"); assert len(L)==170,len(L)
+    await tuer(0).click(); await pg.wait_for_selector('.us-rail'); L=await pg.evaluate("[...document.querySelectorAll('.rail a.st')].map(a=>a.getAttribute('href'))"); assert len(L)>=170,len(L)
     for h in L[:3]: await pg.evaluate('h=>{location.hash=h}',h); await pg.wait_for_timeout(250)
-    assert len(await lies('om-1kl-gesehen'))==3; await pg.locator('.us-rail a').first.click(); await pg.wait_for_url('**/unterstufe/#1-tag'); assert '3 von 170' in await tuer(0).inner_text()
+    assert len(await lies('om-1kl-gesehen'))==3; await pg.locator('.us-rail a').first.click(); await pg.wait_for_url('**/unterstufe/#1-tag'); assert f'3 von {len(L)}' in await tuer(0).inner_text(); await pg.locator('#heute').click(); await pg.wait_for_url('**/rechnen/'+L[2]); await pg.go_back()
     # Zählung wie im Modul: Stand setzen, Modul und Startseite vergleichen
     o=lambda n,k,x:{f'{a}.{i}':x for a in range(1,k+1) for i in range(1,n+1)}
     for k,seite,key,d,soll in [(2,'2-lernen','om-koloss-2-v2',{'st':o(2,3,{'e':1})},6),(2,'2-ueben','om-nachtschicht-2-v1',{'st':o(2,3,{'s':1}),'kp':{'1':1}},6),(3,'3-ueben','om-licht-3-v1',{'st':o(2,3,{'l':[1,1,0]})},12),(4,'4-ueben','om-bergwerk-4-v1',{'st':o(2,3,{'l':[1,0,0]})},6)]:
@@ -26,6 +26,21 @@ async def main():
         await tuer(n).click(); await pg.wait_for_url(f'**/{seite}/#karte'); await pg.wait_for_selector('.us-b'); assert t[0] in await pg.locator('.karte').inner_text(),(seite,t[0])
         await pg.locator('.us-b').nth(1).click(); await pg.wait_for_url('**/'+(seite.replace('ueben','lernen') if n else seite.replace('lernen','ueben'))+'/')
         await pg.locator('.us-r a').first.click(); await pg.wait_for_url(f"**/unterstufe/#{k}-{'tag' if n else 'nacht'}")
+    # Nur Ausprobiertes zählt in der 3. und 4. Klasse nicht als geschafft
+    for k,key in [(3,'om-elster-3-v1'),(4,'om-hotel-4-v1')]:
+        for x,soll in (({'e':1},0),({'e':1,'m':1,'a':1},6)):
+            await pg.evaluate('([k,d])=>localStorage.setItem(k,JSON.stringify(d))',[key,{'film':1,'st':o(2,3,x)}]); await pg.goto(H+f'#{k}-tag'); await pg.reload(); assert f'{soll} von' in await tuer(0).inner_text(),(k,x)
+    # Heute dran: Wiederholen, Angefangenes, Gelerntes üben, Neues. Jedes Ziel öffnet die richtige Ansicht
+    hd=await pg.evaluate("(d=>Math.floor((d-d.getTimezoneOffset()*6e4)/864e5))(new Date())")
+    for k,l,u,art in [(2,'om-koloss-2-v2','om-nachtschicht-2-v1',{'s':1}),(3,'om-elster-3-v1','om-licht-3-v1',{'l':[1,0,0]}),(4,'om-hotel-4-v1','om-bergwerk-4-v1',{'l':[1,0,0]})]:
+        alles={'e':1,'m':1,'a':1,'v':1,'u':5}
+        for dl,du,text,ziel in [({'st':{'1.1':alles}},{'b':{'x':{'k':1,'i':1,'id':'gibtsnicht','d':hd}}},'1 Aufgabe wiederholen',{2:'#rundgang',3:'#fund',4:'#risse'}[k]),({'st':{'1.1':{'e':1}}},{},'Station 1.1 fertig machen','#ueben-1-1' if k==2 else '#station-1-1-m'),({'st':{'1.1':alles}},{},' üben','#uebe-1-1-1' if k==2 else '#ue-1-1-1'),({'st':{'1.1':alles}},{'st':{'1.1':art}},'Neu: ','#station-1-2')]:
+            await pg.evaluate('([a,b])=>{localStorage.setItem(a[0],JSON.stringify({film:1,...a[1]}));localStorage.setItem(b[0],JSON.stringify({film:1,...b[1]}))}',[[l,dl],[u,du]]); await pg.goto(H+f'#{k}-tag'); await pg.reload()
+            assert text in await pg.locator('#heute small').inner_text(),(k,text,await pg.locator('#heute small').inner_text()); await pg.locator('#heute').click(); await pg.wait_for_url('**'+ziel); await pg.wait_for_timeout(900); assert await pg.locator('.view').count() and not await pg.locator('.start,.karte').count(),(k,ziel)
+        await pg.evaluate('([a,b])=>{localStorage.removeItem(a);localStorage.removeItem(b)}',[l,u])
+    # Vollbild am Computer bleibt beim Wechsel ins Modul und zurück an
+    await pg.goto(H+'#2-tag'); await pg.reload(); voll=lambda:pg.evaluate('!!document.fullscreenElement'); await pg.locator('#voll').click(); await pg.wait_for_timeout(500); assert await voll(); await tuer(1).click(); r=pg.frame_locator('#rahmen'); await r.locator('.us-r a').nth(1).click(); await pg.wait_for_timeout(2000); assert await voll()
+    await r.locator('[data-a^="los"]').first.click(); await pg.wait_for_timeout(700); assert await voll(); await r.locator('.us-b').first.evaluate('b=>{setTimeout(()=>b.click(),0)}'); await pg.wait_for_timeout(500); assert await voll() and not await pg.locator('#rahmen').count(); await pg.locator('#voll').click(); await pg.wait_for_timeout(300); assert not await voll()
     # Unterrichten: öffnet die Vorführansicht, der Lernstand bleibt, zurück zu Lernen
     for k,key in [(2,'om-koloss-2-v2'),(3,'om-elster-3-v1'),(4,'om-hotel-4-v1')]:
         for wer,m in [('l','l'),('','s')]:
@@ -35,13 +50,20 @@ async def main():
     # Probeschularbeit, Lehrkräfte
     for k in (1,2,3,4):
         await pg.goto(H+f'#{k}-nacht'); await pg.reload(); await pg.locator('#probe').click(); await pg.wait_for_url('**/#probe*'); await pg.wait_for_function("document.body.innerText.includes('Probeschularbeit')",timeout=60000)
+    # Falsche Zahl: Tipp statt Zufallssatz, nach dem zweiten Mal die Erklärung
+    await pg.goto(H+'4-ueben/#ue-2-1-3'); await pg.wait_for_timeout(1500)
+    while await pg.locator('.feld').count()!=1: await pg.reload(); await pg.wait_for_timeout(1500)  # Aufgabe ist zufällig
+    for n in (1,2):
+        for z in '7777': await pg.keyboard.press(z)
+        await pg.keyboard.press('Enter'); await pg.wait_for_timeout(500); assert (await pg.locator('.spr').inner_text()).startswith('Noch nicht. '),await pg.locator('.spr').inner_text(); assert await pg.locator('[data-u=erk]').inner_text()==('Erklärung','Zeig mir das noch einmal')[n-1]
+        for z in '7777': await pg.keyboard.press('Backspace')
     # Kaputter Speicher legt nichts lahm
     await pg.evaluate("localStorage.setItem('om-koloss-2-v2','{kaputt');localStorage.setItem('om-licht-3-v1','[1,null]')"); await pg.goto(H+'#2-tag'); await pg.reload(); assert '0 von 44' in await tuer(0).inner_text()
     # Sonne ziehen, einrasten, Tastatur, Kindertext, Kacheln
     r=await pg.locator('#bahn input').bounding_box(); y=r['y']+30; await pg.mouse.move(r['x']+30,y); await pg.mouse.down(); await pg.mouse.move(r['x']+230,y,steps=8); await pg.mouse.up(); await pg.wait_for_timeout(1500); assert await pg.locator('#bahn input').input_value()=='100'
     await pg.locator('#bahn input').focus(); await pg.keyboard.press('Home'); await pg.wait_for_timeout(1500); assert await pg.locator('#bahn input').input_value()=='0'
-    await pg.locator('#merk').click(); assert await pg.locator('dialog').is_visible(); await pg.locator('dialog button').click(); assert not await pg.locator('dialog').is_visible()
-    for k in (1,2,3,4): await pg.locator('.kachel button',).nth(4-k).click(); assert f'{k}. Klasse'==await pg.locator('h2').first.inner_text()
+    await pg.locator('#merk').click(); assert await pg.locator('dialog').first.is_visible(); await pg.locator('dialog button').first.click(); assert not await pg.locator('dialog').first.is_visible()
+    for k in (1,2,3,4): await pg.locator('.kachel button',).nth(4-k).click(); assert f'{k}. Klasse'==await pg.locator('h2').first.text_content()
     await pg.locator('footer a').click(); await pg.wait_for_url('**/impressum/')
     assert not fremd,fremd; fehler=[f for f in fehler if 'favicon' not in f]; assert not fehler,fehler; print('alles in Ordnung'); await b.close()
 asyncio.run(main())

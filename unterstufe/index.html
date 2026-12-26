@@ -7,7 +7,7 @@
 <meta name="description" content="Mathematik für die Unterstufe am Gym Knittelfeld: 1. bis 4. Klasse, Lernen und Üben auf einer Seite.">
 <meta name="theme-color" content="#BEDEF0">
 <title>Mathematik Unterstufe · Gym Knittelfeld</title>
-<link rel="icon" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="symbol.png"><link rel="apple-touch-icon" href="symbol.png">
 <style>
 @font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(gabarito.woff2) format("woff2")}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
@@ -22,7 +22,8 @@ header{position:absolute;z-index:9;left:var(--r);right:var(--r);top:calc(22px + 
 .seg button{border:0;height:44px;padding:0 16px;border-radius:22px;font-size:17px;font-weight:600;background:none}.seg button[aria-pressed=true]{background:#17222E;color:#fff}
 #kopf{position:absolute;z-index:8;left:var(--r)}
 h1{margin:0;font-weight:700;line-height:1.03;letter-spacing:-.015em;text-wrap:balance}
-#kopf p{margin:10px 0 0;font-size:19px;line-height:1.35}
+#kopf p{margin:10px 0 0;font-size:18px;line-height:1.35}
+.re{display:flex;gap:10px;align-items:center}.re>button{border:0;width:52px;height:52px;border-radius:26px;background:#fff;color:#17222E;display:grid;place-items:center}[hidden]{display:none!important}
 #bahn{position:relative;height:60px;margin-top:16px}
 #bahn>div{position:absolute}
 .rinne{inset:6px 0;border-radius:24px}
@@ -43,49 +44,78 @@ h2{margin:0;font-size:26px;line-height:1.1;font-weight:700}
 .tuer{display:flex;align-items:center;gap:11px;min-height:62px;padding:6px 16px 6px 13px;border-radius:18px}.tuer:hover{text-decoration:none}
 .tuer svg{flex:none}.tuer>span{flex:1;min-width:0}.tuer b{display:block;font-size:21px;line-height:1.15;font-weight:700}.tuer small{display:block;font-size:var(--u);line-height:1.25}
 .tuer i{flex:none;font-style:normal;font-size:16px;font-weight:600;line-height:1.2;text-align:right;white-space:nowrap}
+#heute{display:flex;align-items:center;gap:12px;min-height:58px;padding:7px 14px 7px 16px;border-radius:18px;background:#FFD23F;color:#17222E}#heute:hover{text-decoration:none}#heute span{flex:1;min-width:0}#heute b,#heute small{display:block}#heute b{font-size:16px;line-height:1.2;font-weight:600}#heute small{font-size:18px;line-height:1.2;font-weight:700}#heute svg{flex:none}
+#rahmen{position:fixed;inset:0;z-index:20;width:100%;height:100%;border:0;background:#fff}
+#karte.breit .tueren{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tueren{display:grid;gap:9px}
 #karte nav{display:flex;justify-content:space-between;gap:12px}#karte nav a{display:inline-flex;align-items:center;min-height:44px;font-size:17px;font-weight:600}
 footer{position:absolute;z-index:9;left:var(--r);right:var(--r);bottom:calc(2px + var(--sab));display:flex;gap:24px;font-size:15px;white-space:nowrap;pointer-events:none}
 footer>*{pointer-events:auto;display:inline-flex;align-items:center;min-height:44px;border:0;background:none;padding:0;text-decoration:underline;text-underline-offset:4px}
 dialog{width:min(460px,calc(100% - 36px));border:0;padding:24px 26px 14px;border-radius:24px;background:#fff;color:#17222E;box-shadow:0 24px 60px rgba(8,12,40,.4)}dialog::backdrop{background:rgba(8,12,40,.35)}
 dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;background:none;padding:0;min-height:48px;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
-@media (max-width:559px){header{font-size:14px}.seg button{padding:0 9px;font-size:13px}footer{font-size:14px;justify-content:space-between}}
+@media (max-width:699px){#heim{display:none}}
+@media (max-width:559px){#w{min-height:720px}header{font-size:14px}.seg button{padding:0 9px;font-size:13px}footer{font-size:14px;justify-content:space-between}}
 @media (prefers-reduced-motion:reduce){.kachel{transition:none}}
 </style>
 </head>
 <body>
 <div id="w">
   <svg id="sterne" aria-hidden="true" width="100%" height="100%"></svg>
-  <header><div><b>Mathematik Unterstufe</b><br>Gym Knittelfeld</div><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="">Ich lerne</button><button type="button" data-l="l">Ich unterrichte</button></div></header>
-  <div id="kopf"><h1>Am Tag lernen,<br>in der Nacht üben.</h1><p>Was sitzt, bekommt Farbe. Was geübt ist, leuchtet.</p>
+  <header><div><b>Mathematik Unterstufe</b><br>Gym Knittelfeld</div><div class="re"><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="">Ich lerne</button><button type="button" data-l="l">Ich unterrichte</button></div><button type="button" id="voll" hidden aria-label="Vollbild" title="Vollbild"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div></header>
+  <div id="kopf"><h1>Am Tag lernen,<br>in der Nacht üben.</h1><p>Blass hast du gesehen. Kräftig kannst du allein. Nachts leuchtet, was du geübt hast.</p>
     <div id="bahn"><div class="rinne"></div><div class="wort" style="inset:0 28px 0 76px" aria-hidden="true">Zieh die Sonne weg</div><div class="wort" style="inset:0 76px 0 28px" aria-hidden="true">Zieh den Mond weg</div><div id="kugel"><div></div></div><input type="range" min="0" max="100" value="0" aria-label="Tag oder Nacht"></div>
   </div>
   <div id="land"></div>
   <section id="karte" aria-live="polite"><h2></h2>
-    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></svg><span><b></b><small></small></span><i></i></a>
-    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M27 25.5A13 13 0 0 1 16 6a14 14 0 1 0 17 17.5 12 12 0 0 1-6 2z"/></svg><span><b>Üben</b><small></small></span><i></i></a>
+    <a id="heute"><span><b>Heute dran</b><small></small></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    <div class="tueren">    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></svg><span><b></b><small></small></span><i></i></a>
+    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M27 25.5A13 13 0 0 1 16 6a14 14 0 1 0 17 17.5 12 12 0 0 1-6 2z"/></svg><span><b>Üben</b><small></small></span><i></i></a></div>
     <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a href="/">Ab der 5. Klasse</a></nav>
   </section>
-  <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Was merkt sich die Seite?</button></footer>
+  <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Was merkt sich die Seite?</button><button type="button" id="heim" hidden>Auf den Home-Bildschirm</button></footer>
 </div>
 <dialog aria-labelledby="mt"><h2 id="mt">Was merkt sich die Seite?</h2>
-  <p>Was du schon geschafft hast. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht.</p>
+  <p>Was du schon geschafft hast. Übst du etwas zwei Wochen nicht, wird sein Licht schwächer. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht.</p>
   <p>Du brauchst keinen Namen und kein Passwort. Löschst du die Websitedaten im Browser, fängst du von vorne an.</p>
   <p>Damit die Seite zu dir kommt, sieht die Firma GitHub die Internetadresse deines Geräts.</p>
   <form method="dialog"><button>Alles klar</button></form></dialog>
+<dialog aria-labelledby="ht"><h2 id="ht">Auf den Home-Bildschirm</h2>
+  <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol siehst du keine Leisten mehr.</p>
+  <p>Bleib danach beim Symbol. Safari und das Symbol merken sich deinen Stand getrennt.</p>
+  <form method="dialog"><button>Alles klar</button></form></dialog>
+<script src="stationen.js"></script>
 <script>
 (() => {
 'use strict';
 const LS = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } } };
-const lies = k => { try { return JSON.parse(LS.get(k)) || {}; } catch (e) { return {}; } }, st = d => Object.values(d.st || {}), erf = d => st(d).filter(x => x.e).length, licht = d => st(d).reduce((a, x) => a + (x.l || []).reduce((p, q) => p + q, 0), 0);
-/* l: Lernen, u: Üben. z: Ziel, s: Schlüssel im Speicher, n: wie viel es gibt, e: was gezählt wird, f: Zählung wie im Modul, m: Modul kennt „Vorführen“, a: Seite für Lehrkräfte.
-   Ändert sich die Zahl der Stationen in einem Modul, hier nachziehen. oben: wie weit das Bauwerk im Bild hinaufreicht */
+const lies = k => { try { return JSON.parse(LS.get(k)) || {}; } catch (e) { return {}; } }, st = d => Object.values(d.st || {}), zahl = f => d => st(d).filter(f).length, licht = d => st(d).reduce((a, x) => a + (x.l || []).reduce((p, q) => p + q, 0), 0);
+/* l: Lernen, u: Üben. z: Ziel, s: Schlüssel im Speicher, n: wie viel es gibt, e: was gezählt wird, f: Zählung wie im Modul,
+   voll: allein geschafft (kräftige Farbe), blass: angesehen oder angefangen, m: Modul kennt „Vorführen“, a: Seite für Lehrkräfte, w: Wiederholung im Modul.
+   Ändert sich die Zahl der Murkse, Lampen, Flöze oder Sterne in einem Modul, hier nachziehen. oben: wie weit das Bauwerk im Bild hinaufreicht */
+const nS = k => Object.keys(STATIONEN[k]).length, allein = { voll: zahl(x => x.a), blass: zahl(x => x.e || x.m || x.v || x.a), f: zahl(x => x.a), e: 'Stationen', m: 1 };
 const T = [
-  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: 170, e: 'Seiten', f: d => d.length || 0 }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
-  { name: '2. Klasse', b: 'koloss', oben: .09, luft: [205, 200, 228], l: { t: 'Der Koloss von Ungefähr', z: '2-lernen/', s: 'om-koloss-2-v2', n: 44, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Nachtschicht im Koloss', z: '2-ueben/', s: 'om-nachtschicht-2-v1', n: 55, e: 'Murksen', f: d => st(d).filter(x => x.s).length } },
-  { name: '3. Klasse', b: 'museum', oben: .02, luft: [178, 222, 224], l: { t: 'Der umgekehrte Einbruch', z: '3-lernen/', s: 'om-elster-3-v1', n: 47, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Mehr Licht!', z: '3-ueben/', s: 'om-licht-3-v1', n: 180, e: 'Lampen', f: licht, a: '#lehr' } },
-  { name: '4. Klasse', b: 'stadt4', oben: .29, luft: [246, 216, 150], l: { t: 'Würfelstadt', z: '4-lernen/', s: 'om-hotel-4-v1', n: 44, e: 'Stationen', f: erf, m: 1 }, u: { t: 'Glück auf!', z: '4-ueben/', s: 'om-bergwerk-4-v1', n: 165, e: 'Flözen', f: licht, a: '#lehr' } }
+  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: lies('om-1kl-zuletzt')[2] || 170, e: 'Seiten', f: d => d.length || 0, blass: d => d.length || 0, voll: () => 0 }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
+  { name: '2. Klasse', b: 'koloss', oben: .09, luft: [205, 200, 228], l: { t: 'Der Koloss von Ungefähr', z: '2-lernen/', s: 'om-koloss-2-v2', n: nS(2), e: 'Stationen', f: zahl(x => x.e), blass: zahl(x => x.e), voll: zahl(x => x.e && x.u >= 4), m: 1 }, u: { t: 'Nachtschicht im Koloss', z: '2-ueben/', s: 'om-nachtschicht-2-v1', n: 55, e: 'Murksen', f: zahl(x => x.s), w: '#rundgang' } },
+  { name: '3. Klasse', b: 'museum', oben: .02, luft: [178, 222, 224], l: { t: 'Der umgekehrte Einbruch', z: '3-lernen/', s: 'om-elster-3-v1', n: nS(3), ...allein }, u: { t: 'Mehr Licht!', z: '3-ueben/', s: 'om-licht-3-v1', n: 180, e: 'Lampen', f: licht, a: '#lehr', w: '#fund' } },
+  { name: '4. Klasse', b: 'stadt4', oben: .29, luft: [246, 216, 150], l: { t: 'Würfelstadt', z: '4-lernen/', s: 'om-hotel-4-v1', n: nS(4), ...allein }, u: { t: 'Glück auf!', z: '4-ueben/', s: 'om-bergwerk-4-v1', n: 165, e: 'Flözen', f: licht, a: '#lehr', w: '#risse' } }
 ];
-const stand = x => { let d = 0; try { d = Math.min(x.n, x.f(lies(x.s))); } catch (e) { } x.d = d; x.q = d / x.n; };
+const jetzt = new Date(), heute = Math.floor((jetzt - jetzt.getTimezoneOffset() * 6e4) / 864e5);
+const stand = x => {
+  const d = lies(x.s), z = f => { try { return Math.min(x.n, f(d) || 0); } catch (e) { return 0; } }; x.d = z(x.f); x.q = z(x.voll || x.f) / x.n; x.b = z(x.blass || (() => 0)) / x.n;
+  /* müde: Anteil des Geübten, der zur Wiederholung ansteht oder zwei Wochen nicht dran war */
+  x.faellig = 0; x.muede = 0; if (!x.w) return;
+  try { const B = Object.values(d.b || {}).filter(b => b.d <= heute), F = new Set(B.map(b => b.k + '.' + b.i)), G = Object.entries(d.st || {}).filter(([, s]) => s.s || (s.l || []).some(Boolean)); x.faellig = B.length; x.muede = G.length && G.filter(([id, s]) => F.has(id) || heute - (s.t || s.d || heute) >= 14).length / G.length; } catch (e) { }
+};
+/* „Heute dran“: Wiederholen, Angefangenes fertig machen, Gelerntes üben, dann erst Neues. Liefert [Text, Ziel] */
+function dran(n) {
+  const { l, u } = T[n], d = lies(l.s), g = lies(u.s);
+  if (!n) { const z = lies('om-1kl-zuletzt'), p = v => String(v).padStart(2, '0'); return Object.keys(g.st || {}).length && g.day !== `${jetzt.getFullYear()}-${p(jetzt.getMonth() + 1)}-${p(jetzt.getDate())}` ? ['Tagesrunde im Zahlenwald', u.z] : z[0] ? [`Weiter bei „${z[1]}“`, l.z + '#' + z[0]] : ['Mit der ersten Seite anfangen', l.z]; }
+  if (u.faellig) return [u.faellig === 1 ? '1 Aufgabe wiederholen' : u.faellig + ' Aufgaben wiederholen', u.z + u.w];
+  const N = STATIONEN[n + 1], S = d.st || {}, U = g.st || {}, ids = Object.keys(N), fertig = x => x && (n === 1 ? x.e && x.u >= 4 : x.a), weg = id => id.replace('.', '-'), geuebt = x => x && (x.s || (x.l || []).some(Boolean));
+  const an = ids.find(id => S[id] && !fertig(S[id]) && (S[id].e || S[id].m || S[id].v)), ueb = ids.find(id => fertig(S[id]) && !geuebt(U[id])), neu = ids.find(id => !fertig(S[id]));
+  if (an) return [`Station ${an} fertig machen`, l.z + (n === 1 ? '#ueben-' : '#station-') + weg(an) + (n > 1 && S[an].e && S[an].m ? '-a' : n > 1 && S[an].e ? '-m' : '')];
+  if (ueb) return [`„${N[ueb]}“ üben`, u.z + (n === 1 ? '#uebe-' : '#ue-') + weg(ueb) + '-1'];
+  return neu ? [`Neu: „${N[neu]}“`, l.z + (l.d ? '#station-' + weg(neu) : '')] : ['Probeschularbeit versuchen', u.z + '#probe'];
+}
 const $ = s => document.querySelector(s), w = $('#w'), karte = $('#karte'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NACHT = [22, 27, 66], mix = (a, b, q) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * q)).join(',')})`;
 let L = LS.get('om-unter-ansicht') === 'l', i = 0, v = 0, schau = 0, raf = 0, zeit = 0;
@@ -99,15 +129,22 @@ T.forEach((t, n) => {
   Object.assign(t, { k, c: [...k.children] }); t.c[4].textContent = t.name; t.c[5].onclick = () => { i = n; LS.set('om-unter-klasse', n + 1); lage(); };
 });
 $('#land').append(...T.map(t => t.k).reverse());
-const maske = (el, c, o) => { const p = 10 + c * (90 - o * 100), m = c <= .001 ? 'linear-gradient(transparent,transparent)' : c >= .999 ? 'none' : `linear-gradient(to top,#000 ${p}%,transparent ${p + 5}%)`; el.style.webkitMaskImage = m; el.style.maskImage = m; };
+/* c: kräftig bis hierher, b: blass bis hierher, g: Farbe darüber */
+const maske = (el, c, o, b = 0, g = 0) => {
+  const h = x => 10 + x * (90 - o * 100), m = c >= .999 ? 'none' : c <= .001 && b <= .001 ? `linear-gradient(rgba(0,0,0,${g}),rgba(0,0,0,${g}))`
+    : `linear-gradient(to top,${c > .001 ? `#000 ${h(c)}%,` : ''}rgba(0,0,0,${b > c ? .5 : g}) ${c > .001 ? h(c) + 5 : 0}%${b > c ? `,rgba(0,0,0,.5) ${Math.max(h(b), c > .001 ? h(c) + 5 : 0)}%,rgba(0,0,0,${g}) ${h(b) + (c > .001 ? 10 : 5)}%` : ''})`;
+  el.style.webkitMaskImage = m; el.style.maskImage = m;
+};
 let bB = 320;
 function lage() {
-  const W = w.clientWidth, H = w.clientHeight, handy = W < 560, hoch = !handy && W / H < 1.1, r = handy ? 18 : 36, q = handy ? .33 : hoch ? .4 : .41, f = q * (handy ? .72 : hoch ? .62 : .5015), unten = handy ? 286 : hoch ? 340 : H > 760 ? 36 : 62;
-  const s = Math.min((W - 2 * r) / (.74 + 3 * q), (H - unten - (handy ? 214 : hoch ? 230 : 84)) / (.876 + 2 * f)), dx = (W - 2 * r - .74 * s) / 3, ko = $('#kopf').style;
-  w.style.setProperty('--r', r + 'px'); w.style.setProperty('--u', W > 1100 || hoch ? '16px' : '15px');
-  ko.top = `calc(${handy ? 82 : hoch || H > 760 ? 96 : 84}px + var(--sat))`; ko.width = handy ? W - 2 * r + 'px' : hoch ? '460px' : Math.min(470, W * .4) + 'px'; $('h1').style.fontSize = (handy ? 27 : hoch ? 46 : Math.max(34, Math.min(48, W * .04))) + 'px'; $('#kopf p').hidden = handy || !hoch && H <= 760;
-  bB = handy ? W - 2 * r : 320; $('#bahn').style.width = bB + 'px';
-  karte.style.width = handy || hoch ? `calc(100% - ${2 * r}px)` : Math.min(380, W * .335) + 'px'; karte.style.bottom = `calc(${handy ? 44 : hoch ? 60 : 14}px + var(--sab))`; $('h2').style.fontSize = H > 760 ? '' : '23px';
+  /* mit: große Schirme und Beamer bekommen größere Schrift und Karten */
+  const W = w.clientWidth, H = w.clientHeight, schmal = W < 560, handy = W < 700, hoch = !handy && W / H < 1.1, mit = handy || hoch ? 1 : Math.max(1, Math.min(2.6, W / 1440, H / 800)), r = (schmal ? 18 : handy ? 24 : 36) * mit, breit = hoch || handy && !schmal;
+  const q = schmal ? .33 : handy ? .44 : hoch ? .4 : .41, f = q * (schmal ? .72 : handy ? .5 : hoch ? .62 : .5015), unten = L ? (schmal ? 286 : breit ? 222 : (H > 760 * mit ? 36 : 62) * mit) : schmal ? 316 : breit ? 256 : (H > 760 * mit ? 36 : 62) * mit;
+  const s = Math.min((W - 2 * r) / (.74 + 3 * q), (H - unten - (handy ? 214 : hoch ? 230 : 84 * mit)) / (.876 + 2 * f)), dx = (W - 2 * r - .74 * s) / 3, ko = $('#kopf').style;
+  w.style.setProperty('--r', r / mit + 'px'); w.style.setProperty('--u', W > 1100 || hoch ? '16px' : '15px'); document.querySelectorAll('header,#kopf,#karte,footer').forEach(x => { x.style.zoom = mit; });
+  ko.top = `calc(${handy ? 82 : hoch || H > 760 * mit ? 96 : 84}px + var(--sat))`; ko.width = handy ? W - 2 * r + 'px' : hoch ? '460px' : Math.min(470, W * .4 / mit) + 'px'; $('h1').style.fontSize = (handy ? 27 : hoch ? 46 : Math.max(34, Math.min(48, W * .04 / mit))) + 'px'; $('#kopf p').hidden = handy || !hoch && H <= 760 * mit;
+  bB = handy ? Math.min(420, W - 2 * r) : 320; $('#bahn').style.width = bB + 'px'; karte.classList.toggle('breit', breit);
+  karte.style.width = handy || hoch ? `calc(100% - ${2 * r}px)` : Math.min(380, W * .335 / mit) + 'px'; karte.style.bottom = `calc(${handy ? 44 : hoch ? 60 : 14}px + var(--sab))`; $('h2').style.fontSize = H > 760 * mit ? '' : '23px';
   T.forEach((t, n) => { Object.assign(t.k.style, { width: s + 'px', height: s + 'px', left: r - .13 * s + n * dx + 'px', top: H - unten - .896 * s - n * f * s + 'px', transform: n === i ? `translateY(${-s * .04}px)` : 'none' }); t.c[4].style.fontSize = Math.max(11, s * .046) + 'px'; t.c[5].setAttribute('aria-pressed', String(n === i)); });
   farbe(); text();
 }
@@ -117,13 +154,13 @@ function farbe() {
   w.style.backgroundColor = luft; w.style.color = dunkel ? '#fff' : tief; $('meta[name=theme-color]').content = luft; $('#sterne').style.opacity = v;
   b[0].style.background = dunkel ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.62)'; b[1].style.opacity = Math.max(0, 1 - v * 3); b[2].style.opacity = Math.max(0, v * 3 - 2);
   b[3].style.left = v * (bB - 60) + 'px'; b[3].style.background = dunkel ? '#FFF1C4' : '#FFD23F'; b[3].firstChild.style.left = 62 - v * 40 + 'px'; b[3].firstChild.style.background = mix(T[i].luft, [44, 50, 98], v); b[4].value = Math.round(v * 100); b[4].setAttribute('aria-valuetext', dunkel ? 'Nacht' : 'Tag');
-  T.forEach(t => { const l = Math.max(voll, t.l.q), u = Math.max(voll, t.u.q); maske(t.c[1], l, t.oben); maske(t.c[3], u, t.oben); t.c[2].style.opacity = t.c[3].style.opacity = v; t.c[4].style.color = dunkel || l > .02 ? '#fff' : '#4B5661'; });
+  T.forEach(t => { const l = Math.max(voll, t.l.q), u = Math.max(voll, t.u.q); maske(t.c[1], l, t.oben, t.l.b, .2); maske(t.c[3], u, t.oben); t.c[2].style.opacity = v; t.c[3].style.opacity = v * (1 - .55 * t.u.muede * (1 - voll)); t.c[4].style.color = dunkel || l > .02 ? '#fff' : '#33404C'; });
   karte.querySelectorAll('.tuer').forEach((a, n) => { const [bg, fg] = n === +dunkel ? fest : leise; a.style.background = bg; a.style.color = fg; });
 }
 function text() {
   const t = T[i], A = karte.querySelectorAll('.tuer'); $('h2').textContent = t.name;
   [t.l, t.u].forEach((x, n) => { const a = A[n]; a.href = x.z + (L ? x.a || (x.m ? '#karte' : '') : x.d && x.z[0] !== '/' ? '#karte' : ''); a.querySelector('small').textContent = x.t; a.querySelector('i').innerHTML = L ? '' : `${x.d} von ${x.n}<br>${x.e}`; if (!n) a.querySelector('b').textContent = L ? 'Vorführen' : 'Lernen'; });
-  $('#probe').href = t.u.z + '#probe'; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
+  $('#probe').href = t.u.z + '#probe'; const h = $('#heute'); h.hidden = L; $('h2').hidden = !L; if (!L) { h.querySelector('b').textContent = `Heute dran in der ${t.name}`; [h.querySelector('small').textContent, h.href] = dran(i); } T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === 'l') === L)));
 }
 /* „Ich lerne / Ich unterrichte“ gilt auch im Modul: Es liest seine Ansicht aus demselben Speicher (m: s oder l) */
@@ -131,7 +168,16 @@ karte.querySelector('.tuer').addEventListener('click', () => { const x = T[i].l;
 function fahr(z) { cancelAnimationFrame(raf); const a = v, d = ruhig ? 1 : 200 + 700 * Math.abs(z - a), t0 = performance.now(), f = t => { const q = Math.max(0, Math.min(1, (t - t0) / d)); v = a + (z - a) * q * (2 - q); farbe(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
 $('#bahn input').oninput = e => { cancelAnimationFrame(raf); clearTimeout(zeit); v = e.target.value / 100; farbe(); zeit = setTimeout(() => fahr(v > .5 ? 1 : 0), 500); };
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === 'l'; LS.set('om-unter-ansicht', L ? 'l' : 's'); lage(); });
-const D = $('dialog'); $('#merk').onclick = () => D.showModal(); D.onclick = e => { if (e.target === D) D.close(); };
+const [D, H] = document.querySelectorAll('dialog'); $('#merk').onclick = () => D.showModal(); $('#heim').onclick = () => H.showModal(); [D, H].forEach(d => { d.onclick = e => { if (e.target === d) d.close(); }; });
+/* Vollbild am Computer: Ein Seitenwechsel würde es beenden, darum öffnen die Module dann in einem Rahmen. modul.js ruft omHeim für „Alle Klassen“ */
+const app = navigator.standalone || matchMedia('(display-mode:standalone)').matches, pad = /iPad|iPhone/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+$('#heim').hidden = !pad || app; $('#voll').hidden = pad || app || !document.fullscreenEnabled || matchMedia('(max-width:699px)').matches;
+$('#voll').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { });
+karte.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || !document.fullscreenElement || e.metaKey || e.ctrlKey || e.shiftKey || a.pathname === '/') return;
+  e.preventDefault(); const f = document.createElement('iframe'); f.id = 'rahmen'; f.title = T[i].name; f.src = a.href; f.onload = () => f.contentWindow.focus(); document.body.append(f); w.inert = true;
+});
+window.omHeim = h => { const f = $('#rahmen'); if (f) f.remove(); w.inert = false; history.replaceState(null, '', h); lade(); };
 const lade = () => { T.forEach(t => { stand(t.l); stand(t.u); }); adresse(); lage(); };
 addEventListener('resize', lage); addEventListener('hashchange', lade); addEventListener('pageshow', e => { if (e.persisted) lade(); }); lade();
 /* Beim allerersten Besuch einmal zeigen, was hier wachsen kann */
