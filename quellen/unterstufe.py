@@ -13,11 +13,10 @@ def ueben(zufall,tipp,farbe): return [('Fehlersatz: Diagnose','function pruefe(a
   ('Fehlersatz: Tipp statt Zufall',f"sag(m||({zufall}),'nein')}}",f"sag(m||{TIPP(tipp,'fehler-1')},'nein');"+NOCH%farbe+'}'),
   ('Erklärung nach zwei Fehlern','a=voll(g.f(lv));','a=voll(g.f(lv));'+NOCH%farbe)]
 FLICKEN={
- '2-ueben':[('Fehlersatz: Diagnose','function pruefe(a,E){',DIAG),
-  ('Fehlersatz: Zahlenfelder','Math.abs(x[0]-w)<1e-6);if(t)msg=t[1]}','Math.abs(x[0]-w)<1e-6);msg=t?t[1]:diag(w,f.v)||msg}'),
-  ('Fehlersatz: Tipp statt Zufall','sag(r[1]||(vers<2?pick(HILFT):T[n].a.tip[0]))};','sag(r[1]||'+TIPP('T[n].a.tip','vers-1')+');ab()};'),
+ '2-ueben':[ # hat ab Version 4 eine eigene, genauere Diagnose
   ('Spruch: kein „knapp“ ohne Grund','Knapp daneben ist auch daneben. Herrlich!','Daneben ist daneben. Herrlich!'),
-  ('Erklärung nach zwei Fehlern','`<button class="btn" data-u="t">Tipp</button>','`${vers>1&&!o.boss?`<button class="btn c" data-a="erkl:${mid()}">Zeig mir das noch einmal</button>`:\'<button class="btn" data-u="t">Tipp</button>\'}')],
+  ('Erklärung nach zwei Fehlern','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);if(vers==2)ab();'),
+  ('Erklärung nach zwei Fehlern, Knopf','<button class="btn" data-u="t">Tipp</button>','${vers>1&&!o.boss?`<button class="btn" data-a="erkl:${stn0(T[n])}">Erklär es mir</button>`:\'<button class="btn" data-u="t">Tipp</button>\'}')],
  '3-ueben':ueben('f?`Ferdl: „${pick(MITT)}“`:pick(NEIN)','(a.teile?teilTipp():a.tip)','gelb'),
  '4-ueben':ueben('Math.random()<.2?`Vorschnell ruft herunter: „${pick(MITT)}“`:pick(NEIN)','a.tip','v')+[
   ('Pythagoras: Dreieck im richtigen Verhältnis',"const figD=(a,b,c)=>fig(X.p([[40,200],[280,200],[40,50]],'fm si w4')+X.d('M60 200v-20h-20','f0 si w2')+X.t(160,232,a,27,'tb')+X.t(22,132,b,27,'tb')+X.t(178,110,c,27,'tr'),330,245);",

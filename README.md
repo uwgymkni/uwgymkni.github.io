@@ -25,7 +25,7 @@ Die Module liegen in eigenen Repositories (`mathematik_5kl`, `mathematik_6Kl`, `
 
 - 1. Klasse: Repositories `rechnen` (Lernen) und `zahlenwald` (Üben)
 - 2. bis 4. Klasse: Ordner `unterstufe/2-lernen/`, `2-ueben/` bis `4-ueben/`, je eine fertige Datei
-- Neues Modul einsetzen: `python3 quellen/unterstufe.py 2-lernen fertig.html`. Das fügt die Zeile für `unterstufe/modul.js` an und bricht ab, wenn die Datei beim Öffnen etwas Fremdes laden würde.
+- Neues Modul einsetzen: `python3 quellen/unterstufe.py 2-lernen fertig.html`. Das fügt die Zeile für `unterstufe/modul.js` an und bricht ab, wenn die Datei beim Öffnen etwas Fremdes laden würde. Dabei bessert es die Stellen aus `FLICKEN` aus (Meldung „ACHTUNG“: dort hat sich das Modul geändert, Flicken anpassen oder streichen) und schreibt die Stationsnamen nach `unterstufe/stationen.js`.
 - `unterstufe/modul.js` setzt in den Modulen „Alle Klassen“, „Zum Üben“ oder „Zum Lernen“ und das Impressum. In `rechnen` und `zahlenwald` steht dafür die Zeile `<script src="https://uwgymkni.github.io/unterstufe/modul.js" defer></script>` vor `</body>`.
-- Ändert sich die Zahl der Stationen in einem Modul, in `unterstufe/index.html` bei `T` nachziehen.
+- Ändert sich die Zahl der Murkse, Lampen, Flöze oder Sterne, in `unterstufe/index.html` bei `T` nachziehen. Die Zahl der Lernstationen kommt aus `stationen.js`.
 - Test: alle Repositories unter einer Adresse bereitstellen, dann `python3 quellen/unterstufe_test.py http://127.0.0.1:8791`
