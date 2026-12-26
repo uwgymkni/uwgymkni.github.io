@@ -76,7 +76,7 @@ const STAND = (() => {
     8(L) {
       const l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4, 6: 4, 7: 4, n1: 5, n2: 4, n3: 4, n4: 4, n5: 4 };
       const d = Object.keys(F).reduce((s, k) => s + min(((P[k] || {}).d || []).length, F[k]), 0);
-      return { d, n: 46, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
+      return { d, n: 51, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
     },
     M() {
       const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
