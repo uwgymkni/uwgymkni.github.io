@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jeden Tag eine Rechnung mit einem Fehler zum Finden und Reparieren, 1. bis 4. Klasse.">
+<title>Fehler des Tages · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest">
+<style>
+@font-face{font-family:Gabarito;font-weight:400 900;font-display:swap;src:url(../gabarito.woff2) format("woff2")}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;background:var(--l);color:#17222E;font:400 20px/1.35 Gabarito,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+header{display:flex;align-items:center;gap:10px;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+header a,header button{display:inline-flex;align-items:center;min-height:48px;padding:0 17px;border-radius:24px;border:0;background:#fff;color:inherit;font:600 17px/1.2 Gabarito,system-ui;text-decoration:none;cursor:pointer}
+header div{margin-left:auto;display:flex;padding:4px;gap:2px;border-radius:26px;background:#fff}header div button{min-height:42px;padding:0 14px}header [aria-pressed=true]{background:#17222E;color:#fff}
+main{flex:1;width:min(1080px,100% - 32px);margin:auto;padding:18px 0 28px;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:34px;align-items:center}
+h1{margin:0 0 6px;font-size:clamp(30px,4vw,46px);line-height:1.05;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+#auf{margin:0;font-size:22px;line-height:1.3}
+#heft{--k:34px;padding:var(--k) 26px var(--k) 30px;border-radius:6px;background-color:#fff;background-image:linear-gradient(#DCE6EE 1px,transparent 1px),linear-gradient(90deg,#DCE6EE 1px,transparent 1px);background-size:var(--k) var(--k);background-position:-1px -1px;box-shadow:0 16px 34px rgba(23,34,46,.16)}
+#heft button,#heft p{display:flex;align-items:center;width:100%;min-height:calc(var(--k)*2);margin:0;padding:4px 14px;border:0;border-radius:12px;background:none;color:inherit;font:600 clamp(21px,2.5vw,29px)/1.2 Gabarito,system-ui;text-align:left}
+#heft button{cursor:pointer}#heft button:hover{background:rgba(255,210,63,.35)}#heft .weg{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:#C2331F;color:#6B7580}#heft .neu{color:#176B43}
+#heft .zu{animation:rein .45s both cubic-bezier(.2,.9,.25,1)}@keyframes rein{from{opacity:0;transform:translateY(-10px)}}
+#rechts h2{margin:0 0 14px;font-size:26px;line-height:1.2;font-weight:700}
+#rechts button,#rechts a.k{display:flex;align-items:center;width:100%;min-height:64px;margin:10px 0 0;padding:10px 18px;border:0;border-radius:18px;background:#fff;color:inherit;font:600 21px/1.25 Gabarito,system-ui;text-align:left;text-decoration:none;cursor:pointer}
+#rechts button.f{opacity:.45;cursor:default}#rechts .haupt{background:#17222E!important;color:#fff!important}
+#sag{min-height:58px;margin:16px 0 0;font-size:20px}
+button:focus-visible,a:focus-visible{outline:3px solid #17222E;outline-offset:3px}
+@media (max-width:780px){main{grid-template-columns:1fr;gap:20px;margin:0 auto}#heft{--k:27px;padding:var(--k) 14px}header{flex-wrap:wrap}#sag{min-height:0}}
+@media (max-height:640px) and (min-width:781px){#heft{--k:27px}}
+@media (prefers-reduced-motion:reduce){#heft .zu{animation:none}}
+</style>
+</head>
+<body>
+<header><a id="zur" href="../">Alle Klassen</a><div role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.<span style="position:absolute;clip-path:inset(50%)"> Klasse</span></button></div></header>
+<main><section><h1></h1><p id="auf"></p><div id="heft" style="margin-top:20px"></div></section><section id="rechts" aria-live="polite"></section></main>
+<script src="fehler.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), K = 'om-unter-fehler', LUFT = ['#BEDEF0', '#CDC8E4', '#B2DEE0', '#F6D896'];
+let S = {}; try { S = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
+const d = new Date(), heute = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; if (t === 'button') e.type = 'button'; return e; };
+const misch = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+let k = Math.min(4, Math.max(1, +location.hash.slice(1) || 1)), extra = 0;
+function start() {
+  document.body.style.setProperty('--l', LUFT[k - 1]); $('#zur').href = `../#${k}-tag`; document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.setAttribute('aria-label', b.dataset.k + '. Klasse'); });
+  const F = window.FEHLER[k], N = F.L.length, i = (heute + extra) % N, [auf, Z, falsch, gut, un, danach, grund, ungrund] = F.L[i]; let vers = 0;
+  $('h1').textContent = extra ? 'Noch ein Fehler' : 'Fehler des Tages'; $('#auf').textContent = auf;
+  const H = $('#heft'), R = $('#rechts'); H.replaceChildren(...Z.map((z, j) => { const b = el('button', z); b.onclick = () => zeile(j, b); return b; }));
+  R.replaceChildren(el('h2', `${F.wer} hat so gerechnet. In welcher Zeile steckt der Fehler?`)); const sag = el('p', 'Tippe sie im Heft an.'); sag.id = 'sag'; R.append(sag);
+  function zeile(j, b) {
+    if (j === falsch) return repar();
+    vers++; sag.textContent = j < falsch ? 'Diese Zeile stimmt noch. Schau weiter unten.' : 'Hier rechnet er nur mit dem Fehler weiter. Der Fehler selbst steht weiter oben.'; if (vers > 1) sag.textContent += ' Rechne die Aufgabe einmal selbst und vergleiche Zeile für Zeile.';
+  }
+  function wahl(frage, richtig, andere, nein, dann) {
+    const h = el('h2', frage), s = el('p', ''); s.id = 'sag'; R.replaceChildren(h, ...misch([richtig, ...andere]).map(x => { const b = el('button', x); b.onclick = () => { if (x === richtig) return dann(); b.disabled = true; b.className = 'f'; s.textContent = nein; }; return b; }), s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true });
+  }
+  function repar() {
+    [...H.children].forEach((b, j) => { const p = el('p', b.textContent, j === falsch ? 'weg' : ''); b.replaceWith(p); if (j > falsch) p.className = 'weg'; });
+    wahl('Gefunden! Wie gehört diese Zeile richtig?', gut, un, 'Das passt auch nicht. Rechne die Zeile davor noch einmal nach.', () => { const P = [...H.children]; P.slice(falsch + 1).forEach(p => p.remove()); P[falsch].after(el('p', gut, 'neu zu'), ...danach.map(x => el('p', x, 'neu zu'))); [...H.querySelectorAll('.zu')].forEach((p, j) => { p.style.animationDelay = j * .25 + 's'; }); wahl('Repariert! Und was ist hier passiert?', grund, [ungrund], 'Schau noch einmal auf die durchgestrichene Zeile.', fertig); });
+  }
+  function fertig() {
+    const L = S[k] = S[k] || []; if (!L.includes(i)) L.push(i); if (!extra) S.tag = { ...(S.tag || {}), [k]: heute }; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { }
+    const m = el('button', 'Noch ein Fehler', 'haupt'), z = el('a', 'Alle Klassen', 'k'), h = el('h2', grund); m.onclick = () => { extra++; start(); scrollTo(0, 0); }; z.href = `../#${k}-tag`;
+    R.replaceChildren(h, el('p', `Du hast in dieser Klasse ${L.length} von ${N} Rechnungen repariert. Morgen wartet die nächste.`), m, z); R.children[1].style.margin = '0 0 16px'; m.focus({ preventScroll: true });
+  }
+}
+document.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { k = +b.dataset.k; extra = 0; history.replaceState(null, '', '#' + k); start(); }; });
+addEventListener('hashchange', () => { k = Math.min(4, Math.max(1, +location.hash.slice(1) || 1)); extra = 0; start(); }); start();
+if (window.top !== window) $('#zur').parentNode.parentNode.addEventListener('click', e => { const a = e.target.closest('a[href^="../#"]'); try { if (a && window.top.omHeim) { e.preventDefault(); window.top.omHeim(a.hash); } } catch (x) { } });
+})();
+</script>
+</body>
+</html>

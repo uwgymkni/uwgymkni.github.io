@@ -47,7 +47,9 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
   function setz() {
     warte = 0;
     if (!k) {
-      if (u) { const t = D.querySelector('#top .home'); if (t && !D.querySelector('.us-b')) t.before(...knoepfe('icb')); const e = [...D.querySelectorAll('.setrow')].pop(); if (e && !D.querySelector('.us-e')) e.after(neu(fuss)); }
+      if (u) { const t = D.querySelector('#top .home'); if (t && !D.querySelector('.us-b')) t.before(...knoepfe('icb')); const e = [...D.querySelectorAll('.setrow')].pop(); if (e && !D.querySelector('.us-e')) e.after(neu(fuss)); 
+        const n = D.querySelector('#view') && !D.querySelector('.us-w') && [...D.querySelectorAll('#view button')].find(x => x.textContent.trim() === 'Noch eine Runde'), z = window.__ZW, R = n && window.KL1 && z && z.REGS[location.hash.slice(1)], x = R && R.st.filter(q => D.querySelector('#view').textContent.includes(q.name)).sort((p, q) => q.name.length - p.name.length)[0], p = x && Object.keys(KL1).find(i => KL1[i] === x.id);
+        if (p) { const l = neu(`<a class="btn hell us-w" href="/rechnen/#${p}">Zur Lernstation</a>`); n.before(l); } }
       else { const r = D.querySelector('.rail .brand'); if (r && !D.querySelector('.us-rail')) r.after(neu(reihe('us-rail'))); const h = D.querySelector('#start .lead'); if (h && !D.querySelector('.us-hoch')) h.after(neu(reihe('us-rail us-hoch'))); }
       return;
     }
@@ -62,6 +64,15 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
     const e = D.querySelector('[data-a="weg"]'); if (e && !D.querySelector('.us-e')) (e.closest('.reihe,.wahl') || e).after(neu(fuss));
   }
   let warte = 0; new MutationObserver(() => { warte = warte || requestAnimationFrame(setz); }).observe(D.body, { childList: true, subtree: true }); setz();
+  if (!k) {
+    const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
+    /* Lernen: Schritte statt langer Seiten. Üben: #ue-h3 öffnet Station h3, bei einer verschlossenen Insel die Insel mit dem Feld fürs Zauberwort */
+    lad('klasse1.js', () => { if (!u) return lad('schritte.js'); addEventListener('hashchange', ue); ue(); });
+    const ue = () => {
+      const z = window.__ZW, m = location.hash.match(/^#ue-([a-z]\d+)$/), st = m && z && z.findSt(m[1]); if (!st) return; const r = Object.values(z.REGS).find(R => R.st.includes(st));
+      history.replaceState(null, '', '#' + r.id); dispatchEvent(new HashChangeEvent('hashchange')); const S = z.ST[r.id + 'Open']; if (!/^(geo|bru|dez|bahn|hafen|kristall|mosaik|klotz)$/.test(r.id) || S && z.topOf(r.id).some((t, i) => S.includes(i) && JSON.stringify(t).includes('"' + st.id + '"'))) z.startStation(r.id, st);
+    };
+  }
   if (!k && !u) {
     const merk = () => setTimeout(() => { try {
       if (localStorage.getItem('om-unter-ansicht') === 'l') return;
