@@ -76,7 +76,7 @@ const STAND = (() => {
     },
     /* Nur der neue Stoff: zehn Stationen Integral (Station 2 mit sechs Schritten) und drei zur Normalverteilung */
     8(L) {
-      const l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = { 1: 4, 2: 4, 3: 4, 4: 4, 5: 4, 6: 4, 7: 3, n1: 4, n2: 4, n3: 4, n4: 4, n5: 3 };
+      const l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4, 6: 4, 7: 4, n1: 5, n2: 4, n3: 4, n4: 4, n5: 4 };
       const d = Object.keys(F).reduce((s, k) => s + min(((P[k] || {}).d || []).length, F[k]), 0);
       return { d, n: 46, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
     },
