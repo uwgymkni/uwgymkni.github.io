@@ -17,7 +17,13 @@ FLICKEN={
   ('Spruch: kein „knapp“ ohne Grund','Knapp daneben ist auch daneben. Herrlich!','Daneben ist daneben. Herrlich!'),
   ('Erklärung nach zwei Fehlern','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);if(vers==2)ab();'),
   ('Erklärung nach zwei Fehlern, Knopf','<button class="btn" data-u="t">Tipp</button>','${vers>1&&!o.boss?`<button class="btn" data-a="erkl:${stn0(T[n])}">Erklär es mir</button>`:\'<button class="btn" data-u="t">Tipp</button>\'}')],
- '3-ueben':ueben('f?`Ferdl: „${pick(MITT)}“`:pick(NEIN)','(a.teile?teilTipp():a.tip)','gelb'),
+ '3-ueben':[ # hat ab Fassung 4 eine eigene, genauere Diagnose
+  ('Fehlersatz: Ziffern vertauscht',"const d=Math.abs(w-v),k=Z(v).includes(',');","const zf=x=>[...String(Math.abs(x))].sort().join('');if(zf(w).length>1&&zf(w)==zf(v))return'Die Ziffern stimmen, aber ihre Reihenfolge nicht.';const d=Math.abs(w-v),k=Z(v).includes(',');"),
+  ('Erklärung nach zwei Fehlern',"sag(m,'nein');ablage()}};","sag(m,'nein');"+NOCH%'gelb'+"ablage()}};"),
+  ('Erklärung zurücksetzen',"fehler=tipp=0;weg=fertig=gemahnt=false;","fehler=tipp=0;weg=fertig=gemahnt=false;"+NOCH%'gelb'),
+  # ein eigenes Symbol fürs Modul hätte einen eigenen Lernstand: am iPad der gemeinsame Hinweis aus modul.js
+  ('iPad: gemeinsames Symbol, Start','data-a="heim">iPad: Museum auf den Home-Bildschirm legen','data-a="voll">iPad: ohne Adressleiste üben'),
+  ('iPad: gemeinsames Symbol, Einstellungen','data-a="heim">Auf den Home-Bildschirm legen','data-a="voll">Ohne Adressleiste üben')],
  '4-ueben':ueben('Math.random()<.2?`Vorschnell ruft herunter: „${pick(MITT)}“`:pick(NEIN)','a.tip','v')+[
   ('Pythagoras: Dreieck im richtigen Verhältnis',"const figD=(a,b,c)=>fig(X.p([[40,200],[280,200],[40,50]],'fm si w4')+X.d('M60 200v-20h-20','f0 si w2')+X.t(160,232,a,27,'tb')+X.t(22,132,b,27,'tb')+X.t(178,110,c,27,'tr'),330,245);",
    "const figD=(a,b,c,p,q)=>{const m=Math.min(240/p,150/q),x=p*m,y=q*m;return fig(X.p([[62,200],[62+x,200],[62,200-y]],'fm si w4')+X.d('M78 200v-16h-16','f0 si w2')+X.t(62+x/2,232,a,27,'tb')+X.t(52,208-y/2,b,27,'tb','end')+X.t(76+x/2,186-y/2,c,27,'tr','start'),330,245)};"),
