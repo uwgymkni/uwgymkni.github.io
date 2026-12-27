@@ -85,10 +85,20 @@ const STAND = (() => {
       return { d: SM.k.filter(k => g[k]).length, n: SM.k.length, w: 'Kernstationen', t: x ? SM.a[x][1] : 'Probematura', neu: !l, z: x ? U.M + 'grundkompetenzen.html#' + x : U.M + 'probematura.html' };
     }
   };
+  /* Je Kapitel [Kürzel, Name, geschafft, Schritte], für „Heute“ und den Blick auf die Klasse */
+  const T5 = { zahlenmengen: 'Zahlenmengen', terme: 'Terme und Prozent', funktionen: 'Lineare Funktionen', mengen: 'Mengen', gleichungen: 'Gleichungen', quad: 'Quadratische Funktionen', trig: 'Trigonometrie', vek: 'Vektoren' };
+  const K7 = [['gleich', 'Gleichungen und komplexe Zahlen', 'poldiv linfak imag cmult fundament'], ['diff', 'Änderungsraten und Ableitung', 'section sekante pass ablfkt potenz regeln bewegung stratos'], ['kurven', 'Kurven untersuchen und optimieren', 'extrem kruemmung wende new werkstatt schachtel optim aufstellen'], ['grenz', 'Grenzwerte und neue Funktionen', 'zenon grenzwert stetig mikroskop sincos expln kette'], ['stoch', 'Stochastik', 'zufallsgr erwartung streuung bernoulli binomial einsatz verdacht']];
+  const K8 = [['int', 'Integral', { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4, 6: 4, 7: 4 }], ['norm', 'Normalverteilung', { n1: 5, n2: 4, n3: 4, n4: 4, n5: 4 }]];
+  const kapitel = k => {
+    if (k === 5) return Object.keys(N5).map(c => [c, T5[c], min((LS.js('om5sum-' + c + '-S', [0]) || [0])[0], N5[c]), N5[c]]);
+    if (k === 6) { const P = LS.js('om6-hub-prog-S', {}); return Object.keys(N6).map(c => [c, T6[c], min((P[c] || {}).d, N6[c]), N6[c]]); }
+    const P = LS.js(k === 7 ? 'om7-prog' : 'om8g-prog', {}), d = s => ((P[s] || {}).d || []).length;
+    return k === 7 ? K7.map(([c, n, s]) => { const L = s.split(' '); return [c, n, sum(L.map(q => min(d(q), S7[q][0]))), sum(L.map(q => S7[q][0]))]; }) : K8.map(([c, n, F]) => [c, n, sum(Object.keys(F).map(q => min(d(q), F[q]))), sum(Object.values(F))]);
+  };
   /* Die gewählte Ansicht gilt für alle Module, die eine haben */
   const ansicht = L => { LS.set('portal.ansicht', L ? 'L' : 'S'); LS.set('om5-hub-mode', L ? 'lehrer' : 'schueler'); LS.set('om6-hub-mode', L ? 'L' : 'S'); LS.set('om8-mode', L ? 'L' : 'S'); };
   const KL = ['5', '6', '7', '8', 'M'];
-  return { U, KL, LS, ansicht, lehrer: () => LS.get('portal.ansicht') === 'L', alle: L => KL.map(k => { const r = lies[k](L); r.d = Math.min(r.d, r.n); r.q = r.d / r.n; return r; }), klasse: () => Math.max(0, KL.indexOf(LS.get('portal.klasse') || '')), merke: (i, seite) => { LS.set('portal.klasse', KL[i]); LS.set('portal.start', seite); } };
+  return { U, KL, LS, ansicht, kapitel, lehrer: () => LS.get('portal.ansicht') === 'L', alle: L => KL.map(k => { const r = lies[k](L); r.d = Math.min(r.d, r.n); r.q = r.d / r.n; return r; }), klasse: () => Math.max(0, KL.indexOf(LS.get('portal.klasse') || '')), merke: (i, seite) => { LS.set('portal.klasse', KL[i]); LS.set('portal.start', seite); } };
 })();
 /* Türen neben dem großen Knopf */
 const TUER = [

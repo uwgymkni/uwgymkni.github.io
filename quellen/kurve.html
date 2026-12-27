@@ -32,20 +32,22 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
 #u p{margin:0;font-size:17px;font-weight:600}
 #los{display:inline-flex;align-items:center;min-height:56px;padding:8px 24px;font-size:20px;line-height:1.2;font-weight:700}
 #u nav{display:flex;flex-wrap:wrap;column-gap:26px}#u nav a{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600}
-#recht{display:inline-flex;align-items:center;min-height:44px;margin-top:-14px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#recht{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:-14px}#recht a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#heute{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:#14181F;color:#fff;border-radius:2px;margin-left:auto}#heute:hover{text-decoration:none}@media(max-width:899px){#heute span{display:none}}@media(max-width:480px){header{gap:6px;padding:0 10px}#heute{padding:0 10px}header>div:first-child{white-space:normal;width:min-content;font-size:13px;line-height:1.15}}
 @media (prefers-reduced-motion:reduce){.in.neu{animation:none}}
 </style>
 </head>
 <body>
 <div id="w">
-  <header><div><b>Mathematik Oberstufe</b><br>Gym Knittelfeld</div><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="0">Ich lerne</button><button type="button" data-l="1">Ich unterrichte</button></div></header>
+  <header><div><b>Mathematik Oberstufe</b><br>Gym Knittelfeld</div><a id="heute" href="/heute/"><b>Heute</b> <span>Sechs Fragen aus allen Klassen</span></a><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="0">Ich lerne</button><button type="button" data-l="1">Ich unterrichte</button></div></header>
   <div id="sts"></div>
   <input id="sch" type="range" min="0" max="4.99" step="0.01" aria-label="Stelle auf der Kurve, von der 5. Klasse bis zur Matura">
   <svg id="sv" aria-hidden="true"><defs></defs><path id="fl" fill="#fff" fill-opacity=".34"/><g id="kv"></g><path id="hi" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text id="tx" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-size="22" font-weight="700" font-family="Archivo,sans-serif"/><circle id="pu" class="griff" r="17" stroke-width="6"/><path id="fz" class="griff" stroke-width="3" d="M44 0C44-5 38-7 30-7H12L-8-34H-17L-8-7H-26L-34-17H-41L-37 0L-41 17H-34L-26 7H-8L-17 34H-8L12 7H30C38 7 44 5 44 0Z"/><path id="pf" d="M-34-8L-42 0L-34 8M34-8L42 0L34 8" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="zug"></div>
   <div class="in" id="o"><h1></h1><p id="f"></p></div>
-  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><a id="recht" href="/impressum/">Impressum, Datenschutz</a></div>
+  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><div id="recht"><a href="/heute/#sichern">Lernstand mitnehmen</a><a href="/impressum/">Impressum, Datenschutz</a></div></div>
 </div>
+<script src="/lern.js" defer></script>
 <script>
 (() => {
 'use strict';

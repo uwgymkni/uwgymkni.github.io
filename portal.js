@@ -10,6 +10,8 @@
   var IPAD = /iPad/.test(N.userAgent) || /Macintosh/.test(N.userAgent) && N.maxTouchPoints > 1, APP = N.standalone || matchMedia('(display-mode: standalone)').matches, HILFE = false;
   if (!D.querySelector('link[rel=manifest]')) { var mf = D.createElement('link'); mf.rel = 'manifest'; mf.href = '/oberstufe.webmanifest'; D.head.append(mf); }
   if (!D.querySelector('link[rel=apple-touch-icon]')) { var ai = D.createElement('link'); ai.rel = 'apple-touch-icon'; ai.href = '/symbol.png'; D.head.append(ai); }
+  /* Lernstand sichern, Rechenblatt, ohne WLAN: siehe /lern.js */
+  if (!window.LERN && !D.querySelector('script[src="/lern.js"]')) { var lj = D.createElement('script'); lj.src = '/lern.js'; D.head.append(lj); }
   function q(s, d) { return (d || D).querySelector(s); }
   function txt(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
   function da(e) { return !!e && !e.hidden && getComputedStyle(e).display !== 'none'; }
@@ -36,7 +38,7 @@
   var TEILE = {
     mathematik_5kl: {
       name: '5. Klasse', bild: '<path d="M2 19 8.500 8l3 4.500L15 6l7 13z"/>', heim: hin('start'),
-      css: 'header.auf [data-wer],header.auf #voll{display:none}#start{min-height:calc(100dvh - var(--pl))!important;margin-top:var(--pl)}main.platz{height:calc(100dvh - var(--pl));margin-top:var(--pl)}@media(max-width:899px){main.platz{height:auto;min-height:calc(100dvh - var(--pl))}}@media(min-width:600px) and (max-width:899px) and (min-height:900px){main.platz{height:calc(100dvh - var(--pl))}}.kopf>:not(.mitte){display:none!important}.kopf{min-height:0!important;padding-top:.15rem!important;padding-bottom:.15rem!important;grid-template-columns:1fr!important}.kopf .mitte{grid-row:1!important;grid-column:1!important;justify-self:center;padding:0!important}@media(min-width:1060px){body:has(#platz:not([hidden])) #portal .ti{max-width:calc(50vw - 375px)}.platz>.kopf{position:fixed;z-index:2147480100;top:0;left:36%;right:36%;height:var(--pl);background:none!important;pointer-events:none}.platz{grid-template-rows:auto minmax(0,1fr) auto!important}}',
+      css: 'header.auf [data-wer],header.auf #voll{display:none}#start{min-height:calc(100dvh - var(--pl))!important;margin-top:var(--pl)}main.platz{height:calc(100dvh - var(--pl));margin-top:var(--pl)}@media(max-width:899px){main.platz{height:auto;min-height:calc(100dvh - var(--pl))}}@media(min-width:600px) and (max-width:899px) and (min-height:900px),(min-width:480px) and (max-width:899px) and (min-height:600px) and (max-height:899px){main.platz{height:calc(100dvh - var(--pl));min-height:0}}.kopf>:not(.mitte){display:none!important}.kopf{min-height:0!important;padding-top:.15rem!important;padding-bottom:.15rem!important;grid-template-columns:1fr!important}.kopf .mitte{grid-row:1!important;grid-column:1!important;justify-self:center;padding:0!important}@media(min-width:1060px){body:has(#platz:not([hidden])) #portal .ti{max-width:calc(50vw - 352px)}.platz>.kopf{position:fixed;z-index:2147480100;top:0;left:43%;right:31%;height:var(--pl);background:none!important;pointer-events:none}.platz{grid-template-rows:auto minmax(0,1fr) auto!important}}',
       lies: function () {
         var st = q('#start'), pl = q('#platz'), w = LS('om5-hub-mode', 'schueler') === 'lehrer' ? 'L' : 'S', stell = function (m) { var b = q('[data-wer=' + (m === 'L' ? 'lehrer' : 'schueler') + ']'); if (b) b.click(); };
         if (!st.hidden) return { zu: 1, bar: q('header.auf'), grund: st, modus: w, stell: stell };
@@ -104,7 +106,7 @@
   var svg = function (p, g) { return '<svg viewBox="0 0 24 24" width="' + (g || 21) + '" height="' + (g || 21) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var IC = {
     alle: '<rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/>',
-    liste: '<path d="M4 6h16M4 12h16M4 18h16"/>', 'Üben': '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', 'Erklären': '<path d="M9 18h6M10 21h4M8.500 14.500a6 6 0 1 1 7 0c-.700.600-1 1.300-1 2h-5c0-.700-.300-1.400-1-2z"/>', mehr: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>', pfeil: '<path d="M9 6l6 6-6 6"/>'
+    liste: '<path d="M4 6h16M4 12h16M4 18h16"/>', blatt: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18" stroke-width="1.200"/><path d="M9 17l7-8 2 2-7 7-3 1z" fill="currentColor"/>', 'Üben': '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', 'Erklären': '<path d="M9 18h6M10 21h4M8.500 14.500a6 6 0 1 1 7 0c-.700.600-1 1.300-1 2h-5c0-.700-.300-1.400-1-2z"/>', mehr: '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/>', pfeil: '<path d="M9 6l6 6-6 6"/>'
   };
   var css = D.createElement('style'); css.id = 'portal-css';
   css.textContent = ':root{--pl:calc(56px + env(safe-area-inset-top,0px))}' +
@@ -115,7 +117,7 @@
     '#portal svg,#portal-mehr svg{flex:none;display:block}#portal a:hover,#portal button:hover,#portal-mehr a:hover,#portal-mehr button:hover{background:var(--p1)}#portal :focus-visible,#portal-mehr :focus-visible{outline:3px solid currentColor!important;outline-offset:-3px}' +
     '#portal [hidden],#portal-mehr[hidden]{display:none!important}#portal i{flex:none;opacity:.5;display:block}#portal .hier{font-weight:750;cursor:default}#portal .hier:hover{background:none}' +
     '#portal .ti{flex:0 1 auto;min-width:44px;justify-content:flex-start;overflow:hidden}#portal .ti span{display:flex;min-width:0;font-weight:700}#portal .ti em,#portal .ti b{min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:inherit;white-space:pre}#portal .ti em{flex:0 1000 auto;font-style:normal;font-weight:500;opacity:.82}#portal .ti b{flex:0 1 auto}#portal .ti svg{order:-1}#portal .ti:disabled{cursor:default;background:none}' +
-    '#portal .fuell{flex:1 1 0}#portal .rt{font-weight:550}#portal .rt[aria-current]{background:var(--p1);font-weight:700}' +
+    '#portal .bl[aria-pressed=true]{background:var(--pi)!important;color:var(--pb)!important}#portal .fuell{flex:1 1 0}#portal .rt{font-weight:550}#portal .rt[aria-current]{background:var(--p1);font-weight:700}' +
     '#portal .st{font-weight:550;font-size:15px;font-variant-numeric:tabular-nums}#portal .st:not([data-f]){cursor:default;background:none}' +
     '#portal .qu{border:1.5px solid currentColor;padding:0 15px 0 11px;margin:0 4px}' +
     '.portal-seg{display:flex;border:1.5px solid var(--p2);border-radius:12px;padding:2px;margin:0 4px}#portal .portal-seg button,#portal-mehr .portal-seg button{min-height:40px;border-radius:9px;padding:0 13px;position:relative}.portal-seg button::after{content:"";position:absolute;inset:-4px 0}.portal-seg button[aria-pressed=true]{background:var(--pi)!important;color:var(--pb)!important}' +
@@ -124,7 +126,7 @@
     '#portal-zu{position:fixed;inset:0;z-index:2147480200}#portal-mehr{position:fixed;z-index:2147480201;top:calc(var(--pl) + 6px);right:max(10px,env(safe-area-inset-right,0px));width:min(390px,calc(100vw - 20px));max-height:calc(100dvh - var(--pl) - 16px);overflow:auto;padding:4px 16px;border-radius:18px;background:var(--pb);color:var(--pi);border:1px solid var(--p2);box-shadow:0 18px 50px -12px rgba(0,0,0,.55);font:600 16px/1.3 var(--pf)}' +
     '#portal-mehr>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-top:1px solid var(--p2)}#portal-mehr>div:first-child{border-top:0}#portal-mehr .w{display:flex;align-items:center;gap:2px}#portal-mehr .portal-seg{margin:0}#portal-mehr output{min-width:54px;text-align:center;font-variant-numeric:tabular-nums}#portal-mehr button:disabled{opacity:.4;cursor:default}' +
     '#portal-mehr .an{border:1.5px solid var(--p2);min-width:72px}#portal-mehr .an[aria-pressed=true]{background:var(--pi);color:var(--pb)}#portal-mehr .zl{width:100%;justify-content:flex-start;min-height:58px;padding:0;margin:0}' +
-    '@media(max-width:1099px){#portal .st{display:none}#portal .gross{display:none!important}}@media(min-width:1100px){#portal-mehr .klein,#portal .nurklein{display:none!important}}@media(max-width:899px){#portal .ti em{display:none}}' +
+    '@media(max-width:1099px){#portal .st{display:none}#portal .bl span{display:none}#portal .gross{display:none!important}}@media(min-width:1100px){#portal-mehr .klein,#portal .nurklein{display:none!important}}@media(max-width:899px){#portal .ti em{display:none}}' +
     '@media(max-width:699px){#portal{gap:0;padding-left:4px;padding-right:4px}#portal .al span,#portal .portal-seg{display:none}#portal .kl svg,#portal .me span{display:none}#portal a,#portal button{padding:0 9px}#portal .qu{padding:0 9px;margin:0 2px}#portal .qu svg{display:none}}@media(max-width:479px){#portal i{display:none}#portal .ti svg{display:none}#portal .kl:not(.hier) span{font-size:15px}}' +
     '@media print{#portal,#portal-mehr,#portal-zu{display:none!important}}@media(prefers-reduced-motion:reduce){#portal *{transition:none}}' + T.css;
   D.head.append(css);
@@ -161,11 +163,18 @@
     (o.neben || []).forEach(function (r, i) { if (r[1]) { var b = el('button', 'rt gross', null, druck(function () { O.neben[i][1](); })); b.textContent = r[0]; P.append(b); } });
     if (o.quer && o.quer[1]) { var u = el('button', 'qu', svg(IC[o.quer[0]] || '', 19), druck(function () { O.quer[1](); })); P.append(rein(u, o.quer[0])); }
     if (o.zu && wer(o)) P.append(seg(wer(o), 'Ansicht'));
+    if (!o.zu && !(id === 'mathematik_5kl' && !q('#platz').hidden)) { var bl = el('button', 'bl', svg(IC.blatt), function () { blatt(); }); bl.title = 'Rechenblatt'; bl.setAttribute('aria-pressed', String(!!window.LERN && LERN.offen())); bl.setAttribute('aria-label', 'Rechenblatt'); P.append(rein(bl, 'Blatt')); }
     var m = el('button', 'me', svg(IC.mehr), auf); m.setAttribute('aria-haspopup', 'dialog'); m.setAttribute('aria-label', 'Mehr: Ansicht, Schrift, Farben'); P.append(rein(m, 'Mehr'));
     P._l = el('b', 'lauf'); P._l.style.width = o.lauf || '0'; P.append(P._l);
     if (fo) { var z = P.querySelector('.' + fo.split(' ')[0]); if (z) z.focus(); }
   }
 
+  /* ---------- Rechenblatt neben dem Modul: Das Modul rückt zur Seite ---------- */
+  function blatt() {
+    if (!window.LERN) return; var v = T.rahmen && q(T.rahmen[0]);
+    LERN.schalte(function (px, wo) { if (!T.rahmen) { var g = q('#modul') || q('#app') || q('main'); if (g) { g.style.marginRight = wo === 'rechts' && px ? px + 'px' : ''; g.style.marginLeft = wo === 'links' ? px + 'px' : ''; if (g.id === 'modul') g.style.marginBottom = wo === 'unten' ? px + 'px' : ''; else g.style.paddingBottom = wo === 'unten' ? px + 'px' : ''; dispatchEvent(new Event('scroll')); } return; } if (!v || v.hidden) return; v.style.right = wo === 'rechts' && px ? px + 'px' : ''; v.style.left = wo === 'links' ? px + 'px' : ''; v.style.bottom = wo === 'unten' ? px + 'px' : ''; v.style.width = px && wo !== 'unten' ? 'auto' : ''; v.style.height = wo === 'unten' ? 'auto' : ''; });
+    var b = q('.bl', P); if (b) b.setAttribute('aria-pressed', String(LERN.offen()));
+  }
   /* ---------- Mehr ---------- */
   var M = el('div'); M.id = 'portal-mehr'; M.hidden = true; M.setAttribute('role', 'dialog'); M.setAttribute('aria-label', 'Mehr'); var Z = el('div'); Z.id = 'portal-zu'; Z.hidden = true; D.body.append(Z, M);
   function zu() { M.hidden = Z.hidden = true; }
@@ -177,10 +186,11 @@
     if (o.farbe) zeile('Farben', seg(o.farbe.map(function (x) { return [x[0], x[1], x[2] && function () { x[2](); setTimeout(fuell, 60); }]; }), 'Farben'));
     (o.extra || []).forEach(function (x) { b = el('button', 'an', null, function () { x[2](); setTimeout(fuell, 60); }); b.textContent = x[1] ? 'An' : 'Aus'; b.setAttribute('aria-pressed', String(x[1])); b.setAttribute('aria-label', x[0]); zeile(x[0], b); });
     if (APP) { /* läuft schon ohne Adressleiste */ }
-    else if (IPAD) { b = el('button', 'an', null, function () { HILFE = !HILFE; fuell(); }); b.textContent = HILFE ? 'Zuklappen' : 'So geht’s'; b.setAttribute('aria-expanded', String(HILFE)); zeile('Ohne Adressleiste', b); if (HILFE) zeile('In Safari auf Teilen tippen (das Kästchen mit dem Pfeil), dann „Zum Home-Bildschirm“. Von diesem Symbol aus geöffnet, füllt Mathe den ganzen Bildschirm. Der Lernstand beginnt dort neu.', null, 'portal-text'); }
+    else if (IPAD) { b = el('button', 'an', null, function () { HILFE = !HILFE; fuell(); }); b.textContent = HILFE ? 'Zuklappen' : 'So geht’s'; b.setAttribute('aria-expanded', String(HILFE)); zeile('Ohne Adressleiste', b); if (HILFE) zeile('In Safari auf Teilen tippen (das Kästchen mit dem Pfeil), dann „Zum Home-Bildschirm“. Von diesem Symbol aus geöffnet, füllt Mathe den ganzen Bildschirm. Der Lernstand beginnt dort leer: Nimm ihn mit „Lernstand mitnehmen“ mit.', null, 'portal-text'); }
     else if (D.fullscreenEnabled || D.webkitFullscreenEnabled) { var fs = D.fullscreenElement || D.webkitFullscreenElement; b = el('button', 'an', null, function () { var r = D.documentElement; try { if (fs) (D.exitFullscreen || D.webkitExitFullscreen).call(D); else { var p = (r.requestFullscreen || r.webkitRequestFullscreen).call(r); if (p && p.catch) p.catch(function () { }); } } catch (e) { } zu(); }); b.textContent = fs ? 'Beenden' : 'Einschalten'; b.setAttribute('aria-label', fs ? 'Vollbild beenden' : 'Vollbild einschalten'); zeile('Vollbild', b); }
     (o.reiter || []).concat(o.neben || []).forEach(function (r) { if (r[1]) { b = el('button', 'zl', null, druck(r[1])); b.textContent = r[0]; zeile(b, null, o.titel && o.reiter && o.reiter.indexOf(r) >= 0 ? '' : 'klein'); } });
     (o.weiter || []).forEach(function (r) { b = el('button', 'zl', null, r[2] ? function () { r[1](b); } : druck(r[1])); b.textContent = r[0]; zeile(b); });
+    [['Heute: sechs Fragen aus allen Klassen', '/heute/'], ['Eine Tonne, vier Jahre: von der 5. bis zur 8.', '/heute/#tonne' + ((/_([5-8])[kK]l/.exec(id) || [])[1] ? '/' + /_([5-8])[kK]l/.exec(id)[1] : '')], ['Lernstand mitnehmen', '/heute/#sichern']].forEach(function (r) { b = el('a', 'zl'); b.href = r[1]; b.textContent = r[0]; zeile(b); });
     b = el('a', 'zl'); b.href = 'https://uwgymkni.github.io/impressum/'; b.textContent = 'Impressum, Datenschutz'; zeile(b);
     if (o.stand) zeile('Lernstand', D.createTextNode(o.stand), 'klein');
   }

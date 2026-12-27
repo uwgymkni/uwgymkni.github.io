@@ -1,0 +1,63 @@
+/* 6. Klasse, Schülermodul: ein Schritt ist ein Bildschirm (27.12.2026).
+   Oben der Auftrag, darunter genau eine Ansicht: Bild, Aufgabe, Lösungsweg, Merken oder Mehr. */
+body.stu .page.scenic{position:relative;padding-top:10px;padding-bottom:0}
+body.stu .page.scenic .stepnav{margin-top:12px}
+body.stu .page.scenic>.head{height:0;margin:0;padding:0;overflow:hidden}
+body.stu .page.scenic .stepbox{margin:0}
+body.stu .page.scenic>.trail{position:absolute;top:14px;right:var(--ax,40px);margin:0;z-index:4}
+body.stu .page.scenic .tn i{width:40px;height:40px}
+.az{display:flex;align-items:center;gap:10px 14px;min-height:50px;margin:0 0 10px;padding:3px calc(var(--atw,210px) + 18px) 3px 0}
+.az .goal,.az .goal.ok{background:color-mix(in srgb,#E8A02A 9%,var(--panel));border:1.5px solid color-mix(in srgb,#E8A02A 48%,var(--line));box-shadow:none}
+.az .goal.ok{background:color-mix(in srgb,var(--rise) 9%,var(--panel));border-color:color-mix(in srgb,var(--rise) 45%,var(--line))}
+.az .goal{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px;margin:0;padding:6px 8px 6px 14px;max-width:none;border-radius:14px}
+.az .goal .gi{flex:none;width:26px;height:26px;padding:0;margin:0;display:grid;place-items:center;background:none;border:0}
+.az .goal .gt{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:0}
+.az .goal .gt>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.az .goal .gt>p{flex:1 1 240px;margin:0;font-size:1.04rem;line-height:1.32;max-width:none}
+.az .goal .tips{flex:0 0 auto;display:contents;margin:0}
+.az .goal .tipl{order:3;flex:1 1 100%;margin:2px 0 6px;padding:0;list-style:none}
+.az .goal .tipl:empty{display:none}
+.az .goal .tipb{order:2;min-height:40px;margin:0}
+.az .goal .gs,.az .goal .gnext{display:none!important}
+.az .zua{flex:none;min-height:44px;padding:0 16px;border-radius:12px;border:0;background:#EFB23E;color:#1A1406;font:700 .96rem/1 var(--ui);cursor:pointer;white-space:nowrap}
+.az .zua[hidden]{display:none}
+body.stu .sp.scene>.werk{display:none;margin:0;height:var(--sh);min-height:0;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:20px;background:var(--panel);padding:18px clamp(16px,2.6vw,34px)}
+body.stu .sp.scene[data-v]:not([data-v=bild])>.werk{display:block}
+body.stu .sp.scene[data-v]:not([data-v=bild])>.sp-b{display:none}
+body.stu .sp.scene .werk-in{padding:0;border:0;background:none;box-shadow:none;gap:16px;max-width:860px;margin:0 auto}
+body.stu .sp.scene .werk-in>*{margin:0;border-top:0}
+body.stu .sp.scene .werk-in>[data-k]{display:none}
+.sp.scene[data-v=auf] .werk-in>[data-k=auf],.sp.scene[data-v=weg] .werk-in>[data-k=weg],.sp.scene[data-v=merk] .werk-in>[data-k=merk],.sp.scene[data-v=mehr] .werk-in>[data-k=mehr]{display:block!important}
+.sp.scene[data-v=mehr] .werk-in>.grow[data-k=mehr],.sp.scene[data-v=mehr] .werk-in>.kcta[data-k=mehr]{display:flex!important;flex-wrap:wrap}
+body.stu .sp.scene .werk-in>.exc,body.stu .sp.scene .werk-in>.chain{border:0;box-shadow:none;background:none;padding:0;font-size:1.06rem}
+.stepnav .atabs{display:flex;justify-content:center;gap:4px;flex-wrap:nowrap}
+.atabs button{min-height:46px;padding:0 14px;border:0;border-bottom:3px solid transparent;border-radius:10px 10px 0 0;background:none;color:var(--ink-2);font:600 .95rem/1 var(--ui);cursor:pointer;white-space:nowrap}
+.atabs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--om6-line,var(--ink));background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.atabs button.neu::after{content:"";display:inline-block;width:8px;height:8px;margin-left:7px;border-radius:50%;background:#E8A02A;vertical-align:.12em}
+.atabs button.gut::after{content:"✓";margin-left:6px;color:var(--rise)}
+body.stu .page.scenic .stepnav{grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr)}
+body.stu .page.scenic .stepnav .ninfo{display:block;width:auto;max-width:none}
+body.stu .page.scenic .stepnav .nb{min-width:0}
+@media (max-width:1100px){.az .goal .gt>p{font-size:1rem}.atabs button{padding:0 11px}}
+@media (max-width:900px){
+  body.stu .page.scenic .stepnav{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px}
+  body.stu .page.scenic .stepnav .ninfo{grid-column:1/-1;order:-1;overflow-x:auto}
+  .stepnav .atabs{justify-content:space-between}
+}
+@media (max-width:760px){
+  body.stu .page.scenic>.trail{position:static;margin:0 0 6px auto}.az{padding-right:0;min-height:0}.az .goal .gt>p{flex-basis:180px;font-size:.96rem}
+  body.stu .page.scenic>.trail .tn i{width:36px;height:36px}.atabs button{padding:0 9px;font-size:.88rem;min-height:44px}
+  body.stu .page.scenic{padding-left:12px;padding-right:12px}body.stu .page.scenic .stepnav{margin-left:-12px;margin-right:-12px;padding-left:12px;padding-right:12px}body.stu .scn .scn-tb{justify-self:stretch;width:100%}body.stu .scn .toolbar>*:has(input[type=range]){flex:1 1 100%;max-width:none}body.stu .scn .toolbar input[type=range]{flex:1;width:auto;min-width:0}body.stu .scn.auto{padding:14px 14px 12px}body.stu .page.scenic .stepnav .nb{min-height:48px;padding-top:4px;padding-bottom:4px}
+}
+@media print{body.stu .sp.scene>.werk{display:block!important;height:auto;overflow:visible}body.stu .sp.scene .werk-in>[data-k]{display:block!important}.atabs,.az .zua{display:none}}
+@media screen and (min-width:1440px){body.stu:not(.nar) .rail{position:sticky;top:0;height:100vh;max-height:100vh;overflow-y:auto;align-self:start}}
+/* Aufgabe mit Bild daneben: das Bild bleibt so stehen, wie man es eingestellt hat */
+@media (min-width:1000px){
+  body.stu .sp.scene.zwei[data-v=auf]{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(380px,1fr);gap:0 14px;align-items:start}
+  body.stu .sp.scene.zwei[data-v=auf]>.az{grid-column:1/-1}
+  body.stu .sp.scene.zwei[data-v=auf]>.sp-b{display:block;min-width:0}
+  .sp.scene.zwei[data-v=auf] .scn-side,.sp.scene.zwei[data-v=auf] .scn-tb,.sp.scene.zwei[data-v=auf] .xplain{display:none!important}
+  .sp.scene.zwei[data-v=auf] .scn.auto{padding:16px 20px}.sp.scene.zwei[data-v=auf] .scn-q{font-size:1.25rem}body.stu .sp.scene.zwei[data-v=auf] .scn-top{padding-right:0}
+  .sp.scene.zwei[data-v=auf] .fov>*:not(:first-child){display:none}
+  .sp.scene.zwei[data-v=auf] .scn.auto .scn-main.split{grid-template-columns:minmax(0,1fr)}
+}
