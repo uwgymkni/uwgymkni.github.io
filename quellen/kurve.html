@@ -28,7 +28,7 @@ svg{position:absolute;left:0;top:0;pointer-events:none;display:block}
 .in{position:absolute;pointer-events:none}.in a{pointer-events:auto}.in.neu{animation:auf .28s ease}@keyframes auf{from{opacity:0;transform:translateY(6px)}}
 h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em;text-wrap:balance}
 /* Handy: Der Spruch bleibt einzeilig, sonst liegt der Knopf darauf */
-@media(max-width:599px){h1{font-size:min(30px,calc(168vw / var(--n,22)));white-space:nowrap}}
+@media(max-width:759px){h1{font-size:min(30px,calc(168vw / var(--n,22)));white-space:nowrap}}
 #f{margin:6px 0 0;font-family:"STIX Two Text",Georgia,serif;font-size:21px;line-height:1.3;font-style:italic}#f sup{font-size:.7em;line-height:0}
 #u{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding:0 28px;bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 #u p{margin:0;font-size:17px;font-weight:600}
@@ -36,7 +36,7 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
 #u nav{display:flex;flex-wrap:wrap;column-gap:26px}#u nav a{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600}
 #recht{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:-14px}#recht #fund{font-weight:700}#recht a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #heute{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:#14181F;color:#fff;border-radius:2px;margin-left:auto}#heute:hover{text-decoration:none}@media(max-width:899px){#heute span{display:none}}@media(max-width:480px){header{gap:6px;padding:0 10px}#heute{padding:0 10px}header>div:first-child{white-space:normal;width:min-content;font-size:13px;line-height:1.15}}
-@media(max-width:599px){#recht{column-gap:12px}#recht a{font-size:14px;white-space:nowrap}#recht #fund{width:100%;font-size:15px}}
+@media(max-width:759px){#recht{column-gap:12px}#recht a{font-size:14px;white-space:nowrap}#recht #fund{width:100%;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.in.neu{animation:none}}
 </style>
 </head>
@@ -84,7 +84,7 @@ const kanten = () => { const s = br.reduce((a, b) => a + b, 0), k = [0]; br.forE
 const xvon = (k, u) => { const i = Math.min(4, Math.floor(u)); return k[i] + (u - i) * (k[i + 1] - k[i]); };
 const uvon = (k, x) => { let i = 0; while (i < 4 && k[i + 1] <= x) i++; return Math.min(4.995, Math.max(.005, i + (x - k[i]) / (k[i + 1] - k[i]))); };
 function male() {
-  const k = kanten(), a = Math.min(4, Math.floor(p)), t = T[a], xl = (p - a) * 10, klein = W < 600, fuss = klein ? 300 : 0, oben = klein ? 190 : 292, basis = klein ? H - fuss - 34 : H - 236, e = (basis - oben) / 10.2, Y = v => basis - v * e, X = u => xvon(k, u), breit = k[a + 1] - k[a], schmal = Math.min(...k.slice(1).map((v, i) => v - k[i]));
+  const k = kanten(), a = Math.min(4, Math.floor(p)), t = T[a], xl = (p - a) * 10, klein = W < 760, fuss = klein ? 300 : 0, oben = klein ? 190 : 292, basis = klein ? H - fuss - 34 : H - (W < 1000 ? 280 : 236), e = (basis - oben) / 10.2, Y = v => basis - v * e, X = u => xvon(k, u), breit = k[a + 1] - k[a], schmal = Math.min(...k.slice(1).map((v, i) => v - k[i]));
   let kurve = ''; for (let j = 0; j <= 5 * N; j++) { const u = Math.min(4.9999, j / N); kurve += (j ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(fu(u)).toFixed(1); }
   let achse = `M0 ${basis}H${W}`; for (let j = 1; j < 10; j++) achse += `M${X(a + j / 10).toFixed(1)} ${basis - 6}v12`;
   T.forEach((s, i) => {
@@ -110,7 +110,7 @@ function text(neu) {
   const q = $('#u p'); q.hidden = L || !d.d; q.textContent = `${d.d} von ${d.n} ${d.w} geschafft`;
   const nav = $('#u nav'); nav.textContent = ''; TUER[akt].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = akt === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = fort; nav.append(b); }); { const b = document.createElement('a'); b.textContent = 'Labor'; b.href = '/labor/'; nav.append(b); }
   /* Jeden Tag ein anderer Fund aus dieser Klasse, bei der Matura der Faden */
-  const fu = FUND.filter(x => x[0] === akt + 5), fd = fu[Math.floor(Date.now() / 864e5) % (fu.length || 1)] || [0, 'Eigene Gleichungen am Faden', '', '/labor/#faden/eigene']; $('#fund').textContent = (W < 600 ? 'Probier: ' : 'Zum Ausprobieren: ') + fd[1]; $('#fund').href = fd[3].replace('?schueler', L ? '?lehrer' : '?schueler');
+  const fu = FUND.filter(x => x[0] === akt + 5), fd = fu[Math.floor(Date.now() / 864e5) % (fu.length || 1)] || [0, 'Eigene Gleichungen am Faden', '', '/labor/#faden/eigene']; $('#fund').textContent = (W < 760 ? 'Probier: ' : 'Zum Ausprobieren: ') + fd[1]; $('#fund').href = fd[3].replace('?schueler', L ? '?lehrer' : '?schueler');
   T.forEach((s, i) => { const e = D[i]; s.b.setAttribute('aria-pressed', String(i === akt)); s.b.setAttribute('aria-label', s.name + (L ? '' : `, ${e.d} von ${e.n} ${e.w}`)); s.b.lastChild.textContent = L || !e.d ? '' : `${e.d} von ${e.n}`; });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === '1') === L)));
   if (neu) ['#o', '#u'].forEach(s => { const e = $(s); e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); });
