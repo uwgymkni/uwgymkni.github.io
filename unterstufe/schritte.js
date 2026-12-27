@@ -1,62 +1,9 @@
 /* 1. Klasse, Lernen: zeigt jede Seite in Schritten, die auf einen Schirm passen. Lädt modul.js, das Lernmodul selbst bleibt unverändert.
-   Dazu: „Rate zuerst“ am Anfang eines Themas, Tafelfragen zum Selberprüfen, eigene Zifferntasten, was geschafft ist (om-1kl-geschafft).
+   Dazu: „Rate zuerst“ am Anfang eines Themas und dieselbe Frage am Ende (rate.js), Tafelfragen zum Selberprüfen, eigene Zifferntasten, was geschafft ist (om-1kl-geschafft).
    „Ganze Seite“ zeigt alles wie bisher, das ist bei „Ich unterrichte“ voreingestellt. */
 (() => {
   'use strict';
-  /* Frage, Antworten, richtige Antwort, Auflösung */
-  const RATE = {
-    'nz-s3': ['Hopsi sitzt bei 4 und springt immer 3 weiter. Landet er genau auf der 15?', ['Ja', 'Nein, er springt darüber'], 1, 'Er landet auf 7, 10, 13 und 16. Die 15 überspringt er.'],
-    'nz-s6': ['Welche Zahl ist größer?', ['99 999', '100 000'], 1, 'Mehr Stellen gewinnen, auch wenn bei der anderen lauter Neuner stehen.'],
-    'nz-s9': ['Wie viele Zehner stecken in 1 000?', ['10', '100', '1 000'], 1, '10 Zehner sind 100, und 100 passt zehnmal in 1 000.'],
-    'nz-s13': ['Runde 3 449 auf Tausender.', ['3 000', '3 500', '4 000'], 0, 'Es zählt nur die Ziffer gleich rechts davon. Das ist die 4, also abrunden.'],
-    'rz-a4': ['17 + 48 + 83: Welche zwei Zahlen rechnest du am besten zuerst zusammen?', ['17 und 48', '48 und 83', '17 und 83'], 2, '17 + 83 = 100. Dann ist der Rest ganz leicht.'],
-    'rz-b1': ['Wie rechnest du 402 − 398 am schnellsten?', ['398 wegnehmen', 'von 398 bis 402 weiterzählen', 'untereinander schreiben'], 1, 'Von 398 bis 402 sind es nur vier Schritte.'],
-    'rz-c1': ['Was ist mehr: 5 · 4 oder 4 · 5?', ['5 · 4', '4 · 5', 'beides ist gleich viel'], 2, 'Man dreht nur das Feld mit den Punkten.'],
-    'rz-d1': ['12 Nüsse: an 3 Kinder verteilen oder in Dreiersäckchen packen. Kommt beide Male dieselbe Zahl heraus?', ['Ja', 'Nein'], 0, 'Jedes Kind bekommt 4 Nüsse, und es werden 4 Säckchen.'],
-    'rz-d3': ['Wie viel ist 5 : 0?', ['0', '5', 'Das geht nicht'], 2, 'Keine Zahl mal 0 ergibt 5.'],
-    'rz-e0': ['In einer Textaufgabe steht „mehr“. Muss man dann immer addieren?', ['Ja, immer', 'Nein, nicht immer'], 1, 'Tom hat 8 Karten, das sind 3 mehr als Eva. Eva hat 5, da wird subtrahiert.'],
-    'rz-bt': ['Du hast 20 € und kaufst etwas um 7 € und etwas um 9 €. Ist es egal, was du zuerst bezahlst?', ['Ja', 'Nein'], 0, 'Am Ende bleiben immer 4 €.'],
-    'rz-k1': ['Wie viel ist 3 + 2 · 4?', ['20', '11', 'beides stimmt'], 1, 'Zuerst mal, dann plus: 3 + 8 = 11.'],
-    'geo-s1': ['Welche Linie kann man messen?', ['eine mit zwei Enden', 'eine mit nur einem Ende', 'eine ohne Ende'], 0, 'Nur wenn beide Enden da sind, weiß man, von wo bis wo man misst.'],
-    'geo-n1': ['Wie weit ist die Steckdose vom Boden weg? Wie misst man das?', ['schräg zur nächsten Ecke', 'gerade hinunter', 'ganz egal wie'], 1, 'Gerade hinunter ist der Weg am kürzesten.'],
-    'geo-p1': ['Viele Punkte liegen alle 3 cm über einer Geraden. Was bilden sie zusammen?', ['einen Kreis', 'noch eine Gerade', 'ein Zickzack'], 1, 'Sie bleibt überall gleich weit weg.'],
-    'geo-k1': ['Du zeichnest die Schenkel eines Winkels länger. Wird der Winkel größer?', ['Ja', 'Nein'], 1, 'Es zählt nur, wie weit er offen ist.'],
-    'geo-c1': ['Pony Paul hängt an einem 3 m langen Seil und frisst alles Gras, das er erreicht. Welche Form hat die kahle Stelle?', ['ein Quadrat', 'ein Dreieck', 'ein Kreis'], 2, 'Der Rand ist überall gleich weit vom Pflock weg.'],
-    'br-d1': ['Eine Pizza ist in 4 Stücke geschnitten. Ist jedes Stück ein Viertel?', ['Ja, immer', 'Nur wenn alle gleich groß sind'], 1, 'Viertel sind vier gleich große Teile.'],
-    'br-d4': ['Was ist mehr Schokolade?', ['zwei Drittel der Tafel', 'vier Sechstel der Tafel', 'beides ist gleich viel'], 2, 'Die Stücke sind halb so groß, dafür sind es doppelt so viele.'],
-    'br-d6': ['Was ist mehr Pizza?', ['ein Fünftel', 'ein Drittel'], 1, 'Je mehr Teile, desto kleiner ist jeder Teil.'],
-    'br-d7': ['Zwei Achtel und drei Achtel: Wie viel ist das zusammen?', ['fünf Achtel', 'fünf Sechzehntel'], 0, 'Achtel bleiben Achtel. Du zählst nur, wie viele es sind.'],
-    'dz-d1': ['Liegen zwischen 3 und 4 noch andere Zahlen?', ['Nein', 'Ja, genau eine', 'Ja, sehr viele'], 2, 'Zum Beispiel 3,5 und 3,51 und 3,512. Man findet immer noch eine.'],
-    'dz-d3': ['Welche Zahl liegt näher bei 1?', ['0,9', '1,2'], 0, 'Von 0,9 fehlt nur 1 Zehntel, 1,2 ist 2 Zehntel darüber.'],
-    'dz-d4': ['Welche Zahl ist größer?', ['0,8', '0,35'], 0, '8 Zehntel sind mehr als 3 Zehntel. Wie viele Ziffern dastehen, ist egal.'],
-    'dz-d5': ['Was ist mehr: 0,3 oder 0,30?', ['0,3', '0,30', 'beides ist gleich viel'], 2, '3 Zehntel sind 30 Hundertstel.'],
-    'dz-d6': ['Runde 4,96 auf Zehntel.', ['4,9', '4,10', '5,0'], 2, 'Rechts steht eine 6, also aufrunden. 9 Zehntel und 1 Zehntel sind ein Ganzes.'],
-    'rd-r1': ['Du schreibst 2,5 und 1,25 zum Addieren untereinander. Was muss genau untereinander stehen?', ['die letzten Ziffern', 'die Kommas'], 1, 'Dann stehen auch Zehntel unter Zehnteln.'],
-    'rd-r4': ['Du rechnest 8 · 0,1. Wird die Zahl größer oder kleiner?', ['größer', 'kleiner'], 1, 'Mal 0,1 ist dasselbe wie durch 10.'],
-    'rd-r7': ['2 Kinder teilen 7 € gerecht. Wie viel bekommt jedes?', ['3 €', '3,50 €', '4 €'], 1, 'Den letzten Euro wechselt man in kleinere Münzen.'],
-    'rd-r9': ['Wie viele halbe Meter passen in 6 m? Das ist 6 : 0,5.', ['3', '12'], 1, 'In jeden Meter passen zwei. Beim Dividieren kann also mehr herauskommen.'],
-    'gr-g1': ['Ein Film beginnt um 17:45 Uhr und dauert 90 Minuten. Wann ist er aus?', ['18:35 Uhr', '19:15 Uhr', '19:45 Uhr'], 1, 'Eine Stunde später ist es 18:45, dann fehlen noch 30 Minuten.'],
-    'gr-g2': ['Wie viele Minuten sind 2,5 Stunden?', ['150', '205', '250'], 0, 'Eine Stunde hat 60 Minuten: 60 + 60 + 30.'],
-    'gr-g3': ['Wie schreibt man 3 Euro und 5 Cent?', ['3,5 €', '3,05 €', '3,50 €'], 1, 'Nach dem Komma stehen die Cent immer mit zwei Stellen.'],
-    'gr-g4': ['Du legst das Lineal bei 1 statt bei 0 an und liest am Ende 7 cm ab. Wie lang ist die Strecke?', ['6 cm', '7 cm', '8 cm'], 0, 'Der erste Zentimeter gehört nicht dazu.'],
-    'gr-g6': ['Maßstab 1 : 1 000. Ein Weg ist auf der Karte 1 cm lang. Wie lang ist er in echt?', ['1 m', '10 m', '1 km'], 1, '1 000 cm sind 10 m.'],
-    'gr-g7': ['Was ist schwerer?', ['1 kg Federn', '1 kg Eisen', 'beides ist gleich schwer'], 2, 'Ein Kilogramm ist ein Kilogramm. Die Federn brauchen nur mehr Platz.'],
-    'st-s3': ['Fünf Zahlen stehen der Größe nach in einer Reihe. Die größte wird noch viel größer. Ändert sich die Zahl in der Mitte?', ['Ja', 'Nein'], 1, 'In der Mitte steht noch immer dieselbe Zahl.'],
-    'st-s4': ['Anna hat 2 €, Ben hat 10 €. Sie legen zusammen und teilen gerecht. Wie viel hat jedes Kind?', ['5 €', '6 €', '8 €'], 1, 'Zusammen sind es 12 €, für jedes Kind 6 €.'],
-    'st-s5': ['3 T-Shirts und 2 Hosen: Wie viele verschiedene Outfits gibt es?', ['5', '6', '9'], 1, 'Jedes T-Shirt passt zu 2 Hosen: 2 + 2 + 2.'],
-    'va-v1': ['x + 3 = 10. Welche Zahl versteckt sich hinter x?', ['3', '7', '13'], 1, '7 + 3 = 10.'],
-    'va-v2': ['Eine Waage steht gerade. Du nimmst links 2 kg weg. Was musst du tun, damit sie wieder gerade steht?', ['nichts', 'rechts auch 2 kg wegnehmen', 'rechts 2 kg dazulegen'], 1, 'Links und rechts muss immer dasselbe passieren.'],
-    'va-v4': ['Ein Taxi kostet 4 € beim Einsteigen und 2 € für jeden Kilometer. Kostet die doppelte Strecke doppelt so viel?', ['Ja', 'Nein, weniger als das Doppelte'], 1, 'Die 4 € beim Einsteigen zahlt man nur einmal.'],
-    'fi-j1': ['Ist jedes Quadrat auch ein Rechteck?', ['Ja', 'Nein'], 0, 'Es hat vier rechte Winkel. Mehr braucht ein Rechteck nicht.'],
-    'fi-j3': ['Eine Ameise läuft einmal um ein Rechteck, das 5 cm lang und 3 cm breit ist. Wie weit läuft sie?', ['8 cm', '15 cm', '16 cm'], 2, 'Sie läuft an vier Seiten entlang: 5 + 3 + 5 + 3.'],
-    'fi-j4': ['1 cm sind 10 mm. Wie viele mm² sind 1 cm²?', ['10', '20', '100'], 2, '10 Reihen mit je 10 kleinen Quadraten.'],
-    'fi-j5': ['Zwei Rechtecke haben denselben Umfang. Haben sie immer auch denselben Flächeninhalt?', ['Ja', 'Nein'], 1, '6 mal 2 und 4 mal 4 Kästchen haben beide den Umfang 16. Die Flächen sind aber 12 und 16 Kästchen groß.'],
-    'ko-k1': ['Hat ein Würfel mehr Ecken oder mehr Kanten?', ['mehr Ecken', 'mehr Kanten', 'gleich viele'], 1, '8 Ecken und 12 Kanten.'],
-    'ko-k3': ['Du schaust genau von oben auf ein Haus aus Würfeln. Siehst du, wie hoch es ist?', ['Ja', 'Nein'], 1, 'Dafür brauchst du auch einen Blick von vorne oder von der Seite.'],
-    'ko-k4': ['Aus wie vielen Quadraten besteht das Netz eines Würfels?', ['4', '6', '8'], 1, 'Für jede Fläche des Würfels eines.'],
-    'ko-k6': ['Ein Würfel ist 10 cm lang, breit und hoch. Wie viele Zentimeterwürfel passen hinein?', ['30', '100', '1 000'], 2, 'In eine Schicht passen 100, und es gibt 10 Schichten.'],
-    'ko-k7': ['Bei einem Würfel werden alle Kanten doppelt so lang. Wie oft passt der kleine Würfel in den großen?', ['2-mal', '4-mal', '8-mal'], 2, '2 nebeneinander, 2 hintereinander, 2 übereinander.']
-  };
+  const RATE = window.RATE || {};
   const D = document, W = window, body = D.body, $ = (s, e = D) => e.querySelector(s), $$ = (s, e = D) => [...e.querySelectorAll(s)];
   const LS = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } };
   const neu = (t, k, x) => { const e = D.createElement(t); if (k) e.className = k; if (x != null) e.textContent = x; return e; };
@@ -72,10 +19,12 @@ body.us-s #us-leiste{display:flex}
 #us-punkte i{width:14px;height:14px;border-radius:7px;background:none;border:2.5px solid var(--ink-2);transition:width .2s}#us-punkte .w i{background:var(--ink-2)}#us-punkte .ok i{background:#1F8A5B;border-color:#1F8A5B}#us-punkte [aria-current=step] i{width:26px;border-color:var(--ink)}
 body.us-s main{padding-bottom:80px!important}body.us-s .page>.pager,body.us-s .us-e,body.us-s #recht-link,body.us-s .sheet.lehrer,body.us-s #fsOff,body.us-s #fsOn{display:none!important}
 body.us-s .page.on{padding-top:0}body.us-s .page.on>*{margin-top:0}body.us-s .page.on>*+*{margin-top:12px}body.us-s .page.on>h1{margin-bottom:4px}
-.us-rate{max-width:820px}.us-rate .btn{display:flex;width:100%;min-height:60px;margin:10px 0 0;justify-content:flex-start;text-align:left;font-size:21px;white-space:normal}.us-rate p{margin:0 0 6px}.us-rate .us-f{font-size:26px;line-height:1.3;font-weight:600;margin-bottom:16px}.us-rate .r{opacity:1!important;background:#1F8A5B!important;color:#fff!important;border-color:#1F8A5B!important}.us-rate .f{opacity:.55}.us-rate .btn:disabled{cursor:default}.us-auf{margin-top:16px!important;font-size:20px}
-body:not(.us-s) .us-rate{display:none}
-body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel .ctl .cbtn:last-of-type:not(.us-c),body.us-s .tafel .up{display:none!important}body.us-s .tafel .tt{font-size:0}body.us-s .tafel .tt::before{content:"Überleg zuerst, dann schau nach";font-size:16px}
-.tafel .us-j{display:none}body.us-s .tafel .us-j{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--chalk);font:600 17px var(--ff)}.tafel .cbtn.us-c[aria-pressed=true]{background:var(--chalk-y);color:#243}
+:is(.us-rate,.us-nach){max-width:820px}:is(.us-rate,.us-nach) .btn{display:flex;width:100%;min-height:60px;margin:10px 0 0;justify-content:flex-start;text-align:left;font-size:21px;white-space:normal}:is(.us-rate,.us-nach) p{margin:0 0 6px}:is(.us-rate,.us-nach) .us-f{font-size:26px;line-height:1.3;font-weight:600;margin-bottom:16px}:is(.us-rate,.us-nach) .r{opacity:1!important;background:#1F8A5B!important;color:#fff!important;border-color:#1F8A5B!important}:is(.us-rate,.us-nach) .f{opacity:.55}:is(.us-rate,.us-nach) .btn:disabled{cursor:default}.us-auf{margin-top:16px!important;font-size:20px}
+.us-rate [aria-pressed=true]{background:var(--ink)!important;color:var(--panel)!important}
+body:not(.us-s) :is(.us-rate,.us-nach){display:none}
+.us-quer .stage:has(>.sheetwrap){overflow:visible;display:grid!important;grid-template-columns:minmax(0,1fr) 330px;align-content:start;margin:0}.us-quer .stage>.sheetwrap{grid-column:1;grid-row:1/span 20;width:100%!important;max-width:none;align-self:start;justify-self:center;position:sticky;top:64px}.us-quer .stage:has(>.sheetwrap)>:not(.sheetwrap){grid-column:2;border-left:2px solid var(--line-2)}.us-quer .stage:has(>.sheetwrap)>.toolbar .sp{display:none}.us-quer .stage:has(>.sheetwrap) .seg{flex-wrap:wrap}.us-quer .stage:has(>.sheetwrap) .seg button{padding-inline:10px}.us-quer>.lead{max-width:none!important}body:has(.us-quer.on) #us-mehr{left:auto;right:28px;transform:none}
+body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel .ctl .cbtn:last-of-type:not(.us-c,.us-loes),body.us-s .tafel .up{display:none!important}body.us-s .tafel .tt{font-size:0}body.us-s .tafel .tt::before{content:"Überleg zuerst, dann schau nach";font-size:16px}
+body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{display:none!important}.tafel .us-j{display:none}body.us-s .tafel .us-j{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--chalk);font:600 17px var(--ff)}.tafel .cbtn.us-c[aria-pressed=true]{background:var(--chalk-y);color:#243}
 #us-mehr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:49;padding:8px 18px;border-radius:20px;background:var(--ink);color:var(--panel);font:600 16px var(--ff);pointer-events:none}#us-mehr[hidden],body:not(.us-s) #us-mehr,body.us-t #us-mehr{display:none}
 #us-tasten{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);touch-action:manipulation}body.us-t #us-tasten{display:flex}
 #us-tasten button{flex:0 1 66px;min-width:44px;height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 23px var(--ff);-webkit-user-select:none;user-select:none}#us-tasten .fertig{flex-basis:110px;background:#1F8A5B;border-color:#1F8A5B;color:#fff;font-size:19px}
@@ -83,18 +32,20 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
 @media print{#us-leiste,#us-tasten{display:none!important}}` }));
 
   /* ---------- Schritte ---------- */
-  const leiste = neu('nav'), punkte = neu('div'), zur = knopf('Zurück', 'btn', () => geh(n - 1)), wei = knopf('Weiter', 'btn prim', () => n < S.length - 1 ? geh(n + 1) : (location.hash = '#' + next().id)), ueb = neu('a', 'btn', 'Jetzt genau das üben');
-  leiste.id = 'us-leiste'; leiste.setAttribute('aria-label', 'Schritte'); punkte.id = 'us-punkte'; leiste.append(zur, punkte, ueb, wei); body.append(leiste);
+  const leiste = neu('nav'), punkte = neu('div'), zur = knopf('Zurück', 'btn', () => geh(n - 1)), wei = knopf('Weiter', 'btn prim', () => n < S.length - 1 ? geh(n + 1) : (location.hash = '#' + next().id)), ueb = neu('a', 'btn', 'Jetzt genau das üben'), erl = knopf('Erledigt', 'btn', () => { (stand[seite.id] = stand[seite.id] || {}).h = 1; merk('u', n); male(); });
+  leiste.id = 'us-leiste'; leiste.setAttribute('aria-label', 'Schritte'); punkte.id = 'us-punkte'; leiste.append(zur, punkte, ueb, erl, wei); body.append(leiste);
   const mehr = neu('div', '', 'Unten geht es weiter ↓'); mehr.id = 'us-mehr'; mehr.hidden = true; body.append(mehr); addEventListener('scroll', () => { if (scrollY > 30) mehr.hidden = true; }, { passive: true });
   const next = () => W.OM.pages[W.OM.pages.findIndex(d => d.id === seite.id) + 1], hoehe = () => innerHeight - $('.fsbar').offsetHeight - leiste.offsetHeight - 24;
   const sicht = e => !e.classList.contains('us-weg') && getComputedStyle(e).display !== 'none';
-  const alles = p => { p.style.zoom = p.style.maxWidth = p.style.marginTop = ''; $$('.us-weg', p).forEach(e => e.classList.remove('us-weg')); };
+  const alles = p => { p.classList.remove('us-quer'); p.style.zoom = p.style.maxWidth = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = e.style.marginInline = ''; delete e.dataset.usB; }); $$('.us-weg', p).forEach(e => e.classList.remove('us-weg')); };
+  /* Bilder zum Anfassen: Safari rechnet den Finger in verkleinerten Seiten falsch um, und 1:1 stimmt dann nicht. Hier wird nur das Bild schmäler, nie die Seite */
+  const KLEIN = .9, greif = p => $$('svg', p).filter(e => e.getClientRects().length && (e._gr = e._gr || e.matches('.sheet') || [e, ...$$('*', e)].some(x => { const c = getComputedStyle(x); return c.touchAction === 'none' || /grab|move|resize|crosshair/.test(c.cursor); })));
   const hoch = p => { const a = $$(':scope>*', p).filter(sicht); return a.length ? a.at(-1).getBoundingClientRect().bottom - a[0].getBoundingClientRect().top : 0; };
   /* Zusammengehöriges bleibt beisammen: Überschriften und kurze Sätze kleben am Nächsten, Aufgabenreihen an ihren Knöpfen */
   function teile(p) {
-    alles(p); p.style.maxWidth = '940px'; const H = hoehe(), max = H / .8, G = []; let kopf = [], reihe = null;
+    alles(p); p.style.maxWidth = '940px'; const H = hoehe(), max = H / KLEIN, G = []; let kopf = [], reihe = null;
     for (const e of p.children) {
-      if (e.matches('.kicker,.pager,h1,.lead,.us-rate,.sheet.lehrer,script')) continue;
+      if (e.matches('.kicker,.pager,h1,.lead,.us-rate,.us-nach,.sheet.lehrer,script')) continue;
       if (e.matches('.rk-nav')) { reihe = [...kopf, e]; kopf = []; G.push(reihe); continue; }
       if (reihe && e.matches('.panel,.rk-weiter')) { reihe.push(e); if (e.matches('.rk-weiter')) reihe = null; continue; }
       if (!sicht(e)) { (G.at(-1) || kopf).push(e); continue; }
@@ -108,7 +59,7 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
     if (kopf.length) (G.at(-1) || (G.push([]), G[0])).push(...kopf);
     const titel = [$(':scope>h1', p), $(':scope>.lead', p)].filter(Boolean), r = $(':scope>.us-rate', p);
     if (r) { G.unshift([...titel.slice(0, 1), r]); if (titel[1]) G[1] && G[1].unshift(titel[1]); } else if (G[0]) G[0].unshift(...titel);
-    return G;
+    const e = $(':scope>.us-nach', p); if (e) G.push([e]); return G;
   }
   /* Ein Block, der auch verkleinert nicht passt, wird zwischen seinen großen Teilen getrennt. Überschrift und Anleitung bleiben stehen */
   function zerleg(b, max) {
@@ -120,17 +71,26 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
     return T.length > 1 ? Object.assign(T.map(t => new Set([...k, ...t])), { wo }) : null;
   }
   function passt() {
-    const p = seite, H = hoehe(); let best = [1e9, 1100]; p.style.zoom = p.style.marginTop = '';
+    const p = seite, H = hoehe(); let best = [1e9, 1100]; p.classList.remove('us-quer'); p.style.zoom = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = ''; });
     const M = [1100, 940, 800, 680].filter(m => m < innerWidth + 100); for (const m of M.length ? M : [innerWidth]) { p.style.maxWidth = m + 'px'; const h = hoch(p); if (h < best[0] - 8) best = [h, m]; if (h <= H) break; }
-    p.style.maxWidth = best[1] + 'px'; if (best[0] > H) p.style.zoom = Math.max(.8, H / best[0] - .005); else p.style.marginTop = Math.min(48, (H - best[0]) / 3) + 'px';
-    return best[0] * .8 - H;
+    p.style.maxWidth = best[1] + 'px'; if (best[0] <= H) { p.style.marginTop = Math.min(48, (H - best[0]) / 3) + 'px'; return 0; }
+    const G = greif(p); if (!G.length) { p.style.zoom = Math.max(KLEIN, H / best[0] - .005); return best[0] * KLEIN - H; }
+    /* Zeichenblatt groß links, Anweisung und Knöpfe daneben. Nicht im 1:1-Modus, dort hat das Blatt seine wahre Größe */
+    if (innerWidth > 900 && innerWidth > innerHeight && G.some(e => e.closest('.stage>.sheetwrap')) && !G.some(e => e.closest('.real'))) { p.classList.add('us-quer'); p.style.maxWidth = '1180px'; const oben = $$(':scope>*', p).filter(sicht)[0].getBoundingClientRect().top;
+      /* Das Blatt füllt die Höhe und bleibt beim Weiterschieben stehen */
+      G.map(e => e.closest('.stage>.sheetwrap')).filter(Boolean).forEach(e => { const k = e.getBoundingClientRect(); e.dataset.usB = ''; e.style.maxWidth = Math.max(420, Math.min(k.width, (H - (k.top - oben) - 6) * k.width / k.height)) + 'px'; });
+      return hoch(p) - H; }
+    const B = [...new Set(G.map(e => e.closest('.sheetwrap') || e))].filter(e => !e.matches('.real')).map(e => [e, e.offsetWidth || e.getBoundingClientRect().width]);
+    for (const q of [.92, .85, .78, .7, .62, .55]) { B.forEach(([e, w]) => { e.dataset.usB = ''; e.style.maxWidth = Math.max(300, w * q) + 'px'; e.style.marginInline = 'auto'; }); if (hoch(p) <= H) break; }
+    return hoch(p) - H;
   }
   function geh(i, still) {
     n = Math.max(0, Math.min(S.length - 1, i)); const p = seite, an = new Set(S[n]), alle = new Set(S.flat());
-    alles(p); for (const e of p.children) if (!an.has(e) && (alle.has(e) || e.matches('h1,.lead,.kicker,.pager,.us-rate'))) e.classList.add('us-weg');
+    alles(p); for (const e of p.children) if (!an.has(e) && (alle.has(e) || e.matches('h1,.lead,.kicker,.pager,.us-rate,.us-nach'))) e.classList.add('us-weg');
     if (S[n].nur) for (const e of S[n].wo.children) if (!S[n].nur.has(e) && S.some(s => s.nur && s.nur.has(e))) e.classList.add('us-weg');
     /* Der Titel steht auch in der Leiste oben. Wird es eng, macht er Platz */
     if (passt() > 0 && $(':scope>h1:not(.us-weg)', p)) { $(':scope>h1', p).classList.add('us-weg'); passt(); }
+    if (S[n][0].matches('.us-nach')) nachher(p);
     W.scrollTo(0, 0); mehr.hidden = hoch(p) <= hoehe() + 30; merk('u', n); male(); dispatchEvent(new Event('resize')); if (!still) tasten(null);
     const h = $(':scope>h1:not(.us-weg),:scope>.block:not(.us-weg) h3', p); if (!still && h) { h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); }
   }
@@ -139,13 +99,15 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
     punkte.replaceChildren(...S.map((s, i) => { const t = T.filter(e => s.some(x => x.contains(e)) && (!s.nur || [...s.nur].some(x => x.contains(e)))), b = knopf('', (t.length && t.every(e => geloest.has(e)) ? 'ok ' : '') + ((z.u || []).includes(i) ? 'w' : ''), () => geh(i)); b.append(neu('i')); b.setAttribute('aria-label', `Schritt ${i + 1} von ${S.length}`); if (i === n) b.setAttribute('aria-current', 'step'); return b; }));
     zur.style.visibility = n ? '' : 'hidden'; const letzt = n === S.length - 1, d = next(); wei.textContent = letzt ? 'Nächste Seite' : 'Weiter'; wei.style.display = letzt && !d ? 'none' : '';
     const st = W.KL1[seite.id]; ueb.style.display = letzt && st ? '' : 'none'; if (st) ueb.href = '/zahlenwald/#ue-' + st;
+    erl.style.display = letzt && !st && !T.length ? '' : 'none'; erl.disabled = !!z.h; erl.textContent = z.h ? 'Erledigt ✓' : 'Erledigt';
   }
 
-  /* ---------- Was ist geschafft? Alle Schritte gesehen und mindestens die Hälfte der Aufgaben gelöst ---------- */
-  const geloest = new WeakSet(), aufgaben = p => $$('.fb,.tafel', p).filter(e => !e.closest('.us-rate') && !(e.matches('.fb') && e.closest('.tafel')));
+  /* ---------- Was ist geschafft? Alle Schritte gesehen und mindestens die Hälfte der Aufgaben gelöst. Kräftig wird die Seite auf der Startseite erst, wenn auch die Station im Zahlenwald einen Stern hat.
+     Seiten ohne Station: Selbst Abgehaktes zählt nur, wenn es nichts anderes gibt. Heftseiten bestätigt das Kind mit „Erledigt“ (z.h) ---------- */
+  const geloest = new WeakSet(), aufgaben = p => $$('.fb,.tafel', p).filter(e => !e.closest('.us-rate,.us-nach') && !(e.matches('.fb') && e.closest('.tafel')));
   function merk(art, i) {
     const id = seite.id, z = stand[id] = stand[id] || {}, L = z[art] = z[art] || []; if (!L.includes(i)) L.push(i); z.s = form === 's' ? S.length : 0; if (form === 's') z.n = n; LS('om-1kl-schritte', stand);
-    const T = aufgaben(seite).length, gesehen = form !== 's' || S.every((_, j) => (z.u || []).includes(j)); if (!gesehen || (z.f || []).length < T / 2) return;
+    const A = aufgaben(seite), T = !W.KL1[id] && A.some(e => e.matches('.fb')) ? A.filter(e => e.matches('.fb')) : A, gesehen = form !== 's' || S.every((_, j) => (z.u || []).includes(j)); if (!gesehen || (z.f || []).filter(j => T.includes(A[j])).length < T.length / 2 || !A.length && !W.KL1[id] && !z.h) return;
     const g = new Set(LS('om-1kl-geschafft') || []); if (!g.has(id)) { g.add(id); LS('om-1kl-geschafft', [...g]); }
   }
   function pruef() { if (!seite) return; const T = aufgaben(seite), z = stand[seite.id] || {}; let neuL = false; T.forEach((e, i) => { if ((e.matches('.fb.ok') || e._ja || (z.f || []).includes(i)) && !geloest.has(e)) { geloest.add(e); neuL = true; if (!(z.f || []).includes(i)) merk('f', i); } }); if (neuL && form === 's' && S.length) male(); }
@@ -153,14 +115,26 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
   function tafeln(p) {
     $$('.tafel', p).forEach(t => {
       if (t._us) return; t._us = 1; const a = $('.a', t), b = $$('.cbtn', t).find(x => x.textContent === 'Auflösen'); if (!a || !b) return;
-      const j = neu('span', 'us-j', 'Hattest du es?'), ja = knopf('Ja', 'cbtn us-c', () => ant(1)), no = knopf('Noch nicht', 'cbtn us-c', () => ant(0)); j.append(ja, no); j.style.display = 'none';
-      const ant = v => { t._ja = v; ja.setAttribute('aria-pressed', String(!!v)); no.setAttribute('aria-pressed', String(!v)); pruef(); };
-      $('.ctl', t).append(j); b.addEventListener('click', () => { j.style.display = a.classList.contains('on') ? '' : 'none'; if (form === 's') passt(); });
+      /* Zuerst festlegen, dann auflösen: Wer sicher war und daneben lag, merkt es sich am besten */
+      const v0 = neu('span', 'us-j', 'Hast du deine Antwort?'), fest = (x, si) => knopf(x, 'cbtn us-c', () => { t._si = si; t.dataset.fest = ''; b.focus({ preventScroll: true }); if (form === 's') passt(); }); v0.classList.add('us-v'); v0.append(fest('Ja, ich bin sicher', 1), fest('Ich rate', 0)); b.classList.add('us-loes');
+      const j = neu('span', 'us-j', 'Hattest du es?'), ju = neu('span', '', ''), ja = knopf('Ja', 'cbtn us-c', () => ant(1)), no = knopf('Noch nicht', 'cbtn us-c', () => ant(0)); j.append(ja, no, ju); j.style.display = 'none';
+      const ant = v => { t._ja = v; ja.setAttribute('aria-pressed', String(!!v)); no.setAttribute('aria-pressed', String(!v)); ju.textContent = v ? '' : t._si ? 'Sicher und doch daneben: Das merkt man sich besonders gut.' : 'Lies die Lösung noch einmal langsam.'; pruef(); };
+      $('.ctl', t).append(v0, j); b.addEventListener('click', () => { j.style.display = a.classList.contains('on') ? '' : 'none'; if (form === 's') passt(); });
     });
   }
+  /* Am Anfang legt sich das Kind fest, aufgelöst wird erst am Ende. So sieht es, was dazugekommen ist. z.r: Antwort am Anfang */
   function rate(p) {
-    const q = RATE[p.id]; if (!q || $('.us-rate', p)) return; const e = neu('div', 'panel us-rate'), auf = neu('p', 'us-auf'), B = q[1].map((x, i) => knopf(x, 'btn', () => { B.forEach((b, j) => { b.disabled = true; b.classList.add(j === q[2] ? 'r' : 'f'); }); auf.innerHTML = `<b>${i === q[2] ? 'Gut geraten.' : 'Das glauben viele.'}</b> `; auf.append(q[3]); passt(); }));
-    auf.setAttribute('aria-live', 'polite'); e.append(neu('p', '', 'Rate zuerst'), neu('p', 'us-f', q[0]), ...B, auf); $(':scope>h1', p).after(e);
+    const q = RATE[p.id]; if (!q || $('.us-rate', p)) return; const e = neu('div', 'panel us-rate'), z = () => (stand[p.id] || {}).r, sag = neu('p', 'us-auf');
+    const mal = () => { B.forEach((b, i) => b.setAttribute('aria-pressed', String(i === z()))); sag.textContent = z() == null ? '' : 'Gemerkt. Am Ende der Seite kommt die Frage noch einmal.'; };
+    const B = q[1].map((x, i) => knopf(x, 'btn', () => { (stand[p.id] = stand[p.id] || {}).r = i; LS('om-1kl-schritte', stand); mal(); passt(); }));
+    sag.setAttribute('aria-live', 'polite'); e.append(neu('p', '', 'Rate zuerst'), neu('p', 'us-f', q[0]), ...B, sag); mal(); $(':scope>h1', p).after(e); const f = neu('div', 'panel us-nach'); p.append(f);
+  }
+  function nachher(p) {
+    const q = RATE[p.id], r = (stand[p.id] || {}).r, e = $('.us-nach', p), auf = neu('p', 'us-auf'), B = q[1].map((x, i) => knopf(x, 'btn', () => {
+      const ok = i === q[2]; B.forEach((b, j) => { b.disabled = true; b.classList.add(j === q[2] ? 'r' : 'f'); });
+      auf.innerHTML = `<b>${!ok ? 'Noch nicht.' : r == null ? 'Stimmt.' : r === i ? 'Das hast du von Anfang an gewusst.' : 'Dazugelernt! Am Anfang hast du das noch anders gesehen.'}</b> `; auf.append(q[3] + (ok ? '' : ' Blättere noch einmal zurück und such die Stelle.')); passt();
+    }));
+    auf.setAttribute('aria-live', 'polite'); e.replaceChildren(neu('p', '', r == null ? 'Und was sagst du jetzt?' : `Am Anfang hast du gesagt: „${q[1][r]}“. Und jetzt?`), neu('p', 'us-f', q[0]), ...B, auf);
   }
   const sieh = new MutationObserver(() => pruef());
   function auf() {
@@ -198,6 +172,8 @@ body.us-s .tafel .ctl>span:not(.us-j),body.us-s .tafel .ctl .go,body.us-s .tafel
     let a = e.selectionStart ?? e.value.length, b = e.selectionEnd ?? a; if (k === '⌫') { if (a === b) a = Math.max(0, a - 1); k = ''; } if (e.maxLength > 0 && e.value.length - (b - a) + k.length > e.maxLength) return;
     e.setRangeText(k, a, b, 'end'); e.dispatchEvent(new InputEvent('input', { bubbles: true, data: k || null, inputType: k ? 'insertText' : 'deleteContentBackward' }));
   }
+  /* Umschalten zwischen „Am Bildschirm“ und „1:1“ ändert die Größe des Blatts */
+  D.addEventListener('click', e => { if (form === 's' && seite && e.target.closest('.page .seg')) setTimeout(() => { passt(); mehr.hidden = hoch(seite) <= hoehe() + 30; }, 60); });
   D.addEventListener('focusin', e => { if (!grob || !e.target.matches) return; if (e.target.matches('input.in')) felder(e.target.parentNode); tasten(e.target._im ? e.target : null); });
   D.addEventListener('focusout', () => setTimeout(() => { if (feld && D.activeElement !== feld) tasten(null); }, 0));
 

@@ -54,3 +54,10 @@ window.FEHLER = {
     ['Schreib 0,00045 als Gleitkommazahl.', ['Das Komma wandert 4 Stellen nach rechts.', '= 4,5 · 10⁴'], 1, '= 4,5 · 10⁻⁴', ['= 4,5 · 10⁻³', '= 45 · 10⁻⁴'], [], 'Die Zahl ist kleiner als 1, darum ist die Hochzahl negativ.', 'Er hat die Stellen falsch gezählt.'],
     ['Wo ist die Nullstelle von y = −2x + 6?', ['0 = −2x + 6', '2x = −6', 'x = −3'], 1, '2x = 6', ['2x = 0', '−2x = 6'], ['x = 3'], 'Kommt 2x auf die andere Seite, bleibt die 6 mit ihrem Plus stehen.', 'Er hätte x = 0 einsetzen müssen.']] }
 };
+/* Zu welcher Lernseite (1. Klasse) oder Station (2 bis 4) die Rechnung gehört. Gezeigt wird nur, was das Kind schon gesehen hat. '' passt immer */
+window.FEHLER_ZU = {
+  1: ['rz-k1', 'rz-f1', 'rz-f2', 'nz-s13', 'rz-a3', 'gr-g5', 'br-d7', 'rd-r1', 'rz-d5', 'fi-j3', 'gr-g1', 'va-v3'],
+  2: ['2.2', '5.1', '5.2', '6.1', '10.2', '8.1', '7.2', '9.3', '1.3', '5.3', '7.1', '2.2'],
+  3: ['1.4', '3.1', '6.1', '4.3', '10.2', '5.1', '10.4', '7.1', '3.3', '12.2', '6.1', '13.3'],
+  4: ['1.3', '2.1', '4.1', '3.2', '8.6', '9.4', '10.1', '4.1', '1.1', '6.2', '', '8.4']
+};

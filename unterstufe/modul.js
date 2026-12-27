@@ -1,7 +1,8 @@
 /* Verbindet die Module der Unterstufe mit der gemeinsamen Startseite /unterstufe/.
    Einbinden vor </body>: <script src="/unterstufe/modul.js" defer></script>
    Setzt „Alle Klassen“, den Wechsel zwischen Lernen und Üben und den Link zum Impressum. In der 1. Klasse merkt es sich außerdem die angesehenen Seiten.
-   Nach einer Runde führt es zum selben Thema im anderen Modul. Am Computer hält es das Vollbild der Startseite, am iPad rät es zum Home-Bildschirm. */
+   Nach einer Runde führt es zum selben Thema im anderen Modul. Am Computer hält es das Vollbild der Startseite, am iPad rät es zum Home-Bildschirm.
+   Lädt dazu: vorlesen.js und woerter.js (2. bis 4. Klasse), zwei.js („Zu zweit“), laden.js (Anzeige beim ersten Öffnen eines anderen Moduls). */
 (() => {
   const D = document, W = [['/rechnen/', '/zahlenwald/'], ...[2, 3, 4].map(k => [`/unterstufe/${k}-lernen/`, `/unterstufe/${k}-ueben/`])];
   const k = W.findIndex(p => p.some(x => location.pathname.startsWith(x))); if (k < 0) return;
@@ -20,7 +21,7 @@
     const voll = E.requestFullscreen || E.webkitRequestFullscreen; E.requestFullscreen = E.webkitRequestFullscreen = undefined;
     if (k && !app) D.addEventListener('click', e => {
       if (!e.target.closest('[data-a="voll"]')) return; e.preventDefault(); e.stopImmediatePropagation(); if (D.fullscreenElement || D.webkitFullscreenElement) return void (D.exitFullscreen || D.webkitExitFullscreen).call(D);
-      const d = neu(`<dialog class="us-d" aria-label="Vollbild am iPad"><b>Vollbild am iPad</b><p>Am besten geht es so: Öffne „Alle Klassen“. Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol siehst du keine Leisten mehr.</p><p>Bleib danach beim Symbol. Safari und das Symbol merken sich deinen Stand getrennt.</p><form method="dialog"><button>Alles klar</button>${voll ? '<button value="j">Trotzdem hier einschalten</button>' : ''}</form>${voll ? '<p class="us-k">Wischst du nach unten, schaltet Safari das Vollbild wieder aus.</p>' : ''}</dialog>`);
+      const d = neu(`<dialog class="us-d" aria-label="Vollbild am iPad"><b>Vollbild am iPad</b><p>Am besten geht es so: Öffne „Alle Klassen“. Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol siehst du keine Leisten mehr.</p><p>Bleib danach beim Symbol: Safari vergisst deinen Stand, wenn du länger nicht da bist, das Symbol nicht. Deinen bisherigen Stand nimmst du über „Mein Lernstand“ auf der Startseite mit.</p><form method="dialog"><button>Alles klar</button>${voll ? '<button value="j">Trotzdem hier einschalten</button>' : ''}</form>${voll ? '<p class="us-k">Wischst du nach unten, schaltet Safari das Vollbild wieder aus.</p>' : ''}</dialog>`);
       D.body.append(d); d.addEventListener('close', () => { d.remove(); }); d.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.value) try { const p = voll.call(E); p && p.catch && p.catch(() => { }); } catch (x) { } })); d.showModal();
     }, true);
   }
@@ -64,10 +65,14 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
     const e = D.querySelector('[data-a="weg"]'); if (e && !D.querySelector('.us-e')) (e.closest('.reihe,.wahl') || e).after(neu(fuss));
   }
   let warte = 0; new MutationObserver(() => { warte = warte || requestAnimationFrame(setz); }).observe(D.body, { childList: true, subtree: true }); setz();
+  const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
+  let zwei = false; try { zwei = localStorage.getItem('om-unter-zwei') === '1' && localStorage.getItem('om-unter-ansicht') !== 'l'; } catch (e) { }
+  if (k) lad('woerter.js', () => lad('vorlesen.js')); if (zwei) lad('zwei.js');
+  /* Ins andere Modul: erst laden, dann öffnen */
+  lad('laden.js'); D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey || !window.omLade || a.pathname === location.pathname || !W.some(p => p.includes(a.pathname))) return; e.preventDefault(); const z = a.href; omLade(z, a.pathname === partner ? pName.replace('Zum ', 'Der Teil zum ') : '').then(ok => { if (ok) location.href = z; }); });
   if (!k) {
-    const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
     /* Lernen: Schritte statt langer Seiten. Üben: #ue-h3 öffnet Station h3, bei einer verschlossenen Insel die Insel mit dem Feld fürs Zauberwort */
-    lad('klasse1.js', () => { if (!u) return lad('schritte.js'); addEventListener('hashchange', ue); ue(); });
+    lad('klasse1.js', () => { if (!u) return lad('rate.js', () => lad('schritte.js')); addEventListener('hashchange', ue); ue(); });
     const ue = () => {
       const z = window.__ZW, m = location.hash.match(/^#ue-([a-z]\d+)$/), st = m && z && z.findSt(m[1]); if (!st) return; const r = Object.values(z.REGS).find(R => R.st.includes(st));
       history.replaceState(null, '', '#' + r.id); dispatchEvent(new HashChangeEvent('hashchange')); const S = z.ST[r.id + 'Open']; if (!/^(geo|bru|dez|bahn|hafen|kristall|mosaik|klotz)$/.test(r.id) || S && z.topOf(r.id).some((t, i) => S.includes(i) && JSON.stringify(t).includes('"' + st.id + '"'))) z.startStation(r.id, st);

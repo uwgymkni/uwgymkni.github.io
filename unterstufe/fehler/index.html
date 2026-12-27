@@ -41,11 +41,21 @@ const $ = s => document.querySelector(s), K = 'om-unter-fehler', LUFT = ['#BEDEF
 let S = {}; try { S = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
 const d = new Date(), heute = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; if (t === 'button') e.type = 'button'; return e; };
 const misch = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-let k = Math.min(4, Math.max(1, +location.hash.slice(1) || 1)), extra = 0;
+/* #3-4: Rechnung 4 der 3. Klasse, von der Lehrkraft gewählt. Sonst nur, was zum Lernstand passt. Ist noch nichts gesehen, kommt die Rechnung zur frühesten Station */
+let k = 1, extra = 0, fix = 0; const adr = () => { const m = location.hash.match(/^#([1-4])(?:-(\d+))?/); k = m ? +m[1] : 1; extra = 0; fix = m && m[2] && window.FEHLER[k].L[m[2] - 1] ? +m[2] : 0; };
+const lies = x => { try { return JSON.parse(localStorage.getItem(x)) || {}; } catch (e) { return {}; } };
+function passend() {
+  const Z = window.FEHLER_ZU[k]; let da;
+  if (k === 1) { const G = lies('om-1kl-gesehen'); da = z => G.includes && G.includes(z); }
+  else { const a = lies(['om-koloss-2-v2', 'om-elster-3-v1', 'om-hotel-4-v1'][k - 2]).st || {}, b = lies(['om-nachtschicht-2-v1', 'om-licht-3-v1', 'om-bergwerk-4-v1'][k - 2]).st || {}; da = z => { const x = a[z], y = b[z]; return x && (x.e || x.m || x.v || x.a) || y && (y.s || (y.l || []).some(Boolean)); }; }
+  const P = Z.map((z, i) => i).filter(i => Z[i] && da(Z[i])); if (P.length) return [...P, ...Z.map((z, i) => i).filter(i => !Z[i])];
+  const wert = z => k === 1 ? ['rz-k1', 'nz-s13'].indexOf(z) : -(z ? +z.split('.')[0] * 10 + +z.split('.')[1] : 1e3); let b = 0; Z.forEach((z, i) => { if (wert(z) > wert(Z[b])) b = i; }); return [b];
+}
+adr();
 function start() {
   document.body.style.setProperty('--l', LUFT[k - 1]); $('#zur').href = `../#${k}-tag`; document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.setAttribute('aria-label', b.dataset.k + '. Klasse'); });
-  const F = window.FEHLER[k], N = F.L.length, i = (heute + extra) % N, [auf, Z, falsch, gut, un, danach, grund, ungrund] = F.L[i]; let vers = 0;
-  $('h1').textContent = extra ? 'Noch ein Fehler' : 'Fehler des Tages'; $('#auf').textContent = auf;
+  const F = window.FEHLER[k], N = F.L.length, P = fix ? [fix - 1] : passend(), i = P[(heute + extra) % P.length], [auf, Z, falsch, gut, un, danach, grund, ungrund] = F.L[i]; let vers = 0;
+  $('h1').textContent = fix ? 'Fehler der Stunde' : extra ? 'Noch ein Fehler' : 'Fehler des Tages'; $('#auf').textContent = auf;
   const H = $('#heft'), R = $('#rechts'); H.replaceChildren(...Z.map((z, j) => { const b = el('button', z); b.onclick = () => zeile(j, b); return b; }));
   R.replaceChildren(el('h2', `${F.wer} hat so gerechnet. In welcher Zeile steckt der Fehler?`)); const sag = el('p', 'Tippe sie im Heft an.'); sag.id = 'sag'; R.append(sag);
   function zeile(j, b) {
@@ -60,13 +70,13 @@ function start() {
     wahl('Gefunden! Wie gehört diese Zeile richtig?', gut, un, 'Das passt auch nicht. Rechne die Zeile davor noch einmal nach.', () => { const P = [...H.children]; P.slice(falsch + 1).forEach(p => p.remove()); P[falsch].after(el('p', gut, 'neu zu'), ...danach.map(x => el('p', x, 'neu zu'))); [...H.querySelectorAll('.zu')].forEach((p, j) => { p.style.animationDelay = j * .25 + 's'; }); wahl('Repariert! Und was ist hier passiert?', grund, [ungrund], 'Schau noch einmal auf die durchgestrichene Zeile.', fertig); });
   }
   function fertig() {
-    const L = S[k] = S[k] || []; if (!L.includes(i)) L.push(i); if (!extra) S.tag = { ...(S.tag || {}), [k]: heute }; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { }
-    const m = el('button', 'Noch ein Fehler', 'haupt'), z = el('a', 'Alle Klassen', 'k'), h = el('h2', grund); m.onclick = () => { extra++; start(); scrollTo(0, 0); }; z.href = `../#${k}-tag`;
-    R.replaceChildren(h, el('p', `Du hast in dieser Klasse ${L.length} von ${N} Rechnungen repariert. Morgen wartet die nächste.`), m, z); R.children[1].style.margin = '0 0 16px'; m.focus({ preventScroll: true });
+    const L = S[k] = S[k] || []; if (!L.includes(i)) L.push(i); if (!extra) S.tag = { ...(S.tag || {}), [k]: heute }; S.z = { ...(S.z || {}), [k + '-' + (i + 1)]: heute }; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { }
+    const m = el('button', 'Noch ein Fehler', 'haupt'), z = el('a', 'Alle Klassen', 'k'), h = el('h2', grund); m.onclick = () => { if (fix) { fix = 0; history.replaceState(null, '', '#' + k); } extra++; start(); scrollTo(0, 0); }; m.hidden = P.length < 2 && !fix; m.style.display = m.hidden ? 'none' : ''; z.href = `../#${k}-tag`;
+    R.replaceChildren(h, el('p', `Du hast in dieser Klasse ${L.length} von ${N} Rechnungen repariert.${fix ? '' : P.length < N ? ' Neue kommen dazu, sobald du mehr Stationen kennst.' : ' Morgen wartet die nächste.'}`), m, z); R.children[1].style.margin = '0 0 16px'; (m.hidden ? z : m).focus({ preventScroll: true });
   }
 }
-document.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { k = +b.dataset.k; extra = 0; history.replaceState(null, '', '#' + k); start(); }; });
-addEventListener('hashchange', () => { k = Math.min(4, Math.max(1, +location.hash.slice(1) || 1)); extra = 0; start(); }); start();
+document.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { k = +b.dataset.k; extra = fix = 0; history.replaceState(null, '', '#' + k); start(); }; });
+addEventListener('hashchange', () => { adr(); start(); }); start();
 if (window.top !== window) $('#zur').parentNode.parentNode.addEventListener('click', e => { const a = e.target.closest('a[href^="../#"]'); try { if (a && window.top.omHeim) { e.preventDefault(); window.top.omHeim(a.hash); } } catch (x) { } });
 })();
 </script>

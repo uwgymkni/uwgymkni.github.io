@@ -53,20 +53,22 @@ footer>*{pointer-events:auto;display:inline-flex;align-items:center;min-height:4
 dialog{width:min(460px,calc(100% - 36px));border:0;padding:24px 26px 14px;border-radius:24px;background:#fff;color:#17222E;box-shadow:0 24px 60px rgba(8,12,40,.4)}dialog::backdrop{background:rgba(8,12,40,.35)}
 #ci{width:100%;height:64px;margin-top:16px;padding:0 18px;border:2px solid #17222E;border-radius:16px;font:700 28px Gabarito,system-ui;text-transform:uppercase}#cx{min-height:26px}dialog .kn{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px}dialog .haupt{background:#17222E;color:#fff;border-radius:16px;padding:0 20px;text-decoration:none}
 #ad{width:min(1180px,calc(100% - 28px));max-height:calc(100dvh - 24px);overflow:auto}.az{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}#ad .seg{display:inline-flex;margin-top:12px;background:#E8EDF1}#ad .seg button{text-decoration:none;min-height:44px}#ad .seg [aria-pressed=true]{background:#17222E}#ak,#as{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#ad #ak button,#ad #as button{min-height:44px;padding:0 14px;border-radius:14px;background:#E8EDF1;font-size:16px;font-weight:600;text-decoration:none;text-align:left}#ad #ak [aria-pressed=true],#ad #as [aria-pressed=true]{background:#17222E;color:#fff}#as{max-height:42vh;overflow:auto;align-content:flex-start}
-#aq{display:flex;flex-direction:column;align-items:center;text-align:center}#aq svg{width:min(100%,56vh);max-width:440px;border-radius:16px}#aq b{font-size:clamp(28px,3.6vw,48px);line-height:1.1;letter-spacing:.02em}#aq p{font-size:16px}
+#aq{display:flex;flex-direction:column;align-items:center;text-align:center}#aq svg{width:min(100%,44vh);max-width:380px;border-radius:16px;margin-top:10px}#aq b{font-size:clamp(28px,3.6vw,48px);line-height:1.1;letter-spacing:.02em}#aq p{font-size:16px}
 @media (max-width:760px){.az{grid-template-columns:1fr}}
 dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;background:none;padding:0;min-height:48px;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
 @media (max-width:699px){#heim{display:none}}
-@media (max-width:559px){#merk{display:none}#w{min-height:720px}header{font-size:14px}.seg button{padding:0 9px;font-size:13px}footer{font-size:14px;justify-content:space-between}}
+@media (max-width:559px){#w{min-height:720px}header{font-size:13px;gap:8px}header>div:first-child{white-space:normal}.seg button{padding:0 8px;font-size:13px}footer{font-size:13px;gap:8px;justify-content:space-between}}
 #w>*{transition:opacity .3s}#w.fahrt>:not(#land):not(#sterne){opacity:0}
+.sag{position:fixed;z-index:30;left:50%;top:calc(88px + env(safe-area-inset-top));transform:translateX(-50%);margin:0;padding:14px 22px;border-radius:22px;background:#17222E;color:#fff;font-size:18px;line-height:1.35;font-weight:600;width:max-content;max-width:min(520px,calc(100% - 32px))}
+#ad>form{position:sticky;bottom:-14px;background:#fff}#gl{max-height:calc(100dvh - 24px);overflow:auto}#gl section{border-top:1px solid #D5DCE2;margin-top:16px;padding-top:4px}#gl h3{margin:12px 0 0;font-size:20px;line-height:1.2}#gl .kn>*{min-height:44px}#gl label{display:inline-flex;align-items:center;cursor:pointer;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}#gl label:focus-within{outline:3px solid;outline-offset:3px}#gl input{position:absolute;opacity:0;width:1px}#gx{min-height:25px}
 @media (prefers-reduced-motion:reduce){.kachel{transition:none}}
 </style>
 </head>
 <body>
 <div id="w">
   <svg id="sterne" aria-hidden="true" width="100%" height="100%"></svg>
-  <header><div><b>Mathematik Unterstufe</b><br>Gym Knittelfeld</div><div class="re"><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="">Ich lerne</button><button type="button" data-l="l">Ich unterrichte</button></div><button type="button" id="voll" hidden aria-label="Vollbild" title="Vollbild"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div></header>
-  <div id="kopf"><h1>Am Tag lernen,<br>in der Nacht üben.</h1><p>Blass hast du gesehen. Kräftig kannst du allein. Nachts leuchtet, was du geübt hast.</p>
+  <header><div><b>Mathematik Unterstufe</b><br>Gym Knittelfeld</div><div class="re"><div class="seg" role="group" aria-label="Ansicht"><button type="button" data-l="">Allein</button><button type="button" data-l="z">Zu zweit</button><button type="button" data-l="l">Unterrichten</button></div><button type="button" id="voll" hidden aria-label="Vollbild" title="Vollbild"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></svg></button></div></header>
+  <div id="kopf"><h1>Am Tag lernen,<br>in der Nacht üben.</h1><p>Blass hast du gesehen. Kräftig sitzt. Nachts leuchtet, was du geübt hast.</p>
     <div id="bahn"><div class="rinne"></div><div class="wort" style="inset:0 28px 0 76px" aria-hidden="true">Zieh die Sonne weg</div><div class="wort" style="inset:0 76px 0 28px" aria-hidden="true">Zieh den Mond weg</div><div id="kugel"><div></div></div><input type="range" min="0" max="100" value="0" aria-label="Tag oder Nacht"></div>
   </div>
   <div id="land"></div>
@@ -74,24 +76,26 @@ dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;b
     <a id="heute"><span><b>Heute dran</b><small></small></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <div class="tueren">    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></svg><span><b></b><small></small></span><i></i></a>
     <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M27 25.5A13 13 0 0 1 16 6a14 14 0 1 0 17 17.5 12 12 0 0 1-6 2z"/></svg><span><b>Üben</b><small></small></span><i></i></a></div>
-    <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a id="fehler">Fehler des Tages</a><button type="button" id="code">Code</button></nav>
+    <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a id="fehler">Fehler des Tages</a><button type="button" id="code">Code</button><a id="lehr" href="lehrkraefte/">Für Lehrkräfte</a></nav>
   </section>
-  <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Was merkt sich die Seite?</button><button type="button" id="heim" hidden>Home-Bildschirm</button><a href="/">Ab der 5. Klasse</a></footer>
+  <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Mein Lernstand</button><button type="button" id="heim" hidden>Home-Bildschirm</button><a href="/">Ab der 5. Klasse</a></footer>
 </div>
-<dialog aria-labelledby="mt"><h2 id="mt">Was merkt sich die Seite?</h2>
-  <p>Was du schon geschafft hast. Übst du etwas zwei Wochen nicht, wird sein Licht schwächer. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht.</p>
-  <p>Du brauchst keinen Namen und kein Passwort. Löschst du die Websitedaten im Browser, fängst du von vorne an.</p>
-  <p>Was du einmal geöffnet hast, bleibt auch ohne WLAN auf diesem Gerät. Damit die Seite zu dir kommt, sieht die Firma GitHub die Internetadresse deines Geräts.</p>
-  <form method="dialog"><button>Alles klar</button></form></dialog>
+<dialog id="gl" aria-labelledby="mt"><h2 id="mt">Dein Lernstand</h2>
+  <p>Die Seite merkt sich, was du schon geschafft hast. Übst du etwas zwei Wochen nicht, wird sein Licht schwächer. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht. Du brauchst keinen Namen und kein Passwort.</p>
+  <section><h3>Lernstand mitnehmen</h3><p>Safari kann alles vergessen, wenn du eine Woche nicht hier warst. Beim Symbol am Home-Bildschirm passiert das nicht. Sicher ist sicher: Speichere deinen Stand als Datei, zum Beispiel in OneDrive.</p>
+    <div class="kn"><button type="button" id="gs">Lernstand sichern</button><label>Lernstand laden<input type="file" id="gd" accept=".txt,text/plain"></label></div><p id="gx" aria-live="polite"></p></section>
+  <section><h3>Ohne WLAN</h3><p id="gw"></p><div class="kn"><button type="button" id="gh"></button></div></section>
+  <section><p>Damit die Seite zu dir kommt, sieht die Firma GitHub die Internetadresse deines Geräts. Löschst du die Websitedaten im Browser, fängst du von vorne an.</p></section>
+  <form method="dialog"><button>Schließen</button></form></dialog>
 <dialog aria-labelledby="ht"><h2 id="ht">Auf den Home-Bildschirm</h2>
-  <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol siehst du keine Leisten mehr.</p>
-  <p>Bleib danach beim Symbol. Safari und das Symbol merken sich deinen Stand getrennt.</p>
+  <p>Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Über das neue Symbol siehst du keine Leisten mehr, und dein Lernstand bleibt erhalten. Safari vergisst ihn, wenn du länger nicht da bist.</p>
+  <p>Bleib danach beim Symbol, denn Safari und das Symbol merken sich deinen Stand getrennt. Hast du hier schon etwas geschafft? Dann tippe unten auf „Mein Lernstand“, sichere ihn als Datei und lade sie beim Symbol.</p>
   <form method="dialog"><button>Alles klar</button></form></dialog>
 <dialog id="cd" aria-labelledby="ct"><h2 id="ct">Code von der Tafel</h2><p>Deine Lehrerin oder dein Lehrer zeigt dir einen Code. Tippe ihn hier ein.</p>
   <form method="dialog" id="cf"><input id="ci" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code" placeholder="3U 2.1 2.3"><p id="cx" aria-live="polite"></p><div class="kn"><button class="haupt" value="ok">Auftrag holen</button><button id="cw" value="weg" formnovalidate>Auftrag löschen</button><button value="zu" formnovalidate>Schließen</button></div></form></dialog>
-<dialog id="ad" aria-labelledby="at"><div class="az"><div><h2 id="at"></h2><div class="seg" role="group" aria-label="Lernen oder Üben"><button type="button" data-w="l">Lernen</button><button type="button" data-w="u">Üben</button></div><div id="ak"></div><div id="as"></div></div>
+<dialog id="ad" aria-labelledby="at"><div class="az"><div><h2 id="at"></h2><div class="seg" role="group" aria-label="Lernen oder Üben"><button type="button" data-w="l">Lernen</button><button type="button" data-w="u">Üben</button><button type="button" data-w="f">Fehler</button></div><div id="ak"></div><div id="as"></div></div>
   <div id="aq"></div></div><form method="dialog"><button>Schließen</button></form></dialog>
-<script src="stationen.js"></script>
+<script src="stationen.js"></script><script src="klasse1.js"></script><script src="laden.js"></script>
 <script>
 (() => {
 'use strict';
@@ -101,8 +105,10 @@ const lies = k => { try { return JSON.parse(LS.get(k)) || {}; } catch (e) { retu
    voll: allein geschafft (kräftige Farbe), blass: angesehen oder angefangen, m: Modul kennt „Vorführen“, a: Seite für Lehrkräfte, w: Wiederholung im Modul.
    Ändert sich die Zahl der Murkse, Lampen, Flöze oder Sterne in einem Modul, hier nachziehen. oben: wie weit das Bauwerk im Bild hinaufreicht */
 const nS = k => Object.keys(STATIONEN[k]).length, allein = { voll: zahl(x => x.a), blass: zahl(x => x.e || x.m || x.v || x.a), f: zahl(x => x.a), e: 'Stationen', m: 1 };
+/* 1. Klasse: kräftig erst, wenn auch die Station im Zahlenwald einen Stern hat. Seiten ohne Station zählen, sobald sie geschafft sind */
+const sitzt = () => { const G = lies('om-1kl-geschafft'), Z = lies('om-zahlenwald-1-v1').st || {}, K = window.KL1 || {}; return G.filter ? G.filter(id => !K[id] || (Z[K[id]] || {}).stars > 0).length : 0; };
 const T = [
-  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: lies('om-1kl-zuletzt')[2] || 170, e: 'Seiten', f: d => d.length || 0, blass: d => d.length || 0, voll: () => lies('om-1kl-geschafft').length || 0 }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
+  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: lies('om-1kl-zuletzt')[2] || 170, e: 'Seiten', f: d => d.length || 0, blass: d => d.length || 0, voll: sitzt }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
   { name: '2. Klasse', b: 'koloss', oben: .09, luft: [205, 200, 228], l: { t: 'Der Koloss von Ungefähr', z: '2-lernen/', s: 'om-koloss-2-v2', n: nS(2), e: 'Stationen', f: zahl(x => x.e), blass: zahl(x => x.e), voll: zahl(x => x.e && x.u >= 4), m: 1 }, u: { t: 'Nachtschicht im Koloss', z: '2-ueben/', s: 'om-nachtschicht-2-v1', n: 55, e: 'Murksen', f: zahl(x => x.s), w: '#rundgang' } },
   { name: '3. Klasse', b: 'museum', oben: .02, luft: [178, 222, 224], l: { t: 'Der umgekehrte Einbruch', z: '3-lernen/', s: 'om-elster-3-v1', n: nS(3), ...allein }, u: { t: 'Mehr Licht!', z: '3-ueben/', s: 'om-licht-3-v1', n: 180, e: 'Lampen', f: licht, a: '#lehr', w: '#fund' } },
   { name: '4. Klasse', b: 'stadt4', oben: .29, luft: [246, 216, 150], l: { t: 'Würfelstadt', z: '4-lernen/', s: 'om-hotel-4-v1', n: nS(4), ...allein }, u: { t: 'Glück auf!', z: '4-ueben/', s: 'om-bergwerk-4-v1', n: 165, e: 'Flözen', f: licht, a: '#lehr', w: '#risse' } }
@@ -114,10 +120,11 @@ const stand = x => {
   x.faellig = 0; x.muede = 0; if (!x.w) return;
   try { const B = Object.values(d.b || {}).filter(b => b.d <= heute), F = new Set(B.map(b => b.k + '.' + b.i)), G = Object.entries(d.st || {}).filter(([, s]) => s.s || (s.l || []).some(Boolean)); x.faellig = B.length; x.muede = G.length && G.filter(([id, s]) => F.has(id) || heute - (s.t || s.d || heute) >= 14).length / G.length; } catch (e) { }
 };
-/* Auftrag der Lehrkraft: 3U-2.1-2.3 heißt 3. Klasse, Üben, Stationen 2.1 und 2.3. 1. Klasse: 1L-A5 (Seite 5 in Kapitel A), 1U-H3 (Station im Zahlenwald) */
+/* Auftrag der Lehrkraft: 3U-2.1-2.3 heißt 3. Klasse, Üben, Stationen 2.1 und 2.3. 3F-4 ist Rechnung 4 beim Fehler der Stunde. 1. Klasse: 1L-A5 (Seite 5 in Kapitel A), 1U-H3 (Station im Zahlenwald) */
 const AUF = 'om-unter-auftrag', KL1 = () => ({ L: window.KL1L || {}, U: Object.assign({}, ...(window.KL1U || []).map(r => r[2])) });
-function deute(c) { const m = String(c).toUpperCase().replace(/[\s,;+–-]+/g, '-').match(/^-?([1-4])-?([LU])-?([A-Z0-9.-]+?)-?$/); if (!m) return null; const k = +m[1], N = k > 1 ? STATIONEN[k] : KL1()[m[2]], S = [...new Set(m[3].split('-'))].filter(x => N[x]).slice(0, 4); return S.length ? { c: `${k}${m[2]}-${S.join('-')}`, k, w: m[2], S } : null; }
+function deute(c) { const m = String(c).toUpperCase().replace(/[\s,;+–-]+/g, '-').match(/^-?([1-4])-?([LUF])-?([A-Z0-9.-]+?)-?$/); if (!m) return null; if (m[2] === 'F') return /^([1-9]|1[0-2])$/.test(m[3]) ? { c: `${m[1]}F-${m[3]}`, k: +m[1], w: 'F', S: [m[3]] } : null; const k = +m[1], N = k > 1 ? STATIONEN[k] : KL1()[m[2]], S = [...new Set(m[3].split('-'))].filter(x => N[x]).slice(0, 4); return S.length ? { c: `${k}${m[2]}-${S.join('-')}`, k, w: m[2], S } : null; }
 function ziele(A, seit) {
+  if (A.w === 'F') return [['Fehler der Stunde', `fehler/#${A.k}-${A.S[0]}`, ((lies('om-unter-fehler').z || {})[A.k + '-' + A.S[0]] || 0) >= seit]];
   const { l, u } = T[A.k - 1], d = lies((A.w === 'L' ? l : u).s), G = lies('om-1kl-geschafft'), N = A.k > 1 ? STATIONEN[A.k] : KL1()[A.w];
   return A.S.map(id => {
     const h = id.replace('.', '-'), s = (d.st || {})[A.k > 1 ? id : id.toLowerCase()] || {};
@@ -145,7 +152,7 @@ function dran(n) {
 }
 const $ = s => document.querySelector(s), w = $('#w'), karte = $('#karte'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const NACHT = [22, 27, 66], mix = (a, b, q) => `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * q)).join(',')})`;
-let L = LS.get('om-unter-ansicht') === 'l', i = 0, v = 0, schau = 0, raf = 0, zeit = 0;
+let L = LS.get('om-unter-ansicht') === 'l', Z2 = !L && LS.get('om-unter-zwei') === '1', i = 0, v = 0, schau = 0, raf = 0, zeit = 0;
 /* Aus einem Modul zurück: #2-nacht heißt 2. Klasse bei Nacht */
 function adresse() { const m = location.hash.match(/^#([1-4])(?:-(tag|nacht))?$/); i = (m ? +m[1] : +LS.get('om-unter-klasse') || 1) - 1; if (!T[i]) i = 0; if (m && m[2]) v = m[2] === 'nacht' ? 1 : 0; }
 let z0 = 7; const zuf = () => (z0 = z0 * 16807 % 2147483647) / 2147483647;
@@ -155,7 +162,7 @@ T.forEach((t, n) => {
   [...k.children].slice(0, 4).forEach((g, j) => { g.src = `bilder/${t.b}_${['gips', 'tag', 'aus', 'an'][j]}.webp`; });
   Object.assign(t, { k, c: [...k.children] }); t.c[4].textContent = t.name; t.c[5].onclick = () => { i = n; LS.set('om-unter-klasse', n + 1); lage(); };
 });
-$('#land').append(...T.map(t => t.k).reverse());
+T.forEach((t, n) => { t.k.style.zIndex = 4 - n; }); $('#land').append(...T.map(t => t.k));
 /* c: kräftig bis hierher, b: blass bis hierher, g: Farbe darüber */
 const maske = (el, c, o, b = 0, g = 0) => {
   const h = x => 10 + x * (90 - o * 100), m = c >= .999 ? 'none' : c <= .001 && b <= .001 ? `linear-gradient(rgba(0,0,0,${g}),rgba(0,0,0,${g}))`
@@ -165,12 +172,12 @@ const maske = (el, c, o, b = 0, g = 0) => {
 let bB = 320;
 function lage() {
   /* mit: große Schirme und Beamer bekommen größere Schrift und Karten */
-  const W = w.clientWidth, H = w.clientHeight, schmal = W < 560, handy = W < 700, hoch = !handy && W / H < 1.1, mit = handy || hoch ? 1 : Math.max(1, Math.min(2.6, W / 1440, H / 800)), r = (schmal ? 18 : handy ? 24 : 36) * mit, breit = hoch || handy && !schmal;
+  const W = w.clientWidth, H = w.clientHeight, schmal = W < 560, handy = W < 700 || W / H < 1.1 && H < 900, /* auch verkleinerte Fenster am iPad */ hoch = !handy && W / H < 1.1, mit = handy || hoch ? 1 : Math.max(1, Math.min(2.6, W / 1440, H / 800)), r = (schmal ? 18 : handy ? 24 : 36) * mit, breit = hoch || handy && !schmal;
   const q = schmal ? .33 : handy ? .44 : hoch ? .4 : .41, f = q * (schmal ? .72 : handy ? .5 : hoch ? .62 : .5015), unten = schmal ? 316 : breit ? 256 : (H > 760 * mit ? 36 : 62) * mit;
-  const s = Math.min((W - 2 * r) / (.74 + 3 * q), (H - unten - (handy ? 214 : hoch ? 230 : 84 * mit)) / (.876 + 2 * f)), dx = (W - 2 * r - .74 * s) / 3, ko = $('#kopf').style;
+  const s = Math.min((W - 2 * r) / (.74 + 3 * q), (H - unten - (handy ? W < 700 ? 214 : 148 : hoch ? 230 : 84 * mit)) / (.876 + 2 * f)), dx = (W - 2 * r - .74 * s) / 3, ko = $('#kopf').style;
   w.style.setProperty('--r', r / mit + 'px'); w.style.setProperty('--u', W > 1100 || hoch ? '16px' : '15px'); document.querySelectorAll('header,#kopf,#karte,footer').forEach(x => { x.style.zoom = mit; });
   ko.top = `calc(${handy ? 82 : hoch || H > 760 * mit ? 96 : 84}px + var(--sat))`; ko.width = handy ? W - 2 * r + 'px' : hoch ? '460px' : Math.min(470, W * .4 / mit) + 'px'; $('h1').style.fontSize = (handy ? 27 : hoch ? 46 : Math.max(34, Math.min(48, W * .04 / mit))) + 'px'; $('#kopf p').hidden = handy || !hoch && H <= 760 * mit;
-  bB = handy ? Math.min(420, W - 2 * r) : 320; $('#bahn').style.width = bB + 'px'; karte.classList.toggle('breit', breit);
+  bB = handy && W < 700 ? Math.min(420, W - 2 * r) : 320; $('#bahn').style.width = bB + 'px'; karte.classList.toggle('breit', breit);
   karte.style.width = handy || hoch ? `calc(100% - ${2 * r}px)` : Math.min(380, W * .335 / mit) + 'px'; karte.style.bottom = `calc(${handy ? 44 : hoch ? 60 : 14}px + var(--sab))`; $('h2').style.fontSize = H > 760 * mit ? '' : '23px';
   T.forEach((t, n) => { Object.assign(t.k.style, { width: s + 'px', height: s + 'px', left: r - .13 * s + n * dx + 'px', top: H - unten - .896 * s - n * f * s + 'px', transform: n === i ? `translateY(${-s * .04}px)` : 'none' }); t.c[4].style.fontSize = Math.max(11, s * .046) + 'px'; t.c[5].setAttribute('aria-pressed', String(n === i)); });
   farbe(); text();
@@ -190,15 +197,24 @@ function text() {
   $('#probe').href = t.u.z + '#probe'; const h = $('#heute'); $('h2').hidden = true; if (!L) {
     const G = lies(AUF), A = G.c && deute(G.c), Z = A && A.k === i + 1 ? ziele(A, G.d) : [], f = Z.filter(z => z[2]).length, z = Z.find(z => !z[2]);
     h.querySelector('b').textContent = z ? `Auftrag in der ${t.name}${Z.length > 1 ? `, ${f} von ${Z.length} fertig` : ''}` : Z.length && G.d === heute ? `Auftrag geschafft! Heute dran in der ${t.name}` : `Heute dran in der ${t.name}`; [h.querySelector('small').textContent, h.href] = z || dran(i);
-  } else { h.hidden = false; h.href = '#'; h.querySelector('b').textContent = `Für die ${t.name}`; h.querySelector('small').textContent = 'Auftrag mit QR-Code'; } $('#fehler').href = 'fehler/#' + (i + 1); $('#code').hidden = L; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
-  document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === 'l') === L)));
+  } else { h.hidden = false; h.href = '#'; h.querySelector('b').textContent = `Für die ${t.name}`; h.querySelector('small').textContent = 'Auftrag mit QR-Code'; } $('#fehler').href = 'fehler/#' + (i + 1); $('#code').hidden = L; $('#lehr').hidden = !L; $('#fehler').hidden = L; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
+  document.querySelectorAll('header .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === (L ? 'l' : Z2 ? 'z' : ''))));
 }
 /* „Ich lerne / Ich unterrichte“ gilt auch im Modul: Es liest seine Ansicht aus demselben Speicher (m: s oder l) */
 karte.querySelector('.tuer').addEventListener('click', () => { const x = T[i].l; if (!x.m) return; const d = lies(x.s), m = L ? 'l' : 's'; if ((d.m || 's') !== m) LS.set(x.s, JSON.stringify({ ...d, m })); });
 function fahr(z) { cancelAnimationFrame(raf); const a = v, d = ruhig ? 1 : 200 + 700 * Math.abs(z - a), t0 = performance.now(), f = t => { const q = Math.max(0, Math.min(1, (t - t0) / d)); v = a + (z - a) * q * (2 - q); farbe(); if (q < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); }
 $('#bahn input').oninput = e => { cancelAnimationFrame(raf); clearTimeout(zeit); v = e.target.value / 100; farbe(); zeit = setTimeout(() => fahr(v > .5 ? 1 : 0), 500); };
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === 'l'; LS.set('om-unter-ansicht', L ? 'l' : 's'); lage(); });
-const [D, H, C, A] = document.querySelectorAll('dialog'); $('#merk').onclick = () => D.showModal(); $('#heim').onclick = () => H.showModal(); [D, H, C, A].forEach(d => { d.onclick = e => { if (e.target === d) d.close(); }; });
+document.querySelectorAll('header .seg button').forEach(b => b.onclick = () => { L = b.dataset.l === 'l'; Z2 = b.dataset.l === 'z'; LS.set('om-unter-ansicht', L ? 'l' : 's'); LS.set('om-unter-zwei', Z2 ? '1' : '0'); lage(); if (Z2) sag('Ein Kind rechnet, das andere prüft und sagt, warum es stimmt. Danach wird getauscht.'); });
+const sag = t => { document.querySelectorAll('.sag').forEach(e => e.remove()); const e = document.createElement('p'); e.className = 'sag'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 7000); };
+const [D, H, C, A] = document.querySelectorAll('dialog'); $('#merk').onclick = () => { $('#gx').textContent = ''; geraet(); D.showModal(); hol('omSichern', 'sichern.js'); };
+/* Was liegt schon am Gerät? Der Rest der gewählten Klasse lässt sich für daheim oder den Bus laden */
+async function geraet() {
+  const t = T[i], M = [t.l, t.u], P = M.map(x => new URL(x.z, location.href).pathname), da = await Promise.all(P.map(omDa)), b = $('#gh'), sw = navigator.serviceWorker && navigator.serviceWorker.controller; $('#gw').textContent = !sw ? 'Dieser Browser hebt noch nichts auf. Lade die Seite einmal neu.' : da.every(Boolean) ? `Alles für die ${t.name} ist auf diesem Gerät. Die Filme im Zahlenwald brauchen Internet.` : `Was du einmal offen hattest, geht auch ohne Internet. Für die ${t.name} fehlt noch: ${M.filter((x, j) => !da[j]).map(x => x.t).join(' und ')}.`;
+  b.hidden = !sw || da.every(Boolean); b.disabled = false; b.textContent = 'Jetzt laden'; b.onclick = async () => { b.disabled = true; try { for (const [j, p] of P.entries()) if (!da[j]) await omHol(p, q => { b.textContent = `${M[j].t}: ${Math.round(q * 100)} %`; }); await new Promise(f => setTimeout(f, 600)); geraet(); } catch (e) { b.disabled = false; b.textContent = 'Kein Internet. Noch einmal versuchen'; } };
+}
+$('#gs').onclick = async () => { await hol('omSichern', 'sichern.js'); $('#gx').textContent = await omSichern(); };
+$('#gd').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; await hol('omSichern', 'sichern.js'); const x = await omEinspielen(f), g = $('#gx'); if (!x) { g.textContent = 'Das ist keine Sicherung von dieser Seite.'; return; } g.textContent = `Stand vom ${x.tag.split('-').reverse().map(Number).join('. ')}. Er ersetzt, was jetzt auf diesem Gerät steht. `; const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Ersetzen'; b.onclick = () => { x.los(); lade(); g.textContent = 'Fertig. Dein Stand ist da.'; }; g.append(b); }; $('#heim').onclick = () => H.showModal(); [D, H, C, A].forEach(d => { d.onclick = e => { if (e.target === d) d.close(); }; });
+const hol = (n, u) => window[n] ? 0 : new Promise(f => { const x = document.createElement('script'); x.src = u; x.onload = x.onerror = f; document.head.append(x); });
 /* Die Listen der 1. Klasse werden nur für Aufträge gebraucht */
 const liste = () => window.KL1L ? Promise.resolve() : new Promise(f => { const x = document.createElement('script'); x.src = 'klasse1-liste.js'; x.onload = x.onerror = f; document.head.append(x); });
 const nimm = A => { LS.set(AUF, JSON.stringify({ c: A.c, d: heute })); L = false; LS.set('om-unter-ansicht', 's'); i = A.k - 1; LS.set('om-unter-klasse', A.k); lage(); };
@@ -207,33 +223,43 @@ $('#cf').onsubmit = e => { const w = e.submitter && e.submitter.value; if (w ===
 /* Auftrag zusammenstellen, nur bei „Ich unterrichte“ */
 let aw = 'u', ak = 0, aS = [];
 function auftrag() {
-  const k = i + 1, W = aw.toUpperCase(), kapitel = k > 1 ? [...new Set(Object.keys(STATIONEN[k]).map(x => x.split('.')[0]))].map(c => [c, Object.entries(STATIONEN[k]).filter(([id]) => id.split('.')[0] === c)]) : aw === 'l' ? [...'ABCDEFGHIJK'].map(c => [c, Object.entries(KL1L).filter(([id]) => id[0] === c).map(([id, x]) => [id, x[1]])]) : KL1U.map(r => [r[1], Object.entries(r[2])]);
+  const k = i + 1, W = aw.toUpperCase(), kapitel = aw === 'f' ? [['', window.FEHLER[k].L.map((x, j) => [String(j + 1), `${x[0]} ${x[1][0]}`])]] : k > 1 ? [...new Set(Object.keys(STATIONEN[k]).map(x => x.split('.')[0]))].map(c => [c, Object.entries(STATIONEN[k]).filter(([id]) => id.split('.')[0] === c)]) : aw === 'l' ? [...'ABCDEFGHIJK'].map(c => [c, Object.entries(KL1L).filter(([id]) => id[0] === c).map(([id, x]) => [id, x[1]])]) : KL1U.map(r => [r[1], Object.entries(r[2])]);
   ak = Math.min(ak, kapitel.length - 1); $('#at').textContent = `Auftrag für die ${T[i].name}`; A.querySelectorAll('[data-w]').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.w === aw)); b.onclick = () => { aw = b.dataset.w; ak = 0; aS = []; auftrag(); }; });
   const kn = (x, an, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = x; b.setAttribute('aria-pressed', String(an)); b.onclick = f; return b; };
-  $('#ak').replaceChildren(...kapitel.map(([c], j) => kn(c, j === ak, () => { ak = j; auftrag(); })));
-  $('#as').replaceChildren(...kapitel[ak][1].map(([id, n]) => kn(`${id}  ${n}`, aS.includes(id), () => { aS = aS.includes(id) ? aS.filter(x => x !== id) : aS.length < 4 ? [...aS, id] : aS; auftrag(); })));
-  const q = $('#aq'); if (!aS.length) { q.innerHTML = '<p>Wähle bis zu vier Stationen. Dann steht hier der Code.</p>'; return; }
-  const c = `${k}${W}-${aS.join('-')}`, url = 'https://uwgymkni.github.io/unterstufe/#code=' + c; q.innerHTML = window.qr(url) + '<b></b><p>Mit der Kamera scannen. Oder auf der Startseite „Code“ antippen und eingeben, das geht auch über das Symbol am Home-Bildschirm.</p>'; q.querySelector('b').textContent = c.replace(/-/g, ' ');
+  $('#ak').hidden = aw === 'f'; $('#ak').replaceChildren(...kapitel.map(([c], j) => kn(c, j === ak, () => { ak = j; auftrag(); })));
+  $('#as').replaceChildren(...kapitel[ak][1].map(([id, n]) => kn(`${id}  ${n}`, aS.includes(id), () => { aS = aS.includes(id) ? aS.filter(x => x !== id) : aw === 'f' ? [id] : aS.length < 4 ? [...aS, id] : aS; auftrag(); })));
+  const q = $('#aq'); if (!aS.length) { q.innerHTML = `<p>${aw === 'f' ? 'Wähle eine Rechnung mit einem Fehler. Sie eignet sich als Einstieg: am Beamer gemeinsam oder mit Code auf allen Geräten.' : 'Wähle bis zu vier Stationen. Dann steht hier der Code.'}</p>`; return; }
+  const c = `${k}${W}-${aS.join('-')}`, url = 'https://uwgymkni.github.io/unterstufe/#code=' + c; q.innerHTML = '<b></b><p>Auf der Startseite „Code“ antippen und eingeben. Das geht immer, auch über das Symbol am Home-Bildschirm.</p>' + window.qr(url) + `<p>Der QR-Code öffnet Safari. Wer mit dem Symbol arbeitet, tippt den Code lieber ein.</p>${aw === 'f' ? `<p><a href="fehler/#${k}-${aS[0]}" style="font-weight:700;text-decoration:underline;text-underline-offset:5px">Am Beamer zeigen</a></p>` : ''}`; q.querySelector('b').textContent = c.replace(/-/g, ' ');
 }
-$('#heute').addEventListener('click', e => { if (!L) return; e.preventDefault(); e.stopImmediatePropagation(); Promise.all([liste(), window.qr ? 0 : new Promise(f => { const x = document.createElement('script'); x.src = 'qr.js'; x.onload = f; document.head.append(x); })]).then(() => { ak = 0; aS = []; auftrag(); A.showModal(); }); });
+$('#heute').addEventListener('click', e => { if (!L) return; e.preventDefault(); e.stopImmediatePropagation(); Promise.all([liste(), hol('qr', 'qr.js'), hol('FEHLER', 'fehler/fehler.js')]).then(() => { ak = 0; aS = []; auftrag(); A.showModal(); }); });
 /* Vollbild am Computer: Ein Seitenwechsel würde es beenden, darum öffnen die Module dann in einem Rahmen. modul.js ruft omHeim für „Alle Klassen“ */
 const app = navigator.standalone || matchMedia('(display-mode:standalone)').matches, pad = /iPad|iPhone/.test(navigator.userAgent) || navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 $('#heim').hidden = !pad || app; $('#voll').hidden = pad || app || !document.fullscreenEnabled || matchMedia('(max-width:699px)').matches;
 $('#voll').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => { });
-const rahmen = url => { const f = document.createElement('iframe'); f.id = 'rahmen'; f.title = T[i].name; f.src = url; f.onload = () => f.contentWindow.focus(); document.body.append(f); w.inert = true; };
+const rahmen = url => { const f = document.createElement('iframe'); f.id = 'rahmen'; f.title = T[i].name; f.src = url; f.onload = () => { f.contentWindow.focus(); merkR(); f.contentWindow.addEventListener('hashchange', merkR); }; const merkR = () => { try { sessionStorage.setItem('om-rahmen', f.contentWindow.location.href); } catch (e) { } }; document.body.append(f); w.inert = true; };
 /* Fahrt ins Haus: Die Kamera fährt auf das Bauwerk zu, dann öffnet das Modul */
 const land = $('#land'), fahrt = (an, dann) => { if (ruhig) return dann(); const k = T[i].k, m = [k.offsetLeft + k.offsetWidth * .5, k.offsetTop + k.offsetHeight * .52], z = Math.max(2.2, Math.min(5, 1.5 * w.clientWidth / k.offsetWidth)); land.style.transformOrigin = '0 0'; const zu = `translate(${w.clientWidth / 2 - m[0] * z}px,${w.clientHeight / 2 - m[1] * z}px) scale(${z})`; w.classList.toggle('fahrt', an); const g = land.animate([{ transform: 'none' }, { transform: zu }], { duration: an ? 620 : 520, easing: 'cubic-bezier(.5,0,.3,1)', direction: an ? 'normal' : 'reverse', fill: an ? 'forwards' : 'none' }); setTimeout(dann, an ? 560 : 0); return g; };
 karte.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault(); const url = a.href; fahrt(true, () => document.fullscreenElement ? rahmen(url) : (location.href = url));
+  e.preventDefault(); const url = a.href; const name = (a.classList.contains('tuer') || a.id === 'probe' || a.id === 'heute') && [T[i].l, T[i].u].find(x => a.href.startsWith(new URL(x.z, location.href).href)); fahrt(true, () => omLade(url, name && name.t).then(ok => ok ? document.fullscreenElement ? rahmen(url) : (location.href = url) : steh()));
 });
 const steh = () => { w.classList.remove('fahrt'); land.getAnimations().forEach(x => x.cancel()); };
-window.omHeim = h => { const f = $('#rahmen'); if (f) f.remove(); w.inert = false; history.replaceState(null, '', h); steh(); lade(); fahrt(false, () => { }); };
+window.omHeim = h => { try { sessionStorage.removeItem('om-rahmen'); } catch (e) { } const f = $('#rahmen'); if (f) f.remove(); w.inert = false; history.replaceState(null, '', h); steh(); lade(); fahrt(false, () => { }); };
 const lade = () => { T.forEach(t => { stand(t.l); stand(t.u); }); adresse(); lage(); };
 addEventListener('resize', lage); addEventListener('hashchange', lade); addEventListener('pageshow', e => { if (e.persisted) { steh(); lade(); } });
 /* Auftrag über QR-Code: #code=3U-2.1-2.3 */
-const qrc = () => { const m = location.hash.match(/^#code=(.+)$/); if (!m) return false; history.replaceState(null, '', location.pathname); liste().then(() => { const a = deute(decodeURIComponent(m[1])); if (a) nimm(a); }); return true; };
-addEventListener('hashchange', qrc); lade(); qrc(); if (lies(AUF).c && lies(AUF).c[0] === '1') liste().then(text);
+const qrc = () => { const m = location.hash.match(/^#code=(.+)$/); if (!m) return false; history.replaceState(null, '', location.pathname); liste().then(() => { const a = deute(decodeURIComponent(m[1])); if (!a) return; nimm(a); if (pad && !app) sag(`Arbeitest du sonst mit dem Symbol? Dann öffne es, tippe auf „Code“ und gib ${a.c.replace(/-/g, ' ')} ein.`); }); return true; };
+addEventListener('hashchange', qrc);
+/* Wird im Vollbild neu geladen, geht es im Modul weiter statt auf der Startseite */
+try { const z = sessionStorage.getItem('om-rahmen'), n = performance.getEntriesByType('navigation')[0]; sessionStorage.removeItem('om-rahmen'); if (z && n && n.type === 'reload' && z.startsWith(location.origin)) location.replace(z); } catch (e) { }
+lade(); qrc(); if (lies(AUF).c && lies(AUF).c[0] === '1') liste().then(text);
+/* Blieb die Seite über Nacht offen, gilt der neue Tag */
+document.addEventListener('visibilitychange', () => { if (!document.hidden && new Date().toDateString() !== jetzt.toDateString() && !$('#rahmen') && !document.querySelector('dialog[open]')) location.reload(); });
+/* Das Modul, das heute dran ist, schon laden, während das Kind hier schaut. Nicht am Handy und nicht im Datensparmodus */
+setTimeout(async () => { const c = navigator.connection; if (innerWidth < 700 || c && c.saveData || !LS.get('om-unter-klasse') || !(navigator.serviceWorker && navigator.serviceWorker.controller)) return; const z = [new URL($('#heute').href, location.href).pathname, ...[T[i].l, T[i].u].map(x => new URL(x.z, location.href).pathname)]; for (const p of new Set(z)) { if (!p.includes('/unterstufe/fehler') && p !== location.pathname && !await omDa(p)) await omHol(p).catch(() => { }); } }, 2500);
+/* Bittet den Browser, den Lernstand nicht von selbst zu löschen. Safari hält sich nur beim Symbol sicher daran, darum am iPad einmal der Hinweis */
+if (navigator.storage && navigator.storage.persist && T.some(t => t.l.d + t.u.d)) navigator.storage.persist().catch(() => { });
+if (pad && !app && !L && T.some(t => t.l.d + t.u.d) && !LS.get('om-unter-heim') && !location.hash.startsWith('#code')) setTimeout(() => { if (document.querySelector('dialog[open]')) return; LS.set('om-unter-heim', '1'); H.showModal(); }, 1500);
 /* Ohne WLAN: Was einmal offen war, bleibt am Gerät */
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => { });
 /* Beim allerersten Besuch einmal zeigen, was hier wachsen kann */

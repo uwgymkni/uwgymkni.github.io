@@ -65,13 +65,34 @@ async def main():
     # Auftrag: Code eingeben, Fortschritt; Fehler des Tages
     await pg.goto(H+'#code=3U-1.1-1.3'); await pg.reload(); await pg.wait_for_timeout(600); assert '0 von 2 fertig' in await pg.locator('#heute').inner_text(); await pg.locator('#code').click(); await pg.locator('#ci').fill('1u h3'); await pg.locator('#cf .haupt').click(); await pg.wait_for_timeout(300); assert (await pg.locator('#heute').get_attribute('href')).endswith('#ue-h3')
     await pg.locator('#code').click(); await pg.locator('#cw').click(); await pg.goto(H+'fehler/#4'); assert await pg.evaluate("Object.values(FEHLER).every(f=>f.L.length===12)") and await pg.locator('#heft button').count()>1
+    # Fehler des Tages: nur Rechnungen zu Gesehenem. Fehler der Stunde: über den Code genau die gewählte
+    await pg.evaluate("localStorage.setItem('om-1kl-gesehen',JSON.stringify(['rz-k1']));localStorage.removeItem('om-elster-3-v1');localStorage.removeItem('om-licht-3-v1')"); await pg.goto(H+'fehler/#1'); await pg.reload(); assert '36 + 4' in await pg.locator('#heft').inner_text(); await pg.goto('about:blank'); await pg.goto(H+'fehler/#3'); assert '(−3)' in await pg.locator('#heft').inner_text()
+    await pg.goto(H+'#code=2F-9'); await pg.reload(); await pg.wait_for_timeout(500); assert 'Fehler der Stunde' in await pg.locator('#heute').inner_text(); await pg.locator('#heute').click(); await pg.wait_for_url('**/fehler/#2-9'); assert '34' in await pg.locator('#heft').inner_text() and 'Stunde' in await pg.locator('h1').inner_text()
+    assert await pg.evaluate("[1,2,3,4].every(k=>FEHLER_ZU[k].length===12)")
+    # 1. Klasse: kräftig erst mit Stern im Zahlenwald
+    for z,soll in ((0,0),(1,1)):
+        await pg.evaluate("z=>{localStorage.setItem('om-1kl-geschafft',JSON.stringify(['rz-k1']));localStorage.setItem('om-zahlenwald-1-v1',JSON.stringify({st:{k2:{stars:z}}}))}",z); await pg.goto(H+'#1-tag'); await pg.reload(); assert ('rgb(0, 0, 0)' in await pg.evaluate("document.querySelector('.kachel').children[1].style.maskImage"))==bool(soll),z
+    # Lernstand sichern, löschen, laden. Fremdes und HTML bleiben draußen
+    vor=await pg.evaluate("localStorage['om-1kl-geschafft']"); await pg.locator('#merk').click(); await pg.wait_for_timeout(300)
+    async with pg.expect_download() as dl: await pg.locator('#gs').click()
+    datei='/tmp/lernstand-test.txt'; await (await dl.value).save_as(datei); x=json.load(open(datei)); x['stand'].update({'om-fremd':'1','om-1kl-zuletzt':'["<img src=x>"]'}); json.dump(x,open(datei,'w'))
+    await pg.evaluate("localStorage.clear()"); await pg.locator('#gd').set_input_files(datei); await pg.locator('#gx button').click(); assert await pg.evaluate("localStorage['om-1kl-geschafft']")==vor and await pg.evaluate("!localStorage['om-fremd']&&!localStorage['om-1kl-zuletzt']"); await pg.locator('#gl form button').click()
+    # Rate zuerst kommt am Ende wieder; Tafelfrage erst festlegen, dann auflösen
+    await pg.evaluate("localStorage.setItem('om-unter-ansicht','s');localStorage.setItem('om-1kl-form','\"s\"')"); await pg.goto(H+'../rechnen/#nz-s6'); await pg.wait_for_selector('#us-punkte button'); await pg.locator('#us-punkte button').first.click(); await pg.locator('.page.on .us-rate button').first.click(); await pg.locator('#us-punkte button').last.click(); assert '99 999' in await pg.locator('.page.on .us-nach p').first.inner_text(); await pg.locator('.page.on .us-nach button').nth(1).click(); assert 'Dazugelernt' in await pg.locator('.page.on .us-nach').inner_text()
+    # Zu zweit: erst begründen, dann prüfen
+    await pg.goto(H); await pg.locator('.seg [data-l="z"]').click(); await pg.goto(H+'2-lernen/#ueben-3-1'); await pg.wait_for_selector('.us-2t'); assert await pg.evaluate("localStorage['om-unter-ansicht']")=='s'; await pg.evaluate("localStorage.setItem('om-unter-zwei','0')")
+    # Wörter: in jeder Station der Knopf, jedes Muster gültig
+    await pg.goto(H+'4-ueben/#ue-2-2-2'); await pg.wait_for_selector('.top [data-w]'); await pg.wait_for_timeout(400); await pg.locator('.top [data-w]').click(); assert await pg.locator('.us-wo').is_visible(); await pg.evaluate("WOERTER.forEach(w=>new RegExp(w[1]))")
+    # Für Lehrkräfte: Zauberwörter wie im Zahlenwald, Durchsicht zum Abhaken
+    await pg.goto(H+'lehrkraefte/#durchsicht'); W=await pg.evaluate("ZAUBER.flatMap(z=>z[1].map(w=>w[1]))"); await pg.locator('#listen summary').first.click(); await pg.locator('.d input').first.check(); assert '1 von 51' in await pg.locator('#listen summary').first.inner_text()
+    await pg.goto(H+'../zahlenwald/'); assert sorted(W)==sorted(await pg.evaluate("['geo','bru','dez','bahn','hafen','kristall','mosaik','klotz'].flatMap(k=>__ZW.topOf(k).map(t=>t.word))"))
     # Kaputter Speicher legt nichts lahm
     await pg.evaluate("localStorage.setItem('om-koloss-2-v2','{kaputt');localStorage.setItem('om-licht-3-v1','[1,null]')"); await pg.goto(H+'#2-tag'); await pg.reload(); assert '0 von 44' in await tuer(0).inner_text()
     # Sonne ziehen, einrasten, Tastatur, Kindertext, Kacheln
     r=await pg.locator('#bahn input').bounding_box(); y=r['y']+30; await pg.mouse.move(r['x']+30,y); await pg.mouse.down(); await pg.mouse.move(r['x']+230,y,steps=8); await pg.mouse.up(); await pg.wait_for_timeout(1500); assert await pg.locator('#bahn input').input_value()=='100'
     await pg.locator('#bahn input').focus(); await pg.keyboard.press('Home'); await pg.wait_for_timeout(1500); assert await pg.locator('#bahn input').input_value()=='0'
-    await pg.locator('#merk').click(); assert await pg.locator('dialog').first.is_visible(); await pg.locator('dialog button').first.click(); assert not await pg.locator('dialog').first.is_visible()
-    for k in (1,2,3,4): await pg.locator('.kachel button',).nth(4-k).click(); assert f'{k}. Klasse'==await pg.locator('h2').first.text_content()
+    await pg.locator('#merk').click(); assert await pg.locator('dialog').first.is_visible(); await pg.locator('#gl form button').click(); assert not await pg.locator('dialog').first.is_visible()
+    for k in (1,2,3,4): await pg.locator('.kachel button',).nth(k-1).click(); assert f'{k}. Klasse'==await pg.locator('h2').first.text_content()
     await pg.locator('footer a').first.click(); await pg.wait_for_url('**/impressum/')
     assert not fremd,fremd; fehler=[f for f in fehler if 'favicon' not in f]; assert not fehler,fehler; print('alles in Ordnung'); await b.close()
 asyncio.run(main())
