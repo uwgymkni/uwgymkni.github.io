@@ -57,8 +57,8 @@ css=""".einstieg{position:absolute;z-index:3;right:0;top:50%;transform:translate
 """
 p.t=p.t[:i]+css+p.t[i:]; p.n+=1
 # 4 Höhenmeter: Fehler benennen
-exec(open('/home/claude/portal/umbau/p6lin.py').read().split("ZVD='''")[0].replace('ZV=re','_=re'))
-ZVD=open('/home/claude/portal/umbau/p6lin.py').read().split("ZVD='''")[1].split("'''")[0].replace('\\\\','\\')
+U=os.path.dirname(os.path.abspath(__file__))+'/'
+ZVD=open(U+'p6lin.py').read().split("ZVD='''")[1].split("'''")[0].replace('\\\\','\\')
 p.e("function zvOK(sp){ return",DEUTE+ZVD+"function zvOK(sp){ return")
 p.e("""var zv=!cx.exam&&!cx.once&&!force&&!tries&&zvOK(sp)?zvSnap(R):null;""","""var zv=!cx.exam&&!cx.once&&!force&&!tries&&zvOK(sp)?zvSnap(R):null, dt=zv&&R.rows?zvDeut(R):"";""")
 p.e("""if(!tipN&&tips.length) tipB.click();
