@@ -1,6 +1,6 @@
 # Setzt ein Modul der Unterstufe ein: python3 quellen/unterstufe.py 2-lernen <fertige index.html>
 # Fügt die Zeile für „Alle Klassen“, „Zum Üben“ und Impressum an und bricht ab, wenn beim Öffnen etwas Fremdes geladen würde.
-# Bessert die Stellen aus FLICKEN aus (warnt, wenn sich ein Modul dort geändert hat) und schreibt die Stationsnamen für „Heute dran“ nach unterstufe/stationen.js.
+# Bessert die Stellen aus FLICKEN aus (warnt, wenn sich ein Modul dort geändert hat) und schreibt die Stationsnamen und Baupläne für „Heute dran“ nach unterstufe/stationen.js.
 import json,os,re,sys
 ZEILE='<script src="/unterstufe/modul.js" defer></script>\n'
 # Bei falschen Zahlen nur sagen, was wirklich stimmt. Sonst der hinterlegte Tipp statt eines Zufallssatzes.
@@ -47,4 +47,5 @@ for k in '234':
     m=open(f'{U}/{k}-lernen/index.html',encoding='utf8').read()
     L=re.findall(r"SC\.push\((?:\w+\()?\{k:(\d+),i:(\d+),t:'((?:[^'\\]|\\.)*)'",m); assert len(L)==m.count('SC.push('),(k,len(L),m.count('SC.push('))
     S[k]={f'{a}.{b}':re.sub(r'\\(.)',r'\1',t).replace('&shy;','') for a,b,t in sorted(L,key=lambda x:(int(x[0]),int(x[1])))}
-open(U+'/stationen.js','w',encoding='utf8').write('/* erzeugt von quellen/unterstufe.py */\nconst STATIONEN = '+json.dumps(S,ensure_ascii=False)+';\n'); print(ziel,'ok')
+P=re.findall(r"\{k:(\d+),id:'(\w+)',t:'([^']+)',q:",open(U+'/4-ueben/index.html',encoding='utf8').read().split('PLAN=[')[1]); assert len(P)>=25,len(P)
+open(U+'/stationen.js','w',encoding='utf8').write('/* erzeugt von quellen/unterstufe.py */\nconst STATIONEN = '+json.dumps(S,ensure_ascii=False)+';\n/* Baupläne der 4. Klasse: [Kapitel, Kennung, Name] */\nconst PLAENE = '+json.dumps(P,ensure_ascii=False)+';\n'); print(ziel,'ok')

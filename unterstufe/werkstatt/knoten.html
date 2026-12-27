@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Aus x = 4 eine schwierige Gleichung bauen und weitergeben. Wer sie bekommt, sucht den Rückweg.">
+<title>Gleichungen verknoten · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+<style>
+.zwei{align-items:start}#heft{padding:var(--k) 26px;min-height:calc(var(--k)*8)}#heft h2{font-size:18px;font-weight:600;margin:0;line-height:var(--k)}
+.z{display:grid;grid-template-columns:minmax(0,1fr) 3.1em;align-items:center;gap:8px;min-height:calc(var(--k)*1.5);font-size:clamp(22px,2.6vw,30px);font-weight:600}.z i{font-style:normal;font-size:.72em;color:#176B43;white-space:nowrap}.z:last-of-type{font-weight:700}.z.neu{animation:rein .35s both cubic-bezier(.2,.9,.25,1)}@keyframes rein{from{opacity:0;transform:translateY(-8px)}}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.35em}.g span:first-child{text-align:right}
+#ops{display:flex;flex-wrap:wrap;gap:10px}#ops .kn{min-width:86px}#sagt{min-height:56px;margin-top:16px;font-weight:600}
+#wege{display:grid;grid-template-columns:1fr 1fr;gap:14px}#wege .heft{padding:20px 16px}#wege .z{min-height:46px;font-size:clamp(17px,2vw,24px)}
+@media (max-width:780px){#wege .z{font-size:17px;gap:6px}#wege .heft{padding:14px 10px}}
+@media (prefers-reduced-motion:reduce){.z.neu{animation:none}}
+</style>
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main><h1 id="h"></h1><p class="gr" id="ein" style="max-width:36em"></p><div class="zwei" id="buehne" style="margin-top:22px"><div id="heft" class="heft"></div><section><div id="ops"></div><p id="sagt" aria-live="polite"></p><div class="reihe" id="mehr" style="margin-top:4px"></div></section></div><section id="ende" hidden style="margin-top:22px"><div id="wege"></div><div class="reihe" id="mehr2"></div></section></main>
+<script src="seite.js"></script>
+<script>
+WS.start((k, rest) => {
+  'use strict';
+  /* Zustand [a, b, c, d] heißt ax + b = cx + d. Jeder Schritt wirkt auf beide Seiten */
+  const { $, el } = WS; if (k === 1) return location.replace('#2'); let L, phase, lo, zahl = 3, bau;
+  const seite = (a, c) => { const x = !a ? '' : (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x'; return !x ? String(c).replace('-', '−') : c ? `${x} ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : x; }, gl = s => `<div class="g"><span>${seite(s[0], s[1])}</span><span>=</span><span>${seite(s[2], s[3])}</span></div>`, letzt = () => L[L.length - 1].s;
+  const T = { '+': (s, n) => [s[0], s[1] + n, s[2], s[3] + n], '−': (s, n) => [s[0], s[1] - n, s[2], s[3] - n], '·': (s, n) => s.map(v => v * n), ':': (s, n) => s.every(v => v % n === 0) ? s.map(v => v / n) : null, '+x': s => [s[0] + 1, s[1], s[2] + 1, s[3]], '−x': s => [s[0] - 1, s[1], s[2] - 1, s[3]] };
+  const zeilen = (A, neu) => A.map((z, i) => `<div class="z ${neu && i === A.length - 1 ? 'neu' : ''}">${gl(z.s)}<i>${A[i + 1] ? '| ' + A[i + 1].o : ''}</i></div>`).join(''), geloest = s => s[0] === 1 && !s[1] && !s[2] || s[2] === 1 && !s[3] && !s[0];
+  const kn = (t, f, c = '') => { const b = el('button', t, 'kn ' + c); b.onclick = f; return b; };
+  function zeig(t = '', neu) {
+    const zu = phase === 'zu', H = $('#heft'); $('#buehne').hidden = phase === 'ende'; $('#ende').hidden = phase !== 'ende';
+    $('#h').textContent = zu ? 'Mach einen Knoten' : phase === 'da' ? 'Gib das Gerät weiter' : phase === 'ende' ? 'Hin und zurück' : 'Löse den Knoten';
+    $('#ein').textContent = zu ? 'Die Lösung kennst du schon. Mach die Gleichung schwieriger. Jeder Knopf wirkt auf beide Seiten, darum bleibt die Lösung gleich.' : phase === 'da' ? 'Das andere Kind sieht nur die letzte Zeile. Schaff es, sie wieder aufzulösen!' : phase === 'ende' ? 'Links wurde verknotet, rechts gelöst. Lies den rechten Weg von unten nach oben und vergleiche.' : 'Irgendwann war das nur „x ist eine Zahl“. Welcher Knoten wurde zuletzt gemacht? Den löst du zuerst.';
+    if (phase === 'ende') return; H.innerHTML = `<h2>${zu ? 'So einfach fängt es an:' : 'Diese Gleichung hast du bekommen:'}</h2>` + zeilen(L, neu); $('#sagt').textContent = t;
+    if (phase === 'da') { $('#ops').replaceChildren(); $('#mehr').replaceChildren(kn('Ich bin dran', () => { phase = 'auf'; zeig(); }, 'haupt')); return; }
+    const st = el('span', '', 'stp'), a = el('button', '−'), b = el('b', zahl), c = el('button', '+'); a.setAttribute('aria-label', 'Zahl kleiner'); c.setAttribute('aria-label', 'Zahl größer'); a.onclick = () => { zahl = Math.max(1, zahl - 1); zeig($('#sagt').textContent); }; c.onclick = () => { zahl = Math.min(zu ? 10 : 30, zahl + 1); zeig($('#sagt').textContent); }; st.append(el('span', 'Zahl'), a, b, c);
+    const O = zu ? ['+', '−', '·'] : ['+', '−', '·', ':']; $('#ops').replaceChildren(st, ...O.map(o => kn(`${o} ${zahl}`, () => tu(o))), ...(k > 2 ? [kn('+ x', () => tu('+x')), kn('− x', () => tu('−x'))] : []));
+    $('#mehr').replaceChildren(...(L.length > 1 ? [kn('Schritt zurück', () => { L.pop(); zeig(); })] : []), ...(zu ? [L.length > 1 ? kn('Weitergeben', () => { bau = L; L = [{ s: letzt() }]; zahl = 1; phase = 'da'; zeig(); }, 'haupt') : kn('Andere Zahl', start)] : L.length > 5 ? [kn('Zeig mir den Knoten', () => ende(false))] : []));
+  }
+  function tu(o) {
+    const zu = phase === 'zu', n = T[o](letzt(), zahl), x = o.length > 1, name = x ? o[0] + ' x' : `${o} ${zahl}`;
+    if (zu && L.length > 4) return zeig('Vier Knoten reichen. Jetzt weitergeben.'); if (!n) return zeig(`Durch ${zahl} geht es hier nicht glatt auf. Löse zuerst einen anderen Knoten.`); if ('·:'.includes(o) && zahl === 1) return zeig('Mal oder durch 1 ändert nichts.');
+    if (n.some(v => Math.abs(v) > (zu ? 200 : 999))) return zeig('Die Zahlen werden zu groß. Nimm eine kleinere.'); if (zu && !n[0] && !n[2]) return zeig('Dann wäre das x weg, und niemand könnte es mehr finden.'); if (!zu && n[0] === n[2]) return zeig('Dann fällt x auf beiden Seiten weg. Probier etwas anderes.');
+    L.push({ s: n, o: name }); if (!zu && geloest(n)) return ende(true); zeig(!zu && L.length > 9 ? 'Der Knoten wird größer statt kleiner. Geh ein paar Schritte zurück.' : !zu && wert(n) > wert(L[L.length - 2].s) + 1 ? 'Die Gleichung ist jetzt länger als vorher. War das der letzte Knoten?' : '', 1);
+  }
+  const wert = s => (s[0] && s[2] ? 2 : 0) + (s[1] ? 1 : 0) + (s[3] && s[2] ? 1 : 0) + Math.abs(s[0]) / 100;
+  function ende(ok) {
+    phase = 'ende'; const a = bau.length - 1, b = L.length - 1; $('#wege').innerHTML = `<div class="heft"><h2>Verknotet</h2>${zeilen(bau)}</div><div class="heft"><h2>${ok ? 'Gelöst' : 'So weit gekommen'}</h2>${zeilen(L)}</div>`; zeig();
+    $('#mehr2').replaceChildren(el('p', !ok ? 'Lies links von unten nach oben und dreh jeden Schritt um: aus Plus wird Minus, aus Mal wird Durch.' : b < a ? `${b} statt ${a} Schritte: eine Abkürzung! Wo steckt sie?` : b === a ? `Gleich viele Schritte. Jeder Knoten ist mit seinem Gegenteil aufgegangen.` : `${b} Schritte statt ${a}. Wo gibt es eine Abkürzung?`), kn('Neuer Knoten, andere Rollen', start, 'haupt'), ...(ok ? [] : [kn('Noch einmal versuchen', () => { L = L.slice(0, 1); phase = 'auf'; zeig(); })])); $('#mehr2').firstChild.style.cssText = 'flex:1 1 100%;font-weight:600;font-size:22px'; scrollTo(0, 0);
+  }
+  function start() { const W = k === 2 ? [2, 3, 4, 5, 6, 7, 8] : [-5, -4, -3, -2, 2, 3, 4, 5, 6, 7]; do { var n = W[Math.random() * W.length | 0]; } while (n === lo); lo = n; zahl = 3; phase = 'zu'; L = [{ s: [1, 0, 0, lo] }]; zeig(); }
+  start(); window.__knoten = { L: () => L, phase: () => phase };
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Eine Aufgabe und eine falsche Antwort: Finde den Gedanken dahinter. 1. bis 4. Klasse.">
+<title>Was hat er sich gedacht? · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+<style>
+#heft{padding:var(--k) 28px;margin-top:20px}#heft p{font-size:clamp(23px,2.7vw,32px);line-height:1.35;font-weight:600}#heft p+p{margin-top:18px}
+#sagt{display:flex;align-items:center;gap:16px;margin-top:26px;font-size:20px}#sagt b{display:inline-block;padding:8px 22px;border-radius:22px 22px 22px 4px;background:var(--g);font-size:clamp(28px,3.4vw,40px);line-height:1.25}
+#tipp{min-height:58px;margin-top:16px}#re h2+p{margin-bottom:6px}#re button .br{font-size:24px;margin:-6px 0}
+@media (max-width:780px){#tipp{min-height:0}}
+</style>
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main class="zwei"><section><h1>Was hat er sich gedacht?</h1><p class="gr" id="ein"></p><div id="heft" class="heft"></div></section><section id="re" class="wahl" aria-live="polite"></section></main>
+<script src="seite.js"></script><script src="gedacht.js"></script>
+<script>
+WS.start((k, rest) => {
+  'use strict';
+  const { $, el, kennt, misch, Z, B } = WS, G = window.GEDACHT[k], S = 'om-unter-gedacht'; let D = WS.lies(S);
+  const v = (x, q) => { const y = typeof x === 'number' ? Z(x) + (q.e ? (q.e === '°' ? '' : ' ') + q.e : '') : x.n ? B(x.z, x.n) : x; return y; }, gleich = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* Zuerst, was das Kind schon kennt. Ist noch nichts gesehen, kommt die Reihe von vorn */
+  const pass = () => { const P = G.L.map((q, i) => i).filter(i => kennt(k, G.L[i].z)); return P.length ? P : G.L.map((q, i) => i).slice(0, 4); };
+  const heute = Math.floor(Date.now() / 864e5); let zahl = rest && G.L[rest - 1] ? null : heute, n = rest && G.L[rest - 1] ? rest - 1 : 0;
+  function neu() {
+    const P = pass(); if (zahl !== null) n = P[zahl % P.length]; const q = G.L[n], R = misch(q.P), [p, p2] = R, art = [[q.g, q.w], ...q.a], ant = f => v(f(...p), q), H = $('#heft'), re = $('#re');
+    $('#ein').innerHTML = `Finde den Gedanken hinter der falschen Antwort.`; const blatt = z => { H.innerHTML = `<p>${q.f(...z).replace(/ (%|€|cm|m²|dm|km)/g, '\u00a0$1')}</p>`; }; blatt(p); H.append(el('div', `<span>${G.wer} sagt:</span><b>${ant(q.w)}</b>`, '')); H.lastChild.id = 'sagt';
+    const frage = (t, W, richtig, falsch, dann) => { const s = el('p', ''); s.id = 'tipp'; const h = el('h2', t); re.replaceChildren(h, ...misch(W).map(x => { const b = el('button', x[0]); b.onclick = () => { if (x === richtig) return dann(); b.disabled = true; s.innerHTML = falsch(x); }; return b; }), s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true }); };
+    frage('Welcher Gedanke führt zu dieser Antwort?', art, art[0], x => `Dann hätte er <b>${ant(x[1])}</b> gesagt. Rechne nach, wie er auf ${ant(q.w)} kommt.`, vorher);
+    function vorher() {
+      blatt(p2); H.append(el('div', `<span>${G.wer} sagt:</span><b>?</b>`)); H.lastChild.id = 'sagt'; const W = [['r', q.r], ['w', q.w], ...q.a.map(a => ['a', a[1], a[0]])].map(x => [v(x[1](...p2), q), ...x]).filter((x, i, A) => A.findIndex(y => gleich(y[0], x[0])) === i), ri = W.find(x => x[1] === 'w');
+      frage(`Genau: ${q.g} Und was sagt er hier?`, W, ri, x => x[1] === 'r' ? 'So wäre es richtig. Aber er denkt ja anders. Bleib bei seinem Gedanken.' : `Das käme heraus, wenn das sein Gedanke wäre: ${x[3]}`, fertig);
+    }
+    function fertig() {
+      $('#sagt b').innerHTML = v(q.w(...p2), q); D = WS.lies(S); const L = new Set(D[k] || []); L.add(n); D[k] = [...L]; try { localStorage.setItem(S, JSON.stringify(D)); } catch (e) { }
+      const h = el('h2', 'Du weißt jetzt, wie er denkt. Hilf ihm mit einem Satz.'), t = el('p', 'Sag ihn laut oder schreib ihn auf. Schau erst dann nach.'), a = el('button', 'Nachschauen'), w = el('button', 'Nächster Gedanke', 'haupt'), s = el('p', ''); s.id = 'tipp';
+      a.onclick = () => { a.remove(); s.innerHTML = `${q.s} Richtig wäre <b>${v(q.r(...p2), q)}</b>.`; }; w.onclick = () => { if (zahl === null) { zahl = heute; history.replaceState(null, '', '#' + k); } zahl++; neu(); scrollTo(0, 0); }; re.replaceChildren(h, t, a, w, s, el('p', `<br>Du hast in dieser Klasse ${L.size} von ${G.L.length} Gedanken gefunden.`)); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true });
+    }
+  }
+  neu();
+});
+</script>
+</body>
+</html>

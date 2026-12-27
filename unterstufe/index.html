@@ -76,7 +76,7 @@ dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;b
     <a id="heute"><span><b>Heute dran</b><small></small></span><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
     <div class="tueren">    <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><circle cx="20" cy="20" r="8"/><path d="M20 3v4M20 33v4M3 20h4M33 20h4M8 8l3 3M29 29l3 3M32 8l-3 3M11 29l-3 3"/></svg><span><b></b><small></small></span><i></i></a>
     <a class="tuer"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M27 25.5A13 13 0 0 1 16 6a14 14 0 1 0 17 17.5 12 12 0 0 1-6 2z"/></svg><span><b>Üben</b><small></small></span><i></i></a></div>
-    <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a id="fehler">Fehler des Tages</a><button type="button" id="code">Code</button><a id="lehr" href="lehrkraefte/">Für Lehrkräfte</a></nav>
+    <nav aria-label="Mehr"><a id="probe">Probeschularbeit</a><a id="werk">Werkstatt</a><button type="button" id="code">Code</button><a id="lehr" href="lehrkraefte/">Für Lehrkräfte</a></nav>
   </section>
   <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Mein Lernstand</button><button type="button" id="heim" hidden>Home-Bildschirm</button><a href="/">Ab der 5. Klasse</a></footer>
 </div>
@@ -132,7 +132,7 @@ function ziele(A, seit) {
     return A.w === 'L' ? [N[id], l.z + '#station-' + h, A.k === 2 ? !!(s.e && s.u >= 4) : !!s.a] : [N[id], u.z + (A.k === 2 ? '#uebe-' : '#ue-') + h + '-1', (s.t || s.d || 0) >= seit];
   });
 }
-/* „Heute dran“: Wiederholen, Angefangenes fertig machen, Gelerntes üben, dann erst Neues. Liefert [Text, Ziel] */
+/* „Heute dran“: Wiederholen, Angefangenes fertig machen, Gelerntes üben, in der 4. Klasse bauen, dann erst Neues. Liefert [Text, Ziel] */
 function dran(n) {
   const { l, u } = T[n], d = lies(l.s), g = lies(u.s);
   if (!n) {
@@ -148,6 +148,9 @@ function dran(n) {
   const an = ids.find(id => S[id] && !fertig(S[id]) && (S[id].e || S[id].m || S[id].v)), ueb = ids.find(id => fertig(S[id]) && !geuebt(U[id])), neu = ids.find(id => !fertig(S[id]));
   if (an) return [`Station ${an} fertig machen`, l.z + (n === 1 ? '#ueben-' : '#station-') + weg(an) + (n > 1 && S[an].e && S[an].m ? '-a' : n > 1 && S[an].e ? '-m' : '')];
   if (ueb) return [`„${N[ueb]}“ üben`, u.z + (n === 1 ? '#uebe-' : '#ue-') + weg(ueb) + '-1'];
+  /* 4. Klasse: Ist aus einem Kapitel etwas geübt, kommt jeden zweiten Tag ein Bauplan dazu, je Kapitel einer. Sind alle Stationen gelernt, auch die übrigen */
+  const pl = g.pl || {}, da = c => Object.keys(U).some(id => id.split('.')[0] === c && geuebt(U[id])), plan = n === 3 && (!neu || heute % 2) && PLAENE.find(([c, id]) => !pl[id] && da(c) && (!neu || !PLAENE.some(p => p[0] === c && pl[p[1]])));
+  if (plan) return [`Bauplan: „${plan[2]}“`, u.z + '#plan-' + plan[1]];
   return neu ? [`Neu: „${N[neu]}“`, l.z + (l.d ? '#station-' + weg(neu) : '')] : ['Probeschularbeit versuchen', u.z + '#probe'];
 }
 const $ = s => document.querySelector(s), w = $('#w'), karte = $('#karte'), ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -197,7 +200,7 @@ function text() {
   $('#probe').href = t.u.z + '#probe'; const h = $('#heute'); $('h2').hidden = true; if (!L) {
     const G = lies(AUF), A = G.c && deute(G.c), Z = A && A.k === i + 1 ? ziele(A, G.d) : [], f = Z.filter(z => z[2]).length, z = Z.find(z => !z[2]);
     h.querySelector('b').textContent = z ? `Auftrag in der ${t.name}${Z.length > 1 ? `, ${f} von ${Z.length} fertig` : ''}` : Z.length && G.d === heute ? `Auftrag geschafft! Heute dran in der ${t.name}` : `Heute dran in der ${t.name}`; [h.querySelector('small').textContent, h.href] = z || dran(i);
-  } else { h.hidden = false; h.href = '#'; h.querySelector('b').textContent = `Für die ${t.name}`; h.querySelector('small').textContent = 'Auftrag mit QR-Code'; } $('#fehler').href = 'fehler/#' + (i + 1); $('#code').hidden = L; $('#lehr').hidden = !L; $('#fehler').hidden = L; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
+  } else { h.hidden = false; h.href = '#'; h.querySelector('b').textContent = `Für die ${t.name}`; h.querySelector('small').textContent = 'Auftrag mit QR-Code'; } $('#werk').href = 'werkstatt/#' + (i + 1); $('#code').hidden = L; $('#lehr').hidden = !L; T.forEach(t => t.c[5].setAttribute('aria-label', t.name + (L ? '' : `, Lernen ${t.l.d} von ${t.l.n} ${t.l.e}, Üben ${t.u.d} von ${t.u.n} ${t.u.e}`)));
   document.querySelectorAll('header .seg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.l === (L ? 'l' : Z2 ? 'z' : ''))));
 }
 /* „Ich lerne / Ich unterrichte“ gilt auch im Modul: Es liest seine Ansicht aus demselben Speicher (m: s oder l) */
@@ -219,7 +222,7 @@ const hol = (n, u) => window[n] ? 0 : new Promise(f => { const x = document.crea
 const liste = () => window.KL1L ? Promise.resolve() : new Promise(f => { const x = document.createElement('script'); x.src = 'klasse1-liste.js'; x.onload = x.onerror = f; document.head.append(x); });
 const nimm = A => { LS.set(AUF, JSON.stringify({ c: A.c, d: heute })); L = false; LS.set('om-unter-ansicht', 's'); i = A.k - 1; LS.set('om-unter-klasse', A.k); lage(); };
 $('#code').onclick = () => liste().then(() => { $('#ci').value = ''; $('#cx').textContent = ''; $('#cw').hidden = !lies(AUF).c; C.showModal(); $('#ci').focus(); });
-$('#cf').onsubmit = e => { const w = e.submitter && e.submitter.value; if (w === 'zu') return; if (w === 'weg') { try { localStorage.removeItem(AUF); } catch (x) { } lage(); return; } const a = deute($('#ci').value); if (a) return nimm(a); e.preventDefault(); $('#cx').textContent = 'Diesen Code gibt es nicht. Schau noch einmal genau auf die Tafel.'; };
+$('#cf').onsubmit = e => { const w = e.submitter && e.submitter.value; if (w === 'zu') return; if (w === 'weg') { try { localStorage.removeItem(AUF); } catch (x) { } lage(); return; } const a = deute($('#ci').value), k = $('#ci').value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (a) return nimm(a); if (/^[A-JPQR]\d{4}$/.test(k)) { location.href = 'werkstatt/reihe.html#' + k; return; } e.preventDefault(); $('#cx').textContent = 'Diesen Code gibt es nicht. Schau noch einmal genau auf die Tafel.'; };
 /* Auftrag zusammenstellen, nur bei „Ich unterrichte“ */
 let aw = 'u', ak = 0, aS = [];
 function auftrag() {

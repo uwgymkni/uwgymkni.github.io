@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Jedes Gerät zeigt eine Karte. Die Klasse stellt sich der Größe nach auf. Stimmt die Reihe, leuchtet ein Regenbogen.">
+<title>Regenbogen-Reihe · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+<style>
+.feld{display:block;width:100%;height:66px;padding:0 18px;border:0;border-radius:18px;background:#fff;color:inherit;font:700 30px Gabarito,system-ui}label{display:block;margin-top:14px;font-weight:600}#sagt{min-height:28px;margin-top:12px}
+#kid,#leh{padding:24px 26px 26px;border-radius:26px;background:rgba(255,255,255,.45)}.zwei{align-items:start}#K{display:grid;gap:8px;margin:14px 0}#K button{min-height:52px;padding:8px 16px;border:0;border-radius:16px;background:#fff;color:inherit;font:600 18px/1.2 Gabarito,system-ui;text-align:left;cursor:pointer}
+#cod{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:18px;align-items:center;margin-top:16px}#cod b{display:block;font-size:46px;line-height:1.1;letter-spacing:.04em}#cod svg{width:100%;border-radius:14px}
+/* Die Karte füllt den Schirm */
+#karte{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;padding:max(16px,env(safe-area-inset-top)) 20px max(18px,env(safe-area-inset-bottom));background:#fff;color:var(--t);transition:background-color .5s}
+#karte>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}#karte button{background:#E8EDF1}#karte.an button{background:rgba(255,255,255,.72)}
+#gross{flex:1;min-height:0;display:grid;place-items:center;text-align:center;font-weight:700;line-height:1.15;overflow:hidden}#gross svg{width:min(78vw,56vh);display:block}#gross .br i{padding:0 .12em}
+#unten{display:grid;justify-items:center;gap:12px;text-align:center}#unten p{font-size:clamp(20px,2.6vw,28px);line-height:1.25;font-weight:600}
+#loes{margin-top:24px;grid-column:1/-1}#loes h2{margin-top:18px}.band{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px}.band div{display:grid;align-content:center;justify-items:center;gap:4px;min-height:96px;padding:6px 2px;border-radius:12px;font-size:clamp(12px,1.35vw,21px);font-weight:700;text-align:center;overflow:hidden}.band .br{font-size:1em}.band small{font-weight:500;font-size:.8em}.band svg{width:100%;max-width:74px}
+@media (max-width:780px){.band{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr))}.band div{font-size:16px}}
+</style>
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main><h1>Regenbogen-Reihe</h1><p class="gr" style="max-width:34em">Jedes Gerät zeigt eine Karte. Stellt euch der Größe nach auf, links klein, rechts groß. Dann tippen alle auf „Farbe zeigen“. Stimmt die Reihe, seht ihr einen Regenbogen.</p>
+<div class="zwei" style="margin-top:24px">
+<form id="kid"><h2>Ich hole meine Karte</h2><label for="co">Code von der Tafel</label><input class="feld" id="co" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8" placeholder="C2647" style="text-transform:uppercase"><label for="pl">Meine Nummer</label><input class="feld" id="pl" type="number" inputmode="numeric" min="1" max="36"><p id="sagt" aria-live="polite"></p><button class="kn haupt">Karte holen</button></form>
+<section id="leh"><h2>Ich leite die Reihe</h2><p>Karten wählen, Kinder zählen, Code an die Tafel. Jedes Kind bekommt eine Nummer von 1 aufwärts, am schnellsten durch Abzählen.</p><div id="K" role="group" aria-label="Karten"></div><div class="reihe" style="margin-top:0"><span class="stp"><span>Kinder</span><button type="button" id="w" aria-label="weniger">−</button><b id="n"></b><button type="button" id="m" aria-label="mehr">+</button></span><button type="button" class="kn" id="neu" style="min-height:54px;font-size:18px">Neu mischen</button></div><div id="cod"></div><p id="hin" style="margin-top:12px"></p><button type="button" class="kn" id="lz" style="margin-top:14px">Lösung zeigen</button></section>
+<section id="loes" hidden></section></div></main>
+<div id="karte" hidden><div><span id="wer"></span><button type="button" class="kn" id="zu" style="min-height:46px;font-size:17px">Schließen</button></div><div id="gross"></div><div id="unten"><div id="xs" class="seg" role="group" aria-label="Wert für x"></div><p id="satz" aria-live="polite"></p><button type="button" class="kn haupt" id="farbe" style="background:var(--t)!important">Farbe zeigen</button></div></div>
+<script src="seite.js"></script><script src="reihe.js"></script><script src="../qr.js"></script>
+<script>
+(() => {
+  'use strict';
+  const { $, el, Z } = WS, { K, lies, teile } = REIHE, zwei = x => String(x).padStart(2, '0'); let kl = 1, d = null, n = 26, s = Math.random() * 100 | 0, karte = null, x = 0, an = false;
+  /* Karte am Gerät des Kindes */
+  function mal() {
+    const q = karte.q, o = q.X ? q.X[x] : q, D = karte.c.d; $('#karte').hidden = false; $('#karte').classList.toggle('an', an); $('#karte').style.backgroundColor = an ? o.f : '#fff'; $('#wer').textContent = `Nummer ${karte.p}${q.reihe && REIHE.teile(karte.c).some(y => y.reihe > 1) ? `, ${q.reihe}. Reihe` : ''}`;
+    const g = $('#gross'); g.innerHTML = `<span>${q.t}</span>`; if (!g.querySelector('svg')) { let f = Math.min(innerHeight * .42, innerWidth * .4); do { g.style.fontSize = f + 'px'; f *= .93; } while (f > 24 && (g.firstChild.offsetWidth > g.clientWidth - 8 || g.firstChild.offsetHeight > g.clientHeight - 8)); }
+    $('#xs').hidden = !q.X; $('#xs').replaceChildren(...(D.x || []).map((v, i) => { const b = el('button', 'x = ' + Z(v)); b.setAttribute('aria-pressed', String(i === x)); b.onclick = () => { x = i; an = false; mal(); }; return b; }));
+    $('#satz').textContent = !an ? D.art === 'g' ? 'Wer hat dasselbe wie du? Sucht einander, ohne die Schirme zu drehen.' : q.X ? 'Setz für x ein und stell dich in die Reihe. Dann nehmt ihr das nächste x.' : 'Wo gehörst du hin? Vergleiche mit deinen Nachbarn.' : D.art === 'g' ? `${o.u}. Ihr seid ${o.von}.` : `${o.u.replace(/^= /, '')}. Du bist ${o.rang}. von ${o.von}, von links gezählt.`;
+    $('#farbe').textContent = an ? 'Farbe weg' : 'Farbe zeigen';
+  }
+  $('#farbe').onclick = () => { an = !an; mal(); }; $('#zu').onclick = () => { $('#karte').hidden = true; karte = null; wach(0); }; addEventListener('resize', () => karte && mal());
+  let W = null; const wach = async j => { try { if (j && navigator.wakeLock) W = await navigator.wakeLock.request('screen'); else if (W) { W.release(); W = null; } } catch (e) { } };
+  $('#kid').onsubmit = e => { e.preventDefault(); const c = lies($('#co').value), p = +$('#pl').value; if (!c) { $('#sagt').textContent = 'Diesen Code gibt es nicht. Schau noch einmal auf die Tafel.'; return; } if (!(p >= 1 && p <= c.n)) { $('#sagt').textContent = `Deine Nummer liegt zwischen 1 und ${c.n}.`; return; } $('#sagt').textContent = ''; document.activeElement.blur(); karte = { c, p, q: teile(c)[p - 1] }; x = 0; an = false; mal(); wach(1); };
+  /* Leitung */
+  const band = (Q, z) => Q.map(q => [q, z == null ? q : q.X[z]]).sort((a, b) => a[1].rang - b[1].rang).map(([q, o]) => `<div style="background:${o.f}"><span>${q.t}</span><small>${q.t === o.u ? '' : o.u}</small><small>Nr. ${q.nr + 1}</small></div>`).join('');
+  function leit() {
+    const L = K.filter(q => q.k === kl); if (!d || d.k !== kl) d = L[0]; $('#K').replaceChildren(...L.map(q => { const b = el('button', q.n); b.setAttribute('aria-pressed', String(q === d)); b.onclick = () => { d = q; leit(); }; return b; })); $('#n').textContent = n;
+    const c = d.b + zwei(n) + zwei(s), R = Math.ceil(n / 16); $('#cod').innerHTML = `<div><b>${c}</b><span>steht für diese Karten</span></div>` + qr('https://uwgymkni.github.io/unterstufe/werkstatt/reihe.html#' + c);
+    $('#hin').textContent = d.art === 'g' ? 'Gruppen zu dritt oder viert mit demselben Wert. Bei „Farbe zeigen“ hat jede Gruppe eine Farbe.' : `${R > 1 ? `${R} Reihen: ${R === 2 ? 'ungerade Nummern in die erste, gerade in die zweite' : 'die Reihe steht auf der Karte'}. ` : ''}${d.art === 'x' ? 'Nach dem ersten Regenbogen das nächste x ansagen. Wer muss weit gehen, wer bleibt stehen?' : 'Ein Knick im Regenbogen zeigt, wo der Fehler steckt. Nicht gleich umstellen, zuerst begründen lassen.'}`;
+    const o = $('#loes'); if (!o.hidden) { const T = teile(lies(c)); o.innerHTML = d.art === 'g' ? '<h2>Lösung</h2>' + [...new Set(T.map(q => q.gruppe))].sort((a, b) => a - b).map(g => `<div class="band" style="margin-top:6px">${T.map((q, i) => [q, i]).filter(([q]) => q.gruppe === g).map(([q, i]) => `<div style="background:${q.f};min-height:62px"><span>${q.t}</span><small>Nr. ${i + 1}</small></div>`).join('')}</div>`).join('') : Array.from({ length: R }, (_, j) => { const Q = T.filter(q => q.reihe === j + 1); return (d.x || [null]).map((v, z) => `<h2>${R > 1 ? `${j + 1}. Reihe` : 'Lösung'}${v == null ? '' : `, x = ${Z(v)}`}</h2><div class="band">${band(Q, v == null ? null : z)}</div>`).join(''); }).join(''); }
+    $('#lz').textContent = o.hidden ? 'Lösung zeigen' : 'Lösung weg';
+  }
+  $('#w').onclick = () => { n = Math.max(4, n - 1); leit(); }; $('#m').onclick = () => { n = Math.min(36, n + 1); leit(); }; $('#neu').onclick = () => { s = (s + 1 + Math.random() * 98 | 0) % 100; leit(); }; $('#lz').onclick = () => { $('#loes').hidden = !$('#loes').hidden; leit(); if (!$('#loes').hidden) $('#loes').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'nearest' }); };
+  try { if (localStorage.getItem('om-unter-ansicht') === 'l') $('#kid').before($('#leh')); } catch (e) { }
+  WS.start(k => { const c = lies(location.hash.slice(1)); if (c) { kl = c.d.k; $('#co').value = c.c; history.replaceState(null, '', '#' + kl); document.querySelector(`[data-k="${kl}"]`).click(); $('#pl').focus(); return; } kl = k; leit(); });
+})();
+</script>
+</body>
+</html>

@@ -8,15 +8,21 @@
   const st = id => SC.find(s => s.k + '.' + s.i === id), lehrer = () => typeof D === 'object' && D.m === 'l';
   /* Animationen melden sich am Ende nicht beim Auftrag. Ohne das bleibt „Leg es um“ nach dem Knopf offen */
   const melde = a => { if (!a || a._hand) return a; const go = a.go; a._hand = 1; a.go = (z, ms, f) => go(z, ms, f || a.commit); return a; }, B0 = buehne;
-  window.buehne = function (h, sc, o) { return melde(B0(h, sc, o)); };
-  const zeigen = a => !a || !(a.stumm || a.deck || a.nur);
+  /* Von der Station in die Werkstatt: dasselbe, aber selbst gebaut */
+  const WERK = { 2: { '7.2': ['Selbst verknoten', 'knoten.html#2'], '9.2': ['Mit dem Messer', 'messer.html#2-1'], '9.3': ['Mit dem Messer', 'messer.html#2-2'], '9.4': ['Mit dem Messer', 'messer.html#2-3'] }, 3: { '5.1': ['Selbst verknoten', 'knoten.html#3'], '7.1': ['Mit dem Messer', 'messer.html#3-1'], '7.2': ['Mit dem Messer', 'messer.html#3-2'] }, 4: { '5.1': ['Selbst verknoten', 'knoten.html#4'], '2.1': ['Mit dem Messer', 'messer.html#4-1'] } }[M];
+  const werk = sc => { const w = sc && WERK[sc.k + '.' + sc.i], n = document.querySelector('[data-a="ov:heft"]'); if (!w || !n || n.parentNode.querySelector('.us-werk')) return; const b = document.createElement('button'); b.type = 'button'; b.className = n.className + ' us-werk'; b.textContent = w[0]; b.onclick = () => { location.href = '/unterstufe/werkstatt/' + w[1]; }; n.after(b); };
+  window.buehne = function (h, sc, o) { setTimeout(werk, 0, sc); return melde(B0(h, sc, o)); };
+  /* Beim Erklären in Schritten nur dort, wo das Kind auch den Knopf drücken dürfte */
+  const zeigen = a => !a || !(a.stumm || a.deck || a.nur && !a.nur.some(n => String(n).length > 3));
   /* f(x, y, s, arg, api), einerlei in welcher Reihenfolge das Modul übergibt */
   const zug = (sc, n, f) => { (sc.drag = sc.drag || {})[n] = (x, y, s, p, q) => M === 2 ? f(x, y, s, q, p) : f(x, y, s, p, q); };
   const los = (sc, n, f) => { const alt = sc.los; sc.los = (m, s, a) => m === n ? f(s, a) : alt && alt(m, s, a); };
   const mal = (sc, f) => { const alt = sc.draw; sc.draw = (s, a) => f(s, a, alt); };
   /* Beim Auftragswechsel verschwindet, was von Hand verschoben war. Jeder Regler räumt es auch weg */
   const leer = (sc, k) => { sc.miss.forEach(m => { if (m[2]) m[2] = { ...m[2], [k]: null }; if (m[4]) m[4] = { ...m[4], [k]: null }; }); (sc.vor || []).forEach(v => { v[1] = { ...v[1], [k]: null }; }); const n = sc.neu; sc.neu = (s, ...r) => { s[k] = null; n && n(s, ...r); }; };
-  const tipp = (sc, j, t) => { if (sc && sc.miss[j]) sc.miss[j][3] = t; };
+  const tipp = (sc, j, t) => { if (sc && sc.miss[j]) { if (!j) sc._t0 = sc.miss[0][3]; sc.miss[j][3] = t; } };
+  /* Wo der Finger aufgesetzt hat. Die Bühne meldet erst die Bewegung, und die kann schon ein Stück weiter sein */
+  let auf0 = [0, 0]; document.addEventListener('pointerdown', e => { const v = bu && bu.svg; if (!v || !v.contains(e.target)) return; const m = v.getScreenCTM().inverse(); auf0 = [e.clientX * m.a + m.e, e.clientY * m.d + m.f]; }, true);
   const spur = Q => `<polyline points="${Q.map(q => q.map(v => v.toFixed(1)).join()).join(' ')}" style="fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-dasharray:2 11;opacity:.42;pointer-events:none"/>`;
   const gr = (n, s, zusatz = '') => `<g data-h="${n}" style="cursor:grab" ${zusatz}>${s}</g>`, flaeche = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff0"/>`;
 
@@ -38,7 +44,7 @@
       if (s[key] > 0 && s[key] < 1) s._o = null; const o = alt(s, a); if (!zeigen(a) || !wenn(s) || s[key] > 0 && s[key] < 1) return o; let da = 0;
       return o.replace(muster, t => da++ ? t : gr('stk:0', t, s._o ? `transform="translate(${s._o})"` : ''));
     });
-    zug(sc, 'stk', (x, y, s) => { if (!s._o) { const z = s[key] === 1 ? ziel(s) : [0, 0]; s[key] = 0; s._o = z; s._g = [x - z[0], y - z[1]]; } s._o = [x - s._g[0], y - s._g[1]]; });
+    zug(sc, 'stk', (x, y, s) => { if (!s._o) { const z = s[key] === 1 ? ziel(s) : [0, 0]; s[key] = 0; s._o = z; s._g = null; } if (!s._g || s._g.n !== auf0) { s._g = [auf0[0] - s._o[0], auf0[1] - s._o[1]]; s._g.n = auf0; } s._o = [x - s._g[0], y - s._g[1]]; });
     los(sc, 'stk', s => { if (!s._o) return; const e = abst(s._o, ziel(s)); if (e < 42) { s._o = null; s[key] = 1; klang.tap(); } else if (abst(s._o, [0, 0]) < 24) s._o = null; });
     return sc;
   }
@@ -52,7 +58,7 @@
   }
 
   if (M === 2) {
-    let sc = bahn('1.2', 'z', (s, z, i) => [i ? 675 - 205 * z : 225 + 205 * z, 60], { arten: () => [0, 1] }); tipp(sc, 0, 'Zieh einen Stapel mit dem Finger in die Mitte. Volle Reihen bleiben volle Reihen.');
+    let sc = bahn('1.2', 'z', (s, z, i) => [i ? 675 - 205 * z : 225 + 205 * z, 60], { arten: () => [0, 1] }); tipp(sc, 0, 'Zieh einen Stapel in die Mitte. Volle Reihen bleiben voll.');
     bahn('5.1', 'l', (s, z) => { const y = 392 - 300 * s.a / s.b + 14; return [135 + 540 * z, y + (200 - y) * z - 70 * Math.sin(P * z)]; }, { wenn: s => s.N > 1, halt: (s, a) => { const n = s.N % s.b || s.N % s.d; if (n && a) { a.say('Die Teile passen noch nicht auf die Skala. Such einen Nenner, der für beide aufgeht.', 'denkt'); klang.no(); } return n; } });
 
     /* 6.1: Jede Ecke wird für sich abgerissen und an die Linie gelegt */
@@ -71,7 +77,7 @@
       zug(sc, 'ecke', (x, y, s, i, a) => { s._w = s._w || []; s._w[i] = [zw(x, 40, 860), zw(y, 60, 500)]; });
       los(sc, 'ecke', s => { const w = s._w; if (!w) return; for (let i = 0; i < 3; i++) if (w[i] && w[i] !== 1) { if (abst(w[i], Z0) < 115) { w[i] = 1; klang.tap(); } else if (abst(w[i], [s.A, s.B, s.C][i]) < 45) w[i] = null; } if ([0, 1, 2].every(i => w[i] === 1)) { s._w = null; s.e = 1; } });
       for (const k of 'ABC') { const f = sc.drag[k]; sc.drag[k] = (x, y, s, ...r) => { s._w = null; f(x, y, s, ...r); }; }
-      tipp(sc, 0, 'Fass eine Ecke bei der Gradzahl, reiß sie ab und leg sie unten an die Mitte der Linie.'); tipp(sc, 3, 'Leg alle drei Ecken nebeneinander an die Linie. Kommt wieder eine Gerade heraus?');
+      tipp(sc, 0, 'Zieh eine Ecke bei der Gradzahl weg und leg sie unten an die Linie.'); tipp(sc, 3, 'Leg alle drei Ecken an die Linie. Wird sie wieder gerade?');
     }
 
     /* 6.2: Die Stäbe werden an den Enden geklappt, bis sie einander treffen */
@@ -88,13 +94,13 @@
       });
       zug(sc, 'stab', (x, y, s, i) => { i = +i; if (s.l === 1) { s._f = zu(s); s.l = 0; } const m = fuss(s)[i]; let f = Math.atan2(y0 - y, i ? m - x : x - m); if (f < -P / 2) f = P; s._f[i] = zw(f, 0, 2.9); });
       los(sc, 'stab', s => { if (!s._f) return; const p = ende(s, 0, s._f[0]), q = ende(s, 1, s._f[1]), geht = s.a + s.b > s.c && s.a + s.c > s.b && s.b + s.c > s.a; if (geht ? abst(p, q) < 30 : p[1] > 425 && q[1] > 425) { s.l = 1; klang.tap(); } });
-      sc.miss[0][2].l = 0; tipp(sc, 0, 'Stell die drei Längen ein. Die Reihenfolge ist egal. Dann zieh die beiden Enden zueinander.'); if (bu && bu.sc === sc && !lehrer()) bu.s.l = 0;
+      sc.miss[0][2].l = 0; tipp(sc, 0, 'Erst die Längen einstellen, dann die Enden zueinander ziehen.'); if (bu && bu.sc === sc && !lehrer()) bu.s.l = 0;
     }
 
     sc = stueck('9.2', 't', /<polygon points="[^"]*" class="k4 fko"\/>/, s => [Math.sign(s.v) * s.g * 42, 0], s => s.v); if (sc) { const f = sc.drag.v; sc.drag.v = (x, y, s, ...r) => { s._o = null; f(x, y, s, ...r); }; }
-    tipp(sc, 1, 'Zieh das rote Dreieck auf die andere Seite, bis es einrastet.');
-    sc = dreh('9.3', 't', s => [220 + (s.c + s.p) * 21, 478 - s.h * 21], () => [220, 478], { wenn: s => !s.m }); tipp(sc, 0, 'Zieh die linke Ecke im Bogen nach oben. So drehst du eine Kopie heraus.');
-    sc = dreh('9.4', 't', s => s.m ? (l => [l + s.p * 20, 280 + s.f * 10])(450 - s.e * 20) : [50 + (s.a + s.c + 1) * 20, 440 - s.h * 20], s => s.m ? [450 - s.e * 20, 280 + s.f * 20] : [50, 440]); tipp(sc, 0, 'Zieh den Griff im Bogen herum. So drehst du ein zweites Trapez dazu.'); tipp(sc, 2, 'Zieh die Ecke unten links hinein. Die vier bunten Dreiecke füllen das Deltoid genau.');
+    tipp(sc, 1, 'Zieh das rote Dreieck auf die andere Seite.');
+    sc = dreh('9.3', 't', s => [220 + (s.c + s.p) * 21, 478 - s.h * 21], () => [220, 478], { wenn: s => !s.m }); tipp(sc, 0, 'Zieh den Griff links im Bogen nach oben.');
+    sc = dreh('9.4', 't', s => s.m ? (l => [l + s.p * 20, 280 + s.f * 10])(450 - s.e * 20) : [50 + (s.a + s.c + 1) * 20, 440 - s.h * 20], s => s.m ? [450 - s.e * 20, 280 + s.f * 20] : [50, 440]); tipp(sc, 0, 'Zieh den Griff im Bogen herum.'); tipp(sc, 2, 'Zieh den Griff unten links nach innen.');
 
     /* 11.1: Beim Ausgleichen wandert Block für Block von einem Turm zum anderen */
     sc = st('11.1'); if (sc) {
@@ -107,7 +113,7 @@
       });
       zug(sc, 'bl', (x, y, s, i) => { s._u = s._u || [...s.d]; if (s._u[i]) s._z = { i: +i, x, y }; });
       los(sc, 'bl', (s, a) => { const z = s._z, v = s._u; s._z = null; if (!z) return; const j = zw(Math.round((z.x - 117) / 110), 0, 6); v[z.i]--; v[j]++; klang.tap(); const h = Math.max(...v), t = Math.min(...v); if (h === t) { s._u = null; s.t = 1; } else if (h - t === 1 && a.k().mw % 1) { a.say('Näher geht es mit ganzen Blöcken nicht. Der Rest wird geteilt.', 'zeigt'); s._u = null; a.go({ t: 1 }, 900); } });
-      tipp(sc, 0, 'Zieh oben einen Block von einem hohen Turm und leg ihn auf einen niedrigen.'); const D0 = sc.drag.d; sc.drag.d = (x, y, s, ...r) => { s._u = null; D0(x, y, s, ...r); };
+      tipp(sc, 0, 'Zieh einen Block von oben auf einen niedrigen Turm.'); const D0 = sc.drag.d; sc.drag.d = (x, y, s, ...r) => { s._u = null; D0(x, y, s, ...r); };
     }
   }
 
@@ -124,7 +130,7 @@
         o = alt(s, a); if (s.r !== 'd') return o; const x0 = 500 - m * 33, k = s._k || [];
         for (let i = 0; i < n; i++) o += `<g data-h="str:${i}" style="cursor:pointer">${flaeche(x0 + i * 66 - 3, 116, 66, 176)}${k[i] ? X.l(x0 + i * 66 + 6, 176, x0 + i * 66 + 54, 126, 'sr w6') + X.l(x0 + i * 66 + 6, 282, x0 + i * 66 + 54, 232, 'sr w6') : ''}</g>`; return o.replace(/(<text[^>]*>)oben \d+, unten \d+/, `$1${k.some(Boolean) ? `${k.filter(Boolean).length} von ${n} ${n === 1 ? 'Paar' : 'Paaren'} gekürzt` : 'Wisch über jedes Paar aus oben und unten.'}`);
       });
-      zug(sc, 'kk', (x, y, s) => { const l = links(s); if (!s._o) { s._o = [s.m * 66 + 120, 0]; s._a = [x - s._o[0], y]; } s._o = [x - s._a[0], zw(y - s._a[1], -150, 200)]; });
+      zug(sc, 'kk', (x, y, s) => { const l = links(s); if (!s._o) { s._o = [s.m * 66 + 120, 0]; s._a = null; } if (!s._a || s._a.n !== auf0) { s._a = [auf0[0] - s._o[0], auf0[1] - s._o[1]]; s._a.n = auf0; } s._o = [x - s._a[0], zw(y - s._a[1], -150, 200)]; });
       los(sc, 'kk', s => { if (s._o && abst(s._o, [s.m * 66, 0]) < 60) { s._o = null; s.z = 1; klang.tap(); } });
       const strich = (x, s) => { const i = Math.floor((x - 500 + s.m * 33) / 66); if (i >= 0 && i < s.n) { s._k = s._k || []; if (!s._k[i]) { s._k[i] = 1; klang.tap(); } } }; zug(sc, 'str', (x, y, s) => strich(x, s)); los(sc, 'str', s => { if (s._k && s._k.filter(Boolean).length === s.n) { s._k = null; s.z = 1; } });
       tipp(sc, 0, 'Zusammen müssen es 7 Kacheln sein. Dann schieb die zweite Gruppe an die erste.'); tipp(sc, 1, 'Oben immer zwei mehr als unten. Wisch dann über jedes Paar.');
@@ -165,7 +171,7 @@
         return rest.replace('Die freie Fläche bleibt gleich groß.', 'Es bleibt gleich viel frei.') + Q.sort((x, y) => x[0] - y[0]).map(q => q[2] + q[1]).join('');
       });
       const sag = sc.sag; if (sag) sc.sag = s => s._p && s._p.some(Boolean) ? 'Du schiebst nur. Darum bleibt die freie Fläche gleich groß.' : sag(s);
-      zug(sc, 'dr', (x, y, s, n) => { n = +n; s._p = s._p || []; if (s._d !== n) { const v = s._p[n], q = v === 1 ? Z(s)[n] : v || [0, 0]; s._d = n; s._a = [x - q[0], y - q[1]]; } s._p[n] = [x - s._a[0], y - s._a[1]]; });
+      zug(sc, 'dr', (x, y, s, n) => { n = +n; s._p = s._p || []; if (s._d !== n) { const v = s._p[n], q = v === 1 ? Z(s)[n] : v || [0, 0]; s._d = n; s._a = [auf0[0] - q[0], auf0[1] - q[1]]; } s._p[n] = [x - s._a[0], y - s._a[1]]; });
       los(sc, 'dr', s => { const n = s._d, v = s._p && s._p[n]; s._d = null; if (!v) return; if (abst(v, Z(s)[n]) < 46) { s._p[n] = 1; klang.tap(); } else if (abst(v, [0, 0]) < 26) s._p[n] = null; if ([1, 2, 3].every(i => s._p[i] === 1)) { s._p = null; s.u = 1; } });
       tipp(sc, 0, 'Zieh drei Dreiecke mit dem Finger dorthin, wo der Rand gestrichelt ist.');
     }
@@ -198,5 +204,5 @@
       auf.L.push([g, wort(sc, s, a)]); klang.ok(); setTimeout(() => zeig(sc), 0); return false;
     };
   });
-  if (bu) { melde(bu); bu.redraw(); }
+  if (bu) { melde(bu); bu.redraw(); werk(bu.sc); const q = document.querySelector('.sprech'); if (q && q.textContent.replace(/\u00a0/g, ' ') === bu.sc._t0) q.textContent = bu.sc.miss[0][3]; }
 })();
