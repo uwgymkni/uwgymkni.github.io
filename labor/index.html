@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
+<meta name="description" content="Eigene Rechenzeilen am Faden, die eigene Bewegung als Graph, zwei Hände für ein Verhältnis und eine Falle für den Sitznachbarn. Gym Knittelfeld.">
+<meta name="theme-color" content="#14181F">
+<title>Labor · Mathematik Oberstufe · Gym Knittelfeld</title>
+<link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png"><link rel="manifest" href="../oberstufe.webmanifest">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../kurve/archivo.woff2) format("woff2")}
+@font-face{font-family:"STIX Two Text";font-style:italic;font-weight:500;font-display:swap;src:url(../kurve/stix.woff2) format("woff2")}
+:root{--pl:calc(56px + env(safe-area-inset-top,0px));--f:#8DC5EA;--t:#14275A;--s:#14275A}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:#fff;color:#14181F;font:500 18px/1.42 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+a{color:inherit;text-underline-offset:4px}[hidden]{display:none!important}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+i{font-family:"STIX Two Text",Georgia,serif;font-size:1.06em}
+#kopf{position:fixed;z-index:9;left:0;right:0;top:0;height:var(--pl);padding:env(safe-area-inset-top,0px) 10px 0;display:flex;align-items:center;gap:2px;background:#14181F;color:#fff;white-space:nowrap;font-weight:600;font-size:16px}
+#kopf a,#kopf button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 13px;border-radius:10px;text-decoration:none}#kopf a:hover,#kopf button:hover{background:#ffffff1f}#kopf a[aria-current],#kopf button[aria-pressed=true]{background:#fff;color:#14181F}#kopf span{flex:1}#kopf :focus-visible{outline-offset:-3px}
+#w{position:fixed;left:0;right:0;top:var(--pl);bottom:0;overflow:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#l,#r{min-width:0;padding:clamp(20px,4vh,44px) clamp(20px,3.6vw,56px) calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
+#l{background:var(--f);color:var(--t);transition:background .35s,color .35s}#r{background:#fff}
+h1{margin:0;font-size:clamp(40px,6.4vw,86px);line-height:.95;font-weight:850;letter-spacing:-.035em}h2{margin:0;font-size:clamp(23px,2.7vw,34px);line-height:1.24;font-weight:650;letter-spacing:-.01em;text-wrap:pretty}p{margin:0;max-width:34em;text-wrap:pretty}
+.kl{display:flex;justify-content:space-between;gap:14px;font-weight:700;font-size:16px}.kl em{font-style:normal;opacity:.72}
+.un{margin-top:auto}
+.gr{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 26px;font-size:20px;line-height:1.2;font-weight:700;background:#14181F;color:#fff;text-decoration:none;border-radius:2px;text-align:center}.gr.li{background:none;box-shadow:inset 0 0 0 2.5px #14181F;color:#14181F}#l .gr{background:var(--t);color:var(--f)}#l .gr.li{background:none;color:var(--t);box-shadow:inset 0 0 0 2.5px var(--t)}.gr:disabled{opacity:.32;cursor:default}
+.zl{display:flex;flex-wrap:wrap;gap:12px}.zl>.gr{flex:1 1 190px;align-self:stretch}
+.w{display:flex;flex-wrap:wrap;gap:8px}.w button{min-height:52px;padding:6px 18px;font-weight:650;box-shadow:inset 0 0 0 2px #C9CFD6;border-radius:2px;text-align:left;line-height:1.25}.w button[aria-pressed=true]{background:#14181F;color:#fff;box-shadow:none}
+.op{display:grid;gap:10px}.op button{display:flex;align-items:center;gap:14px;min-height:62px;padding:10px 18px;text-align:left;font-size:20px;font-weight:550;line-height:1.3;box-shadow:inset 0 0 0 2px #C9CFD6;border-radius:2px}.op button:not(:disabled):hover{box-shadow:inset 0 0 0 2px #14181F}.op button[aria-pressed=true]{box-shadow:inset 0 0 0 4px #14181F;font-weight:700}.op button:disabled{cursor:default;color:inherit}.op .ri{box-shadow:inset 0 0 0 4px #147A46!important}.op .fa{box-shadow:inset 0 0 0 4px #B5121F!important}.op .fa::after,.op .ri::after{margin-left:auto;font-weight:750;font-size:16px;white-space:nowrap}.op .ri::after{content:"richtig";color:#147A46}.op .fa::after{content:"deine Wahl";color:#B5121F}
+.op.breit{grid-template-columns:1fr 1fr}
+.fe{display:flex;flex-wrap:wrap;gap:12px 20px}.fe label{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:650}.fe input{width:min(190px,34vw);height:64px;border:0;border-bottom:4px solid #14181F;background:#F2F4F6;border-radius:0;padding:0 14px;font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}.fe input:focus{outline:0;background:#E4EFF7}
+.tz{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;max-width:400px}.tz button{height:clamp(46px,7.4vh,60px);font-size:23px;font-weight:650;background:#EDF0F3;border-radius:2px}.tz button:active{background:#CFD6DD}
+.ru{border-left:8px solid var(--c);padding:2px 0 4px 18px;display:grid;gap:8px}.ru b{font-size:25px;line-height:1.2;font-weight:800;color:var(--c)}.ru p{font-size:19px}
+.st{font-weight:650}
+.fo{display:flex;gap:7px;align-items:center}.fo u{display:block;width:30px;height:10px;background:currentColor;opacity:.22;text-decoration:none}.fo u.j{opacity:1}.fo u.a{opacity:.6}
+.br{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;vertical-align:middle;line-height:1.2;font-size:.86em;margin:0 .12em}.br span+span{border-top:.09em solid currentColor}
+.ve{display:inline-flex;flex-direction:column;text-align:center;vertical-align:middle;line-height:1.12;font-size:.86em;margin:0 .14em;padding:.05em .4em;border:solid currentColor;border-width:0 .09em;border-radius:.55em}
+.wz{border-top:.08em solid currentColor;padding:0 .12em}.ig{display:inline-flex;align-items:center;position:relative;font-size:1.25em;padding-right:.42em;vertical-align:middle}.ig sup,.ig sub{position:absolute;right:0;font-size:.5em;line-height:1}.ig sup{top:0}.ig sub{bottom:0;right:.35em}sup{line-height:0;font-size:.7em}
+#l svg.gb,.gb svg{width:100%;max-width:440px;height:auto}.gb{max-height:40vh}.gb .gi,.zb .gi{stroke:currentColor;stroke-opacity:.16;fill:none}.gb .ax,.zb .ax{stroke:currentColor;stroke-width:1.8;fill:none}.gb .k0{stroke:currentColor;stroke-width:4;fill:none}.gb text,.zb text{fill:currentColor;font:600 13px Archivo,sans-serif}
+.li2{display:grid;gap:0;margin:0;padding:0;list-style:none}.li2 li{border-top:1.5px solid #D9DEE3}.li2 a,.li2 button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;padding:8px 0;font-weight:650;text-decoration:none;text-align:left}.li2 a:hover b,.li2 button:hover b{text-decoration:underline;text-underline-offset:4px}.li2 b{font-weight:700}.li2 em{font-style:normal;color:#56606B;font-weight:500;font-size:16px;text-align:right}
+/* Zeichnen */
+.zb{position:relative;flex:1;min-height:270px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.zb svg{position:absolute;inset:0;width:100%;height:100%}.zb .g{stroke:#8993A0;stroke-width:4;fill:none}.zb .d{stroke:#14181F;stroke-width:4.5;fill:none;stroke-linejoin:round;stroke-linecap:round}.zb .e{stroke:#0B7C55;stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:1;animation:zieh 1.1s ease-out both}.zb .u{fill:#F2B35A;fill-opacity:.42;animation:auf .5s .7s both}@keyframes zieh{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes auf{from{opacity:0}}.zb .gn{fill:#5F6975;font-size:16px;font-weight:700}.zb .en{fill:#0B7C55;font-size:16px;font-weight:700}
+/* Tonne */
+.tab{display:flex;gap:0}.tab button{flex:1;min-height:52px;font-weight:700;font-size:19px;box-shadow:inset 0 0 0 2px currentColor}.tab button+button{margin-left:-2px}.tab button[aria-pressed=true]{background:var(--t);color:var(--f)}
+.sl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;font-weight:650}.sl output{min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums}input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;cursor:grab}input[type=range]::-webkit-slider-runnable-track{height:8px;background:#CBD2D9;border-radius:4px}input[type=range]::-moz-range-track{height:8px;background:#CBD2D9;border-radius:4px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:#14181F;border:4px solid #fff;box-shadow:0 0 0 2px #14181F}input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#14181F;border:4px solid #fff;box-shadow:0 0 0 2px #14181F}
+textarea{width:100%;min-height:92px;padding:12px;border:2px solid #C9CFD6;border-radius:2px;font:500 15px/1.35 ui-monospace,Menlo,monospace;resize:vertical;word-break:break-all}
+.pk{display:grid;grid-template-columns:minmax(120px,15em) 1fr auto;gap:4px 14px;align-items:center;font-size:17px}.pk>div{position:relative;height:30px;background:linear-gradient(#D9DEE3,#D9DEE3) center/100% 2px no-repeat}.pk>div u{position:absolute;top:7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--s);opacity:.62}.pk output{font-weight:700;font-variant-numeric:tabular-nums}
+.qr{align-self:flex-start;background:#fff;padding:14px;width:min(340px,100%)}.qr svg{display:block;width:100%;height:auto}
+@media(max-width:860px){#kopf{padding-left:4px;padding-right:4px}#kopf a,#kopf button{padding:0 9px;font-size:15px}}
+@media(max-width:700px){#kopf .lang{display:none}}@media(max-width:400px){#kopf{gap:0}#kopf a,#kopf button{padding:0 6px;font-size:14px}}
+#w.eng{grid-template-columns:none;grid-template-rows:auto 1fr}.eng #l,.eng #r{padding-top:20px;gap:14px}.eng #l{padding-bottom:20px}.eng .gb{max-height:none}.eng #l .gb svg{max-width:300px}.eng h1{font-size:clamp(38px,9vw,64px)}.eng #l .un{margin-top:0}.eng .zb{min-height:min(48vh,430px)}.eng #fass{min-height:0!important;flex:none!important;height:84px}.eng #l:has(#fass) h2{font-size:20px}.eng #r .zb.to{min-height:min(27vh,300px)!important}.eng .sl{row-gap:0}
+@media(max-width:480px){.op.breit{grid-template-columns:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Nur Labor */
+@font-face{font-family:"STIX Two Text";font-style:normal;font-weight:400 700;font-display:swap;src:url(../schriften/stix-two-text-latin-wght-normal.woff2) format("woff2")}
+#kopf{overflow-x:auto;scrollbar-width:none}#kopf a,#kopf button{flex:none}@media(max-width:385px){#kopf{padding:0 1px!important}#kopf a{padding:0 5px!important}}
+i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;font-size:24px}
+.fbd svg{display:block;width:100%;overflow:visible}.fbd text{font:500 22px "STIX Two Text",Georgia,serif;fill:#14181F}.fbd .z{font:650 14px Archivo,sans-serif;fill:#56606B}
+.fbd .neu .l{stroke-dasharray:1;animation:zieh .55s ease-out both}.fbd .neu .s{animation:auf .3s .45s both}
+.ein{display:flex;gap:10px}.ein input,.zei input{flex:1;min-width:0;height:54px;border:0;border-bottom:4px solid #14181F;background:#F2F4F6;border-radius:0;padding:0 14px;font:500 24px "STIX Two Text",Georgia,serif}.ein input:focus,.zei input:focus{outline:0;background:#E4EFF7}
+.tb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.tb button{height:clamp(44px,6.4vh,54px);font-size:21px;font-weight:600;background:#EDF0F3;border-radius:2px}.tb button:active{background:#CFD6DD}.tb .m{font:500 23px "STIX Two Text",Georgia,serif}
+.vo{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.vo button{min-height:50px;padding:0 18px;box-shadow:inset 0 0 0 2px #C9CFD6;font:500 21px "STIX Two Text",Georgia,serif}.vo button:hover{box-shadow:inset 0 0 0 2px #14181F}
+.sag{font-size:20px;min-height:86px}
+.zei{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px 10px;align-items:center}.zei>span{font-weight:700;color:#56606B}.zei .fix{font:500 24px "STIX Two Text",Georgia,serif;padding:8px 14px}.zei input.an{background:#E4EFF7}
+.fal{border:0;background:#F2F4F6;height:54px;width:100%;padding:0 14px;font-size:18px;border-bottom:3px solid #C9CFD6;border-radius:0}
+#hd{position:relative;flex:1;min-height:420px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;background:#C8CED5;transition:background .15s}#hd.gut{background:#7CCB9A}#hd svg{position:absolute;inset:0;width:100%;height:100%}#hd text{font:700 20px Archivo,sans-serif;fill:#14181F}
+.kam{position:relative;background:#14181F;color:#fff;overflow:hidden}.kam video,.kam canvas{display:block;width:100%;height:100%;object-fit:cover}.kam .rahm{position:absolute;inset:0}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,30%);gap:14px}
+.gross{font-size:clamp(90px,20vw,220px);font-weight:850;line-height:.9;letter-spacing:-.04em}
+.mz{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:560px}.mz span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:750;box-shadow:inset 0 0 0 2px #C9CFD6;color:transparent}.mz .k{background:#FFB547;color:#14181F;box-shadow:none}.mz .n{background:#14275A;color:#fff;box-shadow:none}
+.tw{display:grid;grid-template-columns:auto auto;gap:4px 22px;justify-content:start;font-size:19px}.tw b{font-variant-numeric:tabular-nums}
+.eng #hd{min-height:58vh}.eng .sag{min-height:0}.eng .zwei{grid-template-columns:minmax(0,1fr) 104px}
+#marker{display:none}
+@media print{body *{visibility:hidden}#marker,#marker *{visibility:visible}html,body{height:auto;overflow:visible}#marker{display:block;position:absolute;left:0;top:0;width:100%;text-align:center}#marker svg{width:19cm;height:19cm}#marker p{font:600 12pt Archivo,sans-serif;max-width:none}#kopf,#w{display:none}@page{size:A4;margin:1cm}}
+</style>
+</head>
+<body>
+<nav id="kopf" aria-label="Bereiche"></nav>
+<main id="w"><section id="l"></section><section id="r" aria-live="off"></section></main>
+<div id="marker" aria-hidden="true"></div>
+<script src="/lern.js"></script>
+<script>
+/* Lernstand der fünf Bereiche. Alle Module liegen unter derselben Adresse, deshalb kann diese Seite lesen, was sie im Browser speichern. */
+const STAND = (() => {
+  const B = /github\.io$|^localhost$|^127\./.test(location.hostname) ? '' : 'https://uwgymkni.github.io';
+  const U = { 5: B + '/mathematik_5kl/', 6: B + '/mathematik_6Kl/mathematik6.html', 7: B + '/mathematik_7Kl/', 8: B + '/mathematik_8Kl/mathematik8.html', M: B + '/maturatrainer/' };
+  const S7 = {"poldiv":[4,"Polynomdivision"],"linfak":[4,"Linearfaktoren"],"imag":[4,"Die Zahl i"],"cmult":[5,"Multiplizieren heißt drehen"],"fundament":[5,"Jede Gleichung hat Lösungen"],"section":[5,"Section Control und Tacho"],"sekante":[5,"Sekante wird Tangente"],"pass":[4,"Steigung in Prozent"],"ablfkt":[4,"Die Ableitungsfunktion"],"potenz":[4,"Die Potenzregel"],"regeln":[4,"Ableitungsregeln"],"bewegung":[6,"Weg, Tempo, Beschleunigung"],"stratos":[4,"Sprung aus 39 Kilometern"],"extrem":[6,"Hoch- und Tiefpunkte"],"kruemmung":[4,"Krümmung und Lenkrad"],"wende":[3,"Der Wendepunkt im Alltag"],"new":[3,"Das NEW-Prinzip"],"werkstatt":[2,"Kurvendiskussion"],"schachtel":[4,"Die beste Schachtel"],"optim":[5,"Die sparsamste Dose"],"aufstellen":[4,"Funktionen aufstellen"],"zenon":[5,"Achilles und die Schildkröte"],"grenzwert":[5,"Beliebig nah"],"stetig":[5,"Ohne Absetzen"],"mikroskop":[4,"Das Funktionenmikroskop"],"sincos":[5,"Sinus und Cosinus"],"expln":[5,"eˣ und ln"],"kette":[5,"Kettenregel"],"zufallsgr":[6,"Das Glücksrad"],"erwartung":[5,"Erwartungswert"],"streuung":[4,"Streuung"],"bernoulli":[5,"Treffer oder daneben"],"binomial":[5,"Binomialverteilung"],"einsatz":[6,"Mindestens, höchstens"],"verdacht":[5,"Zufall oder Betrug?"]}, SM = {"a":{"ag1-1":["AG 1.1","Zahlenmengen"],"ag1-2":["AG 1.2","Terme, Definitionsmengen, Äquivalenz"],"ag2-1":["AG 2.1","Formeln aufstellen und umformen"],"ag2-2":["AG 2.2","Lineare Gleichungen"],"ag2-3":["AG 2.3","Quadratische Gleichungen"],"ag2-4":["AG 2.4","Lineare Ungleichungen"],"ag2-5":["AG 2.5","Lineare Gleichungssysteme"],"ag3-1":["AG 3.1","Vektoren als Listen im Kontext"],"ag3-2":["AG 3.2","Punkte und Pfeile"],"ag3-3":["AG 3.3","Rechnen mit Vektoren"],"ag3-4":["AG 3.4","Geraden"],"ag3-5":["AG 3.5","Normalvektoren in der Ebene"],"ag4-1":["AG 4.1","Rechtwinkelige Dreiecke"],"ag4-2":["AG 4.2","Einheitskreis"],"fa1-1":["FA 1.1","Ist das eine Funktion?"],"fa1-2":["FA 1.2","Formel und Funktionstyp"],"fa1-3":["FA 1.3","Tabelle und Graph"],"fa1-4":["FA 1.4","Werte ermitteln und deuten"],"fa1-5":["FA 1.5","Eigenschaften von Funktionen"],"fa1-6":["FA 1.6","Schnittpunkte"],"fa1-7":["FA 1.7","Funktionen als Modelle"],"fa1-8":["FA 1.8","Mehrere Veränderliche"],"fa1-9":["FA 1.9","Überblick über Funktionstypen"],"fa2-1":["FA 2.1","Darstellungen wechseln"],"fa2-2":["FA 2.2","k und d ermitteln"],"fa2-3":["FA 2.3","Wirkung von k und d"],"fa2-4":["FA 2.4","Pro Schritt gleich viel"],"fa2-5":["FA 2.5","Passt ein lineares Modell?"],"fa2-6":["FA 2.6","Direkte Proportionalität"],"fa3-1":["FA 3.1","Formen nach der Hochzahl"],"fa3-2":["FA 3.2","Werte und Parameter ermitteln"],"fa3-3":["FA 3.3","Wirkung von a und b"],"fa3-4":["FA 3.4","Indirekte Proportionalität"],"fa4-1":["FA 4.1","Typische Verläufe"],"fa4-2":["FA 4.2","Tabelle und Graph"],"fa4-3":["FA 4.3","Funktionswerte und Argumentwerte"],"fa4-4":["FA 4.4","Grad und Anzahl der Stellen"],"fa5-1":["FA 5.1","Prozent und Faktor"],"fa5-2":["FA 5.2","Werte ermitteln"],"fa5-3":["FA 5.3","Wirkung von c und a"],"fa5-4":["FA 5.4","Pro Schritt mal a"],"fa5-5":["FA 5.5","Halbwertszeit und Verdoppelungszeit"],"fa5-6":["FA 5.6","Passt ein exponentielles Modell?"],"fa6-1":["FA 6.1","Allgemeine Sinusfunktion erkennen"],"fa6-2":["FA 6.2","Werte ermitteln"],"fa6-3":["FA 6.3","Wirkung von a und b"],"fa6-4":["FA 6.4","Periodizität"],"fa6-5":["FA 6.5","Cosinus als verschobener Sinus"],"fa6-6":["FA 6.6","Ableitungen"],"an1-1":["AN 1.1","Absolut, relativ, Faktor"],"an1-2":["AN 1.2","Von der Sekante zur Tangente"],"an1-3":["AN 1.3","Deuten im Kontext"],"an2-1":["AN 2.1","Ableitungsregeln"],"an3-1":["AN 3.1","Ableitungsfunktion und Stammfunktion"],"an3-2":["AN 3.2","Graph und Ableitungsgraph zuordnen"],"an3-3":["AN 3.3","Eigenschaften aus den Ableitungen"],"an4-1":["AN 4.1","Summe von Produkten"],"an4-2":["AN 4.2","Stammfunktion und Hauptsatz"],"an4-3":["AN 4.3","Das Integral deuten"],"ws1-1":["WS 1.1","Werte aus Darstellungen ablesen"],"ws1-2":["WS 1.2","Darstellungen erstellen und wechseln"],"ws1-3":["WS 1.3","Statistische Kennzahlen"],"ws1-4":["WS 1.4","Mittel oder Median?"],"ws2-1":["WS 2.1","Grundraum und Ereignisse"],"ws2-2":["WS 2.2","Relative Häufigkeit als Schätzwert"],"ws2-3":["WS 2.3","Laplace und Pfadregeln"],"ws2-4":["WS 2.4","Binomialkoeffizienten"],"ws3-1":["WS 3.1","Zufallsvariable und Erwartungswert"],"ws3-2":["WS 3.2","Die Binomialverteilung"],"ws3-3":["WS 3.3","Wann ist etwas binomialverteilt?"],"ws3-4":["WS 3.4","Die Normalverteilung"],"ws3-5":["WS 3.5","Intervalle und Quantile"],"t2-1":["T2.1","Wann ändert sich etwas am stärksten?"],"t2-2":["T2.2","Aus der Rate die Menge"],"t2-3":["T2.3","Parameter aus Bedingungen"],"t2-4":["T2.4","Wachstum aus zwei Werten"],"t2-5":["T2.5","Welches Zufallsmodell passt?"]},"k":["AG 1.1","AG 2.1","FA 2.2","WS 1.1","WS 1.3","AG 3.3","AG 3.4","AG 3.5","AG 4.1","AN 1.1","AN 1.3","AN 2.1","AN 3.3","FA 3.2","FA 5.5","AN 4.2","AN 4.3","WS 2.3","WS 3.1","WS 3.2","WS 3.4","WS 3.5"]};
+  const LS = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, js(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { } } };
+  /* Schritte je Kapitel im Schülermodul der 5. und 6. Klasse */
+  const N5 = { zahlenmengen: 19, terme: 21, funktionen: 19, mengen: 14, gleichungen: 14, quad: 48, trig: 51, vek: 35 }, N6 = { fun: 40, poly: 19, log: 16, exp: 41, trig: 21, mod: 16, vek: 24, vek3: 21, stat: 30 };
+  const T6 = { fun: 'Funktionen und Potenzen', poly: 'Polynomfunktionen', log: 'Logarithmus', exp: 'Exponentialfunktionen', trig: 'Sinus und Cosinus', mod: 'Gleichungen und Modelle', vek: 'Vektoren in der Ebene', vek3: 'Vektoren im Raum', stat: 'Daten und Zufall', lin: 'Liniennetz', ggb: 'GeoGebra' };
+  const min = (a, b) => Math.min(+a || 0, b), sum = a => a.reduce((x, y) => x + y, 0);
+  const lies = {
+    5(L) {
+      const d = sum(Object.keys(N5).map(k => min((LS.js('om5sum-' + k + '-S', [0]) || [0])[0], N5[k]))), l = LS.js(L ? 'om5-last-lehrer' : 'om5-last-schueler', null), t = l && String(l[1] || '').split(' · ').pop();
+      return { d, n: sum(Object.values(N5)), w: 'Schritten', t: t || 'Zahlenmengen', neu: !t, z: U[5] + (t ? l[0] : '#zahlenmengen/' + (L ? 'lehrer' : 'schueler')) };
+    },
+    6(L) {
+      const P = LS.js('om6-hub-prog-S', {}), l = LS.js('om6-hub-last-' + (L ? 'L' : 'S'), null), ok = l && T6[l.id];
+      return { d: sum(Object.keys(N6).map(k => min((P[k] || {}).d, N6[k]))), n: sum(Object.values(N6)), w: 'Schritten', t: ok ? (l.t && l.t !== 'Überblick' ? l.t : T6[l.id]) : T6.fun, neu: !ok, z: U[6] + (ok ? '#' + l.id + (l.h ? '/' + l.h : '') : '#fun') };
+    },
+    7(L) {
+      const P = LS.js('om7-prog', {}); let l = null; Object.keys(P).forEach(k => { if (S7[k] && P[k].t && (!l || P[k].t > P[l].t)) l = k; });
+      return { d: sum(Object.keys(S7).map(k => min(((P[k] || {}).d || []).length, S7[k][0]))), n: sum(Object.values(S7).map(s => s[0])), w: 'Schritten', t: l ? S7[l][1] : S7.poldiv[1], neu: !l, z: U[7] + (L ? '?lehrer' : '?schueler') + '#' + (l || 'poldiv') };
+    },
+    /* Nur der neue Stoff: zehn Stationen Integral (Station 2 mit sechs Schritten) und drei zur Normalverteilung */
+    8(L) {
+      const l = LS.js('om8-last-' + (L ? 'L' : 'S'), null), P = LS.js('om8g-prog', {}), F = { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4, 6: 4, 7: 4, n1: 5, n2: 4, n3: 4, n4: 4, n5: 4 };
+      const d = Object.keys(F).reduce((s, k) => s + min(((P[k] || {}).d || []).length, F[k]), 0);
+      return { d, n: 51, w: 'Schritten', t: l && l.t ? l.t : 'Wie viel ist drin?', neu: !(l && l.t), z: U[8] + '#' + (l && l.t ? l.m + '/' + l.h : 'glas/1') };
+    },
+    M() {
+      const D = LS.js('maturatrainer.v1', {}), g = D.gk || {}, l = (D.v2 || {}).last, auf = Object.keys(SM.a), off = SM.k.find(k => !g[k]), x = l && SM.a[l] && !g[SM.a[l][0]] ? l : auf.find(a => SM.a[a][0] === off);
+      return { d: SM.k.filter(k => g[k]).length, n: SM.k.length, w: 'Kernstationen', t: x ? SM.a[x][1] : 'Probematura', neu: !l, z: x ? U.M + 'grundkompetenzen.html#' + x : U.M + 'probematura.html' };
+    }
+  };
+  /* Je Kapitel [Kürzel, Name, geschafft, Schritte], für „Heute“ und den Blick auf die Klasse */
+  const T5 = { zahlenmengen: 'Zahlenmengen', terme: 'Terme und Prozent', funktionen: 'Lineare Funktionen', mengen: 'Mengen', gleichungen: 'Gleichungen', quad: 'Quadratische Funktionen', trig: 'Trigonometrie', vek: 'Vektoren' };
+  const K7 = [['gleich', 'Gleichungen und komplexe Zahlen', 'poldiv linfak imag cmult fundament'], ['diff', 'Änderungsraten und Ableitung', 'section sekante pass ablfkt potenz regeln bewegung stratos'], ['kurven', 'Kurven untersuchen und optimieren', 'extrem kruemmung wende new werkstatt schachtel optim aufstellen'], ['grenz', 'Grenzwerte und neue Funktionen', 'zenon grenzwert stetig mikroskop sincos expln kette'], ['stoch', 'Stochastik', 'zufallsgr erwartung streuung bernoulli binomial einsatz verdacht']];
+  const K8 = [['int', 'Integral', { 1: 5, 2: 4, 3: 4, 4: 5, 5: 4, 6: 4, 7: 4 }], ['norm', 'Normalverteilung', { n1: 5, n2: 4, n3: 4, n4: 4, n5: 4 }]];
+  const kapitel = k => {
+    if (k === 5) return Object.keys(N5).map(c => [c, T5[c], min((LS.js('om5sum-' + c + '-S', [0]) || [0])[0], N5[c]), N5[c]]);
+    if (k === 6) { const P = LS.js('om6-hub-prog-S', {}); return Object.keys(N6).map(c => [c, T6[c], min((P[c] || {}).d, N6[c]), N6[c]]); }
+    const P = LS.js(k === 7 ? 'om7-prog' : 'om8g-prog', {}), d = s => ((P[s] || {}).d || []).length;
+    return k === 7 ? K7.map(([c, n, s]) => { const L = s.split(' '); return [c, n, sum(L.map(q => min(d(q), S7[q][0]))), sum(L.map(q => S7[q][0]))]; }) : K8.map(([c, n, F]) => [c, n, sum(Object.keys(F).map(q => min(d(q), F[q]))), sum(Object.values(F))]);
+  };
+  /* Die gewählte Ansicht gilt für alle Module, die eine haben */
+  const ansicht = L => { LS.set('portal.ansicht', L ? 'L' : 'S'); LS.set('om5-hub-mode', L ? 'lehrer' : 'schueler'); LS.set('om6-hub-mode', L ? 'L' : 'S'); LS.set('om8-mode', L ? 'L' : 'S'); };
+  const KL = ['5', '6', '7', '8', 'M'];
+  return { U, KL, LS, ansicht, kapitel, lehrer: () => LS.get('portal.ansicht') === 'L', alle: L => KL.map(k => { const r = lies[k](L); r.d = Math.min(r.d, r.n); r.q = r.d / r.n; return r; }), klasse: () => Math.max(0, KL.indexOf(LS.get('portal.klasse') || '')), merke: (i, seite) => { LS.set('portal.klasse', KL[i]); LS.set('portal.start', seite); } };
+})();
+/* Türen neben dem großen Knopf */
+const TUER = [
+  [['Lernen', STAND.U[5]], ['Höhenmeter', STAND.U[5] + '#uebung/alle'], ['Probeschularbeit', STAND.U[5] + '#uebung/probe']],
+  [['Lernen', STAND.U[6]], ['Liniennetz', STAND.U[6] + '#lin'], ['Probeschularbeit', STAND.U[6] + '#lin/probe']],
+  [['Lernen', STAND.U[7]], ['Dunkelkammer', STAND.U[7] + '#via'], ['Probeschularbeit', STAND.U[7] + '#via/probe']],
+  [['Lernen', STAND.U[8]], ['Hüttentour', STAND.U[8] + '#huette'], ['Probeschularbeit', STAND.U[8] + '#huette/probe']],
+  [['Lernen', STAND.U.M + 'grundkompetenzen.html'], ['Simulator', STAND.U.M + 'simulator.html'], ['Probematura', STAND.U.M + 'probematura.html']]
+];
+/* Stationen, die mehr sind als Regler und Kästchen: [Klasse, Name, worum es geht, Adresse]. Startseite und Labor zeigen sie */
+const FUND = [
+  [5, 'Das iPad als Neigungsmesser', 'Wie hoch ist die Schule?', '/mathematik_5kl/#trig/schueler/vermessen/2'], [5, 'Steig oder Forststraße?', 'Vier Lösungswege im Wettlauf', '/mathematik_5kl/#quad/schueler/weg/1/szene'],
+  [6, 'Geheimschrift mit Vektoren', 'von Caesar bis zum Quantencomputer', '/mathematik_6Kl/mathematik6.html#vek/geheim/1'], [6, 'König − Mann + Frau', 'wie Sprachmodelle rechnen', '/mathematik_6Kl/mathematik6.html#vek/ki/1'], [6, 'Zahlen mit Absicht', 'aus 4 % wird eine Explosion', '/mathematik_6Kl/mathematik6.html#fun/tricks/1'],
+  [7, 'Im Dunkeln ins Tal', 'so lernt ein neuronales Netz', '/mathematik_7Kl/?schueler#extrem/6'], [7, 'Wer hat die Belege erfunden?', 'die erste Ziffer verrät es', '/mathematik_7Kl/?schueler#zufallsgr/6'], [7, 'Zeiger, die zeichnen', 'ein Stern aus lauter Kreisen', '/mathematik_7Kl/?schueler#fundament/5'],
+  [8, 'Der Hahn in der Hand', 'zwölf Liter, nach Gefühl', '/mathematik_8Kl/mathematik8.html#glas/1'], [8, 'Deine eigene Glocke', 'zwanzigmal drei Sekunden', '/mathematik_8Kl/mathematik8.html#glas/n1/eigen']];
+
+</script>
+<script>
+'use strict';
+const FA = { 5: ['#8DC5EA', '#14275A', '#14275A'], 6: ['#0D1522', '#F4EDE2', '#B26A12'], 7: ['#F4EFDF', '#1D3F37', '#C23A1E'], 8: ['#B5121F', '#FFFFFF', '#B5121F'], 0: ['#FFB547', '#141C33', '#141C33'] };
+const $ = s => document.querySelector(s), l = $('#l'), r = $('#r'), LS = STAND.LS, ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+const el = (n, a = {}, ...k) => { const e = document.createElement(n); for (const i in a) { if (a[i] == null || a[i] === false) continue; if (i === 'html') e.innerHTML = a[i]; else if (i.startsWith('on')) e[i] = a[i]; else e.setAttribute(i, a[i] === true ? '' : a[i]); } if (n === 'button') e.type = 'button'; e.append(...k.filter(v => v != null && v !== false)); return e; };
+const knopf = (t, f, c = '') => el('button', { class: 'gr ' + c, onclick: f }, t), weg = (t, u, c = 'li') => el('a', { class: 'gr ' + c, href: u }, t);
+const farbe = k => { const [f, t, s] = FA[k] || FA[0], w = $('#w').style; w.setProperty('--f', f); w.setProperty('--t', t); w.setProperty('--s', s); };
+const zeig = (k, L, Rr) => { farbe(k); l.replaceChildren(...L.filter(Boolean)); r.replaceChildren(...Rr.filter(Boolean)); };
+const misch = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const de = (v, d = 1) => v.toFixed(d).replace('.', ',').replace('-', '−'), tag = (t = Date.now()) => Math.floor((t - new Date(t).getTimezoneOffset() * 6e4) / 864e5);
+const runter = e => setTimeout(() => e.scrollIntoView({ block: 'nearest', behavior: ruhig.matches ? 'auto' : 'smooth' }), 30);
+
+const LAB = LS.js('labor.v1', {}) || {}, labSpei = () => LS.set('labor.v1', JSON.stringify(LAB));
+const hinweis = (c, t, ...p) => el('div', { class: 'ru', style: '--c:' + c }, el('b', {}, t), ...p.filter(Boolean).map(x => typeof x === 'string' ? el('p', {}, x) : x));
+const GRUEN = '#147A46', ROT = '#B5121F', GELB = '#9A5B00', kopfz = (a, b) => el('div', { class: 'kl' }, el('span', {}, a), el('em', {}, b || ''));
+/* Formeltext: Buchstaben kursiv, Wörter wie „oder“ nicht */
+const gl = t => { const s = el('span', { class: 'gl' }); String(t).split(/(\b(?:oder|sin|cos|tan|ln|log)\b|[a-zA-Zˣ])/).forEach(k => { if (k) s.append(/^[a-zA-Z]$/.test(k) ? el('i', {}, k) : k); }); return s; };
+const NSV = 'http://www.w3.org/2000/svg', sv = (t, a, p, x) => { const e = document.createElementNS(NSV, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; p && p.appendChild(e); return e; };
+const teil = u => location.origin + '/labor/#' + u, qrbild = u => { const q = qrcode(0, 'M'); q.addData(u); q.make(); return el('div', { class: 'qr', html: q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) }); };
+const code64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), les64 = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+/* Was beim Verlassen einer Seite aufhören muss (Kamera, Uhren) */
+let AUS = [];
+</script>
+<script src="../heute/qr.js"></script>
+<script src="faden.js"></script>
+<script src="falle.js"></script>
+<script src="haende.js"></script>
+<script src="muenzen.js"></script>
+<script src="aruco.js"></script>
+<script src="gang.js"></script>
+<script>
+'use strict';
+const zeile = (a, b, u) => el('li', {}, el('a', { href: u }, el('b', {}, a), el('em', {}, b)));
+function anfang() {
+  zeig(0, [el('h1', {}, 'Labor'), el('h2', {}, 'Hier rechnet die Seite mit dem, was von dir kommt: deine Zeile, dein Weg durchs Zimmer, deine Hände.'), el('p', {}, STAND.lehrer() ? 'Für die Stunde: Der Gang braucht einen ausgedruckten Marker und zwei Meter Platz. Falle und Münzen gehen am besten zu zweit. Alles bleibt auf dem Gerät, ein QR-Code trägt es zum nächsten.' : 'Alles bleibt auf diesem Gerät. Weitergeben geht mit einem QR-Code oder mit dem Gerät in der Hand.')],
+    [el('ul', { class: 'li2' }, zeile('Der Faden', 'deine Gleichungszeilen', '#faden'), zeile('Derselbe Gang, vier Jahre', 'geh einen Graphen', '#gang'), zeile('Zwei Hände', 'ein Verhältnis spüren', '#haende'), zeile('Eine Falle stellen', 'zu zweit', '#falle'), zeile('Echt oder erfunden?', 'Münzen, zu zweit', '#muenzen')),
+      el('h2', { style: 'font-size:22px;margin-top:10px' }, 'Versteckt in den Klassen'), el('ul', { class: 'li2' }, ...FUND.map(b => zeile(b[1], b[0] + '. Klasse · ' + b[2], b[3])))]);
+}
+const ORT = { '': ['Labor', anfang], faden: ['Faden', faden], gang: ['Gang', gang], haende: ['Zwei Hände', haende], falle: ['Falle', falle], muenzen: ['Münzen', muenzen] };
+function eng() { $('#w').classList.toggle('eng', innerWidth < 760 || innerWidth < innerHeight * .92); }
+function route() {
+  AUS.splice(0).forEach(f => { try { f(); } catch (_) { } }); const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('/'), k = ORT[i < 0 ? h : h.slice(0, i)] ? (i < 0 ? h : h.slice(0, i)) : '', x = i < 0 ? '' : h.slice(i + 1);
+  $('#kopf').replaceChildren(el('a', { href: '/kurve/', 'aria-label': 'Zur Startseite' }, 'Start'), ...Object.keys(ORT).map(j => el('a', { href: '#' + j, 'aria-current': j === k ? 'page' : null }, ORT[j][0])));
+  document.title = ORT[k][0] + ' · Mathematik Oberstufe'; $('#w').scrollTop = 0; ORT[k][1](x); const a = $('#kopf [aria-current]'); if (a) $('#kopf').scrollLeft = a.offsetLeft - 80;
+}
+addEventListener('resize', eng); eng(); addEventListener('hashchange', route);
+document.addEventListener('click', e => { const a = e.target.closest('#kopf a[aria-current]'); if (a) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); route(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && window.GANGSTOPP) window.GANGSTOPP(); }); route();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
    Abschalten: Inhalt durch  self.registration.unregister()  ersetzen. */
 const FACH = 'unterstufe-1', OBER = 'oberstufe-1';
 /* Oberstufe seit 27.12.2026 dabei, in einem eigenen Fach. PDFs und Videos bleiben draußen. */
-const OBEN = /^\/(kurve|heute|mathematik_5kl|mathematik_6Kl|mathematik_7Kl|mathematik_8Kl|maturatrainer)\/|^\/(portal|lern)\.js$|^\/(symbol\.png|oberstufe\.webmanifest)$|^\/$/;
+const OBEN = /^\/(kurve|heute|labor|mathematik_5kl|mathematik_6Kl|mathematik_7Kl|mathematik_8Kl|maturatrainer)\/|^\/(portal|lern)\.js$|^\/(symbol\.png|oberstufe\.webmanifest)$|^\/$/;
 const MEINS = { test: p => /^\/(unterstufe|rechnen|zahlenwald|impressum)\/|^\/recht\.js$/.test(p) || OBEN.test(p) };
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));

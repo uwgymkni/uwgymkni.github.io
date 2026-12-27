@@ -1980,3 +1980,6 @@ QR Code Generator for JavaScript
 Copyright (c) 2009 Kazuhiko Arase, http://www.d-project.com/
 Licensed under the MIT license: http://www.opensource.org/licenses/mit-license.php
 The word "QR Code" is registered trademark of DENSO WAVE INCORPORATED, http://www.denso-wave.com/qrcode/faqpatent-e.html
+
+js-aruco2 2.0.0 (Markererkennung im Labor, labor/aruco.js)
+Copyright (c) 2020 Damiano Falcioni, Copyright (c) 2011 Juan Mellado. MIT-Lizenz, voller Text in labor/aruco.js.

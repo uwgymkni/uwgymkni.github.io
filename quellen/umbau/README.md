@@ -11,3 +11,15 @@ Die Module dieser Klassen entstehen in eigenen Chats. Die Änderungen vom 27.12.
 | `p7.py` | `mathematik_7Kl/index.html` |
 
 Jede Ersetzung prüft, ob die Stelle noch genau so oft vorkommt wie damals. Passt etwas nicht mehr, bricht das Skript ab und nennt die Stelle. Es darf nur auf eine Fassung ohne diese Änderungen laufen. Die Repositories werden unter `/home/claude/portal/repos/` erwartet, sonst den Pfad am Anfang der Skripte anpassen.
+
+## Zweiter Umbau (27.12.2026, abends)
+
+Läuft nach dem ersten, auf die Fassung mit `p5.py`, `p6.py`, `p7.py`:
+
+| Skript | ändert |
+|---|---|
+| `p5b.py` | 5. Klasse: „Mit eigenen Zeilen rechnen“ auf den Übungsblättern zu Gleichungen und Ungleichungen (führt zu `/labor/#faden/g/…`). Adressen mit Schritt 2 aufwärts oder `/szene` am Ende öffnen die Szene statt des Übungsblatts |
+| `p6b.py` | 6. Klasse: Hinweis auf den Faden bei den Exponentialgleichungen |
+| `p7b.py` (lädt `widerleg7.js`, `widerleg7.css`) | 7. Klasse: „Widerleg mich“ in elf Denkfallen, Münzserie zu zweit |
+
+Reihenfolge bei einer neuen Fassung: erst `p5.py`, dann `p5b.py`, ebenso bei der 6. und 7. Klasse.

@@ -34,8 +34,9 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
 #u p{margin:0;font-size:17px;font-weight:600}
 #los{display:inline-flex;align-items:center;min-height:56px;padding:8px 24px;font-size:20px;line-height:1.2;font-weight:700}
 #u nav{display:flex;flex-wrap:wrap;column-gap:26px}#u nav a{display:inline-flex;align-items:center;min-height:44px;font-size:18px;font-weight:600}
-#recht{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:-14px}#recht a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+#recht{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:-14px}#recht #fund{font-weight:700}#recht a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #heute{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:#14181F;color:#fff;border-radius:2px;margin-left:auto}#heute:hover{text-decoration:none}@media(max-width:899px){#heute span{display:none}}@media(max-width:480px){header{gap:6px;padding:0 10px}#heute{padding:0 10px}header>div:first-child{white-space:normal;width:min-content;font-size:13px;line-height:1.15}}
+@media(max-width:599px){#recht{column-gap:12px}#recht a{font-size:14px;white-space:nowrap}#recht #fund{width:100%;font-size:15px}}
 @media (prefers-reduced-motion:reduce){.in.neu{animation:none}}
 </style>
 </head>
@@ -47,7 +48,7 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
   <svg id="sv" aria-hidden="true"><defs></defs><path id="fl" fill="#fff" fill-opacity=".34"/><g id="kv"></g><path id="hi" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text id="tx" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-size="22" font-weight="700" font-family="Archivo,sans-serif"/><circle id="pu" class="griff" r="17" stroke-width="6"/><path id="fz" class="griff" stroke-width="3" d="M44 0C44-5 38-7 30-7H12L-8-34H-17L-8-7H-26L-34-17H-41L-37 0L-41 17H-34L-26 7H-8L-17 34H-8L12 7H30C38 7 44 5 44 0Z"/><path id="pf" d="M-34-8L-42 0L-34 8M34-8L42 0L34 8" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="zug"></div>
   <div class="in" id="o"><h1></h1><p id="f"></p></div>
-  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><div id="recht"><a href="/heute/#sichern">Lernstand mitnehmen</a><a href="/impressum/">Impressum, Datenschutz</a></div></div>
+  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><div id="recht"><a id="fund"></a><a href="/heute/#sichern">Lernstand mitnehmen</a><a href="/impressum/">Impressum, Datenschutz</a></div></div>
 </div>
 <script src="/lern.js" defer></script>
 <script>
@@ -110,6 +111,12 @@ const TUER = [
   [['Lernen', STAND.U[8]], ['Hüttentour', STAND.U[8] + '#huette'], ['Probeschularbeit', STAND.U[8] + '#huette/probe']],
   [['Lernen', STAND.U.M + 'grundkompetenzen.html'], ['Simulator', STAND.U.M + 'simulator.html'], ['Probematura', STAND.U.M + 'probematura.html']]
 ];
+/* Stationen, die mehr sind als Regler und Kästchen: [Klasse, Name, worum es geht, Adresse]. Startseite und Labor zeigen sie */
+const FUND = [
+  [5, 'Das iPad als Neigungsmesser', 'Wie hoch ist die Schule?', '/mathematik_5kl/#trig/schueler/vermessen/2'], [5, 'Steig oder Forststraße?', 'Vier Lösungswege im Wettlauf', '/mathematik_5kl/#quad/schueler/weg/1/szene'],
+  [6, 'Geheimschrift mit Vektoren', 'von Caesar bis zum Quantencomputer', '/mathematik_6Kl/mathematik6.html#vek/geheim/1'], [6, 'König − Mann + Frau', 'wie Sprachmodelle rechnen', '/mathematik_6Kl/mathematik6.html#vek/ki/1'], [6, 'Zahlen mit Absicht', 'aus 4 % wird eine Explosion', '/mathematik_6Kl/mathematik6.html#fun/tricks/1'],
+  [7, 'Im Dunkeln ins Tal', 'so lernt ein neuronales Netz', '/mathematik_7Kl/?schueler#extrem/6'], [7, 'Wer hat die Belege erfunden?', 'die erste Ziffer verrät es', '/mathematik_7Kl/?schueler#zufallsgr/6'], [7, 'Zeiger, die zeichnen', 'ein Stern aus lauter Kreisen', '/mathematik_7Kl/?schueler#fundament/5'],
+  [8, 'Der Hahn in der Hand', 'zwölf Liter, nach Gefühl', '/mathematik_8Kl/mathematik8.html#glas/1'], [8, 'Deine eigene Glocke', 'zwanzigmal drei Sekunden', '/mathematik_8Kl/mathematik8.html#glas/n1/eigen']];
 
 const T = [
   { name: '5. Klasse', nr: '5', farbe: '#8DC5EA', tinte: '#14275A', strich: '#14275A', motto: 'Acht Gipfel bis Juni.', f: 'f(x) = −0,175 · (x − 5,5)² + 8,8', heim: .34 },
@@ -164,7 +171,9 @@ function male() {
 function text(neu) {
   const t = T[akt], d = D[akt], g = $('#los'); $('h1').textContent = t.motto; $('h1').style.setProperty('--n', t.motto.length); $('#f').innerHTML = t.f; g.style.background = t.tinte; g.style.color = t.farbe; g.href = d.z; g.onclick = fort; g.textContent = (L ? 'Zeigen: ' : d.neu ? 'Anfangen: ' : 'Weiter: ') + d.t;
   const q = $('#u p'); q.hidden = L || !d.d; q.textContent = `${d.d} von ${d.n} ${d.w} geschafft`;
-  const nav = $('#u nav'); nav.textContent = ''; TUER[akt].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = akt === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = fort; nav.append(b); });
+  const nav = $('#u nav'); nav.textContent = ''; TUER[akt].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = akt === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = fort; nav.append(b); }); { const b = document.createElement('a'); b.textContent = 'Labor'; b.href = '/labor/'; nav.append(b); }
+  /* Jeden Tag ein anderer Fund aus dieser Klasse, bei der Matura der Faden */
+  const fu = FUND.filter(x => x[0] === akt + 5), fd = fu[Math.floor(Date.now() / 864e5) % (fu.length || 1)] || [0, 'Eigene Gleichungen am Faden', '', '/labor/#faden/eigene']; $('#fund').textContent = (W < 600 ? 'Probier: ' : 'Zum Ausprobieren: ') + fd[1]; $('#fund').href = fd[3].replace('?schueler', L ? '?lehrer' : '?schueler');
   T.forEach((s, i) => { const e = D[i]; s.b.setAttribute('aria-pressed', String(i === akt)); s.b.setAttribute('aria-label', s.name + (L ? '' : `, ${e.d} von ${e.n} ${e.w}`)); s.b.lastChild.textContent = L || !e.d ? '' : `${e.d} von ${e.n}`; });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === '1') === L)));
   if (neu) ['#o', '#u'].forEach(s => { const e = $(s); e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); });

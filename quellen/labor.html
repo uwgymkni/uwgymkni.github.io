@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
+<meta name="description" content="Eigene Rechenzeilen am Faden, die eigene Bewegung als Graph, zwei Hände für ein Verhältnis und eine Falle für den Sitznachbarn. Gym Knittelfeld.">
+<meta name="theme-color" content="#14181F">
+<title>Labor · Mathematik Oberstufe · Gym Knittelfeld</title>
+<link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png"><link rel="manifest" href="../oberstufe.webmanifest">
+<style>
+/*STIL*/
+/* Nur Labor */
+@font-face{font-family:"STIX Two Text";font-style:normal;font-weight:400 700;font-display:swap;src:url(../schriften/stix-two-text-latin-wght-normal.woff2) format("woff2")}
+#kopf{overflow-x:auto;scrollbar-width:none}#kopf a,#kopf button{flex:none}@media(max-width:385px){#kopf{padding:0 1px!important}#kopf a{padding:0 5px!important}}
+i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;font-size:24px}
+.fbd svg{display:block;width:100%;overflow:visible}.fbd text{font:500 22px "STIX Two Text",Georgia,serif;fill:#14181F}.fbd .z{font:650 14px Archivo,sans-serif;fill:#56606B}
+.fbd .neu .l{stroke-dasharray:1;animation:zieh .55s ease-out both}.fbd .neu .s{animation:auf .3s .45s both}
+.ein{display:flex;gap:10px}.ein input,.zei input{flex:1;min-width:0;height:54px;border:0;border-bottom:4px solid #14181F;background:#F2F4F6;border-radius:0;padding:0 14px;font:500 24px "STIX Two Text",Georgia,serif}.ein input:focus,.zei input:focus{outline:0;background:#E4EFF7}
+.tb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.tb button{height:clamp(44px,6.4vh,54px);font-size:21px;font-weight:600;background:#EDF0F3;border-radius:2px}.tb button:active{background:#CFD6DD}.tb .m{font:500 23px "STIX Two Text",Georgia,serif}
+.vo{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.vo button{min-height:50px;padding:0 18px;box-shadow:inset 0 0 0 2px #C9CFD6;font:500 21px "STIX Two Text",Georgia,serif}.vo button:hover{box-shadow:inset 0 0 0 2px #14181F}
+.sag{font-size:20px;min-height:86px}
+.zei{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px 10px;align-items:center}.zei>span{font-weight:700;color:#56606B}.zei .fix{font:500 24px "STIX Two Text",Georgia,serif;padding:8px 14px}.zei input.an{background:#E4EFF7}
+.fal{border:0;background:#F2F4F6;height:54px;width:100%;padding:0 14px;font-size:18px;border-bottom:3px solid #C9CFD6;border-radius:0}
+#hd{position:relative;flex:1;min-height:420px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;background:#C8CED5;transition:background .15s}#hd.gut{background:#7CCB9A}#hd svg{position:absolute;inset:0;width:100%;height:100%}#hd text{font:700 20px Archivo,sans-serif;fill:#14181F}
+.kam{position:relative;background:#14181F;color:#fff;overflow:hidden}.kam video,.kam canvas{display:block;width:100%;height:100%;object-fit:cover}.kam .rahm{position:absolute;inset:0}
+.zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,30%);gap:14px}
+.gross{font-size:clamp(90px,20vw,220px);font-weight:850;line-height:.9;letter-spacing:-.04em}
+.mz{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:560px}.mz span{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:50%;font-weight:750;box-shadow:inset 0 0 0 2px #C9CFD6;color:transparent}.mz .k{background:#FFB547;color:#14181F;box-shadow:none}.mz .n{background:#14275A;color:#fff;box-shadow:none}
+.tw{display:grid;grid-template-columns:auto auto;gap:4px 22px;justify-content:start;font-size:19px}.tw b{font-variant-numeric:tabular-nums}
+.eng #hd{min-height:58vh}.eng .sag{min-height:0}.eng .zwei{grid-template-columns:minmax(0,1fr) 104px}
+#marker{display:none}
+@media print{body *{visibility:hidden}#marker,#marker *{visibility:visible}html,body{height:auto;overflow:visible}#marker{display:block;position:absolute;left:0;top:0;width:100%;text-align:center}#marker svg{width:19cm;height:19cm}#marker p{font:600 12pt Archivo,sans-serif;max-width:none}#kopf,#w{display:none}@page{size:A4;margin:1cm}}
+</style>
+</head>
+<body>
+<nav id="kopf" aria-label="Bereiche"></nav>
+<main id="w"><section id="l"></section><section id="r" aria-live="off"></section></main>
+<div id="marker" aria-hidden="true"></div>
+<script src="/lern.js"></script>
+<script>
+/*STAND*/
+</script>
+<script>
+'use strict';
+/*HELFER*/
+const LAB = LS.js('labor.v1', {}) || {}, labSpei = () => LS.set('labor.v1', JSON.stringify(LAB));
+const hinweis = (c, t, ...p) => el('div', { class: 'ru', style: '--c:' + c }, el('b', {}, t), ...p.filter(Boolean).map(x => typeof x === 'string' ? el('p', {}, x) : x));
+const GRUEN = '#147A46', ROT = '#B5121F', GELB = '#9A5B00', kopfz = (a, b) => el('div', { class: 'kl' }, el('span', {}, a), el('em', {}, b || ''));
+/* Formeltext: Buchstaben kursiv, Wörter wie „oder“ nicht */
+const gl = t => { const s = el('span', { class: 'gl' }); String(t).split(/(\b(?:oder|sin|cos|tan|ln|log)\b|[a-zA-Zˣ])/).forEach(k => { if (k) s.append(/^[a-zA-Z]$/.test(k) ? el('i', {}, k) : k); }); return s; };
+const NSV = 'http://www.w3.org/2000/svg', sv = (t, a, p, x) => { const e = document.createElementNS(NSV, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; p && p.appendChild(e); return e; };
+const teil = u => location.origin + '/labor/#' + u, qrbild = u => { const q = qrcode(0, 'M'); q.addData(u); q.make(); return el('div', { class: 'qr', html: q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }) }); };
+const code64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), les64 = s => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
+/* Was beim Verlassen einer Seite aufhören muss (Kamera, Uhren) */
+let AUS = [];
+</script>
+<script src="../heute/qr.js"></script>
+<script src="faden.js"></script>
+<script src="falle.js"></script>
+<script src="haende.js"></script>
+<script src="muenzen.js"></script>
+<script src="aruco.js"></script>
+<script src="gang.js"></script>
+<script>
+'use strict';
+const zeile = (a, b, u) => el('li', {}, el('a', { href: u }, el('b', {}, a), el('em', {}, b)));
+function anfang() {
+  zeig(0, [el('h1', {}, 'Labor'), el('h2', {}, 'Hier rechnet die Seite mit dem, was von dir kommt: deine Zeile, dein Weg durchs Zimmer, deine Hände.'), el('p', {}, STAND.lehrer() ? 'Für die Stunde: Der Gang braucht einen ausgedruckten Marker und zwei Meter Platz. Falle und Münzen gehen am besten zu zweit. Alles bleibt auf dem Gerät, ein QR-Code trägt es zum nächsten.' : 'Alles bleibt auf diesem Gerät. Weitergeben geht mit einem QR-Code oder mit dem Gerät in der Hand.')],
+    [el('ul', { class: 'li2' }, zeile('Der Faden', 'deine Gleichungszeilen', '#faden'), zeile('Derselbe Gang, vier Jahre', 'geh einen Graphen', '#gang'), zeile('Zwei Hände', 'ein Verhältnis spüren', '#haende'), zeile('Eine Falle stellen', 'zu zweit', '#falle'), zeile('Echt oder erfunden?', 'Münzen, zu zweit', '#muenzen')),
+      el('h2', { style: 'font-size:22px;margin-top:10px' }, 'Versteckt in den Klassen'), el('ul', { class: 'li2' }, ...FUND.map(b => zeile(b[1], b[0] + '. Klasse · ' + b[2], b[3])))]);
+}
+const ORT = { '': ['Labor', anfang], faden: ['Faden', faden], gang: ['Gang', gang], haende: ['Zwei Hände', haende], falle: ['Falle', falle], muenzen: ['Münzen', muenzen] };
+function eng() { $('#w').classList.toggle('eng', innerWidth < 760 || innerWidth < innerHeight * .92); }
+function route() {
+  AUS.splice(0).forEach(f => { try { f(); } catch (_) { } }); const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('/'), k = ORT[i < 0 ? h : h.slice(0, i)] ? (i < 0 ? h : h.slice(0, i)) : '', x = i < 0 ? '' : h.slice(i + 1);
+  $('#kopf').replaceChildren(el('a', { href: '/kurve/', 'aria-label': 'Zur Startseite' }, 'Start'), ...Object.keys(ORT).map(j => el('a', { href: '#' + j, 'aria-current': j === k ? 'page' : null }, ORT[j][0])));
+  document.title = ORT[k][0] + ' · Mathematik Oberstufe'; $('#w').scrollTop = 0; ORT[k][1](x); const a = $('#kopf [aria-current]'); if (a) $('#kopf').scrollLeft = a.offsetLeft - 80;
+}
+addEventListener('resize', eng); eng(); addEventListener('hashchange', route);
+document.addEventListener('click', e => { const a = e.target.closest('#kopf a[aria-current]'); if (a) { e.preventDefault(); history.replaceState(null, '', a.getAttribute('href')); route(); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && window.GANGSTOPP) window.GANGSTOPP(); }); route();
+</script>
+</body>
+</html>

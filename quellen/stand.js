@@ -55,3 +55,9 @@ const TUER = [
   [['Lernen', STAND.U[8]], ['Hüttentour', STAND.U[8] + '#huette'], ['Probeschularbeit', STAND.U[8] + '#huette/probe']],
   [['Lernen', STAND.U.M + 'grundkompetenzen.html'], ['Simulator', STAND.U.M + 'simulator.html'], ['Probematura', STAND.U.M + 'probematura.html']]
 ];
+/* Stationen, die mehr sind als Regler und Kästchen: [Klasse, Name, worum es geht, Adresse]. Startseite und Labor zeigen sie */
+const FUND = [
+  [5, 'Das iPad als Neigungsmesser', 'Wie hoch ist die Schule?', '/mathematik_5kl/#trig/schueler/vermessen/2'], [5, 'Steig oder Forststraße?', 'Vier Lösungswege im Wettlauf', '/mathematik_5kl/#quad/schueler/weg/1/szene'],
+  [6, 'Geheimschrift mit Vektoren', 'von Caesar bis zum Quantencomputer', '/mathematik_6Kl/mathematik6.html#vek/geheim/1'], [6, 'König − Mann + Frau', 'wie Sprachmodelle rechnen', '/mathematik_6Kl/mathematik6.html#vek/ki/1'], [6, 'Zahlen mit Absicht', 'aus 4 % wird eine Explosion', '/mathematik_6Kl/mathematik6.html#fun/tricks/1'],
+  [7, 'Im Dunkeln ins Tal', 'so lernt ein neuronales Netz', '/mathematik_7Kl/?schueler#extrem/6'], [7, 'Wer hat die Belege erfunden?', 'die erste Ziffer verrät es', '/mathematik_7Kl/?schueler#zufallsgr/6'], [7, 'Zeiger, die zeichnen', 'ein Stern aus lauter Kreisen', '/mathematik_7Kl/?schueler#fundament/5'],
+  [8, 'Der Hahn in der Hand', 'zwölf Liter, nach Gefühl', '/mathematik_8Kl/mathematik8.html#glas/1'], [8, 'Deine eigene Glocke', 'zwanzigmal drei Sekunden', '/mathematik_8Kl/mathematik8.html#glas/n1/eigen']];
