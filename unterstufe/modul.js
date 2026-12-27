@@ -2,7 +2,7 @@
    Einbinden vor </body>: <script src="/unterstufe/modul.js" defer></script>
    Setzt „Alle Klassen“, den Wechsel zwischen Lernen und Üben und den Link zum Impressum. In der 1. Klasse merkt es sich außerdem die angesehenen Seiten.
    Nach einer Runde führt es zum selben Thema im anderen Modul. Am Computer hält es das Vollbild der Startseite, am iPad rät es zum Home-Bildschirm.
-   Lädt dazu: vorlesen.js und woerter.js (2. bis 4. Klasse), zwei.js („Zu zweit“), laden.js (Anzeige beim ersten Öffnen eines anderen Moduls). */
+   Lädt dazu: hand.js (Lernmodule 2 bis 4: selbst ziehen, „Noch eine!“), vorlesen.js und woerter.js (2. bis 4. Klasse), zwei.js („Zu zweit“), laden.js (Anzeige beim ersten Öffnen eines anderen Moduls). */
 (() => {
   const D = document, W = [['/rechnen/', '/zahlenwald/'], ...[2, 3, 4].map(k => [`/unterstufe/${k}-lernen/`, `/unterstufe/${k}-ueben/`])];
   const k = W.findIndex(p => p.some(x => location.pathname.startsWith(x))); if (k < 0) return;
@@ -67,7 +67,7 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
   let warte = 0; new MutationObserver(() => { warte = warte || requestAnimationFrame(setz); }).observe(D.body, { childList: true, subtree: true }); setz();
   const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
   let zwei = false; try { zwei = localStorage.getItem('om-unter-zwei') === '1' && localStorage.getItem('om-unter-ansicht') !== 'l'; } catch (e) { }
-  if (k) lad('woerter.js', () => lad('vorlesen.js')); if (zwei) lad('zwei.js');
+  if (k) lad('woerter.js', () => lad('vorlesen.js')); if (k && !u) lad('hand.js'); if (zwei) lad('zwei.js');
   /* Ins andere Modul: erst laden, dann öffnen */
   lad('laden.js'); D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey || !window.omLade || a.pathname === location.pathname || !W.some(p => p.includes(a.pathname))) return; e.preventDefault(); const z = a.href; omLade(z, a.pathname === partner ? pName.replace('Zum ', 'Der Teil zum ') : '').then(ok => { if (ok) location.href = z; }); });
   if (!k) {
