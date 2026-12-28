@@ -85,6 +85,16 @@ Hier gibt es kein Umbauskript. `mathematik_8Kl/quellen/build.py` ruft `antwort.p
 
 `AB.platz(b, links, rechts)` setzt das Bild unter die Angabe, wenn Angabe und Antwort nebeneinander stehen (iPad mit eigener Tastatur). So bleibt das Eingabefeld im Fenster. `AB.sicht(fb, bild)` scrollt nach dem Tippen auf „Auswerten“ nur so weit wie nötig, nie bei der Auswertung einer ganzen Probeschularbeit.
 
+## 6. Klasse: Knoten und Probeschularbeit nach dem Stoff (28.12.2026)
+
+`p6f.py` läuft nach `p6e.py`, ändert `mathematik6.html` und schreibt `klasse6.html` daneben:
+
+    python3 p6f.py <mathematik6.html>
+
+- Eine Teilaufgabe im Knoten kann ein eigenes Unterkapitel verlangen (`need:["a.mar"]`, eines davon genügt). Ist es nicht gewählt, fällt sie weg, im Netz und in der Probeschularbeit. Betrifft Änderungsmaße in den Knoten Koffein, Sonnenstrom, Schmerzmittel, Luftdruck und App sowie die Drohne an der Lichterkette (Lage zweier Geraden). Ebenso eine Prüfungsvorlage: `PA["pa.e.aend"].need`.
+- Teil 1 der Probeschularbeit vergibt die 16 Plätze nach Unterkapiteln: Jedes gewählte kommt vor, soweit die Plätze reichen. Hat ein Unterkapitel weniger Prüfungsvorlagen als Plätze, kommen die Aufgabenarten des Netzes dazu.
+- `OM.pLoad()` und `OM.pBuild(S)` sind für Prüfungen im Browser erreichbar.
+
 ## Feste Aufgaben und Lernstationen der 5. Klasse (28.12.2026, Nachmittag)
 
 - `p5d.py` versorgt jetzt auch die 82 festen Aufgaben des Übungsteils (`fest(id, js)`) und zwölf Aufgabenarten, die noch nichts hatten. `JS[art]` ist der Text, den `lm(art, …)` schon verwendet hat; die festen Aufgaben setzen davor nur ihre Zahlen (`var a=3, b=-5; `). Bausteine dafür: `antwortbild6.js` (Proben mit Zahlen, Graph durch Punkte, Seil, Zählen, Diagramm mit drei Kreisen).
