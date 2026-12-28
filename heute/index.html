@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
-<meta name="description" content="Sechs Fragen aus allen Klassen, Graphen zeichnen, Fehler finden und eine Tonne durch vier Jahre Mathematik. Gym Knittelfeld.">
+<meta name="description" content="Sechs Fragen aus allen Klassen, Graphen zeichnen, Fehler finden, fremde Antworten beurteilen und eine Tonne durch vier Jahre Mathematik. Gym Knittelfeld.">
 <meta name="theme-color" content="#FFFFFF">
 <title>Heute · Mathematik Oberstufe · Gym Knittelfeld</title>
 <link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png"><link rel="manifest" href="../oberstufe.webmanifest">
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(../kurve/archivo.woff2) format("woff2")}
 @font-face{font-family:"STIX Two Text";font-style:italic;font-weight:500;font-display:swap;src:url(../kurve/stix.woff2) format("woff2")}
+@font-face{font-family:Hand;font-display:swap;src:url(hand.woff2) format("woff2")}
 :root{--pl:calc(56px + env(safe-area-inset-top,0px));--f:#8DC5EA;--t:#14275A;--s:#14275A}
 *{box-sizing:border-box}html,body{margin:0;height:100%}
 body{background:#fff;color:#14181F;font:500 18px/1.42 Archivo,system-ui,sans-serif;-webkit-text-size-adjust:100%;overflow:hidden}
@@ -43,6 +44,13 @@ h1{margin:0;font-size:clamp(40px,6.4vw,86px);line-height:.95;font-weight:850;let
 .li2{display:grid;gap:0;margin:0;padding:0;list-style:none}.li2 li{border-top:1.5px solid #D9DEE3}.li2 a,.li2 button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:58px;padding:8px 0;font-weight:650;text-decoration:none;text-align:left}.li2 a:hover b,.li2 button:hover b{text-decoration:underline;text-underline-offset:4px}.li2 b{font-weight:700}.li2 em{font-style:normal;color:#56606B;font-weight:500;font-size:16px;text-align:right}
 /* Zeichnen */
 .zb{position:relative;flex:1;min-height:270px;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none}.zb svg{position:absolute;inset:0;width:100%;height:100%}.zb .g{stroke:#8993A0;stroke-width:4;fill:none}.zb .d{stroke:#14181F;stroke-width:4.5;fill:none;stroke-linejoin:round;stroke-linecap:round}.zb .e{stroke:#0B7C55;stroke-width:5;fill:none;stroke-linecap:round;stroke-dasharray:1;animation:zieh 1.1s ease-out both}.zb .u{fill:#F2B35A;fill-opacity:.42;animation:auf .5s .7s both}@keyframes zieh{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes auf{from{opacity:0}}.zb .gn{fill:#5F6975;font-size:16px;font-weight:700}.zb .en{fill:#0B7C55;font-size:16px;font-weight:700}
+/* Punkt oder kein Punkt: ein Stück Heft mit Korrekturrand */
+.heft{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:190px;background:#FDFEFF;background-image:linear-gradient(#CFE1EE 1px,transparent 1px),linear-gradient(90deg,#CFE1EE 1px,transparent 1px);background-size:26px 26px;border:1.5px solid #C3D3DF}
+.hand{font-family:Hand,"Bradley Hand",cursive;font-weight:400;overflow-wrap:anywhere}.heft .hand{align-self:center;padding:22px 18px 22px 26px;font-size:clamp(27px,3vw,37px);line-height:1.26}
+.heft .rand{display:grid;grid-template-columns:auto auto auto;align-content:center;align-items:center;gap:0 4px;padding:10px 16px 10px 12px;background:#FDFEFF;border-left:2px solid #E08C93;font-size:21px;font-weight:650;color:#56606B}.heft .rand span{padding-left:6px}
+.pz{position:relative;width:66px;height:72px;font-size:42px;font-weight:750;color:#14181F;border-radius:50%}.pz:not(:disabled):hover{background:#EEF2F5}.pz:disabled{cursor:default}.pz svg{position:absolute;inset:-5px -8px;width:calc(100% + 16px);height:calc(100% + 10px);overflow:visible;pointer-events:none}.pz path{fill:none;stroke:#C2182B;stroke-width:5;stroke-linecap:round;stroke-dasharray:1;animation:zieh .5s ease-out both}.pz .zw{stroke:#147A46;animation-delay:.45s}.pz .weg{opacity:.4}
+.li2 .hand{font-size:23px;line-height:1.24;color:#1D3A8F}.li2 .pu{flex:none;font-weight:750;color:#C2182B}
+@media(max-width:480px){.heft{grid-template-columns:none;min-height:0}.heft .hand{padding:20px 16px 14px}.heft .rand{border-left:0;border-top:2px solid #E08C93;justify-content:start;padding:4px 10px}}
 /* Tonne */
 .tab{display:flex;gap:0}.tab button{flex:1;min-height:52px;font-weight:700;font-size:19px;box-shadow:inset 0 0 0 2px currentColor}.tab button+button{margin-left:-2px}.tab button[aria-pressed=true]{background:var(--t);color:var(--f)}
 .sl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 16px;align-items:center;font-weight:650}.sl output{min-width:5.6em;text-align:right;font-variant-numeric:tabular-nums}input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;margin:0;background:none;cursor:grab}input[type=range]::-webkit-slider-runnable-track{height:8px;background:#CBD2D9;border-radius:4px}input[type=range]::-moz-range-track{height:8px;background:#CBD2D9;border-radius:4px}input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-13px;border-radius:50%;background:#14181F;border:4px solid #fff;box-shadow:0 0 0 2px #14181F}input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#14181F;border:4px solid #fff;box-shadow:0 0 0 2px #14181F}
@@ -50,7 +58,7 @@ textarea{width:100%;min-height:92px;padding:12px;border:2px solid #C9CFD6;border
 .pk{display:grid;grid-template-columns:minmax(120px,15em) 1fr auto;gap:4px 14px;align-items:center;font-size:17px}.pk>div{position:relative;height:30px;background:linear-gradient(#D9DEE3,#D9DEE3) center/100% 2px no-repeat}.pk>div u{position:absolute;top:7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--s);opacity:.62}.pk output{font-weight:700;font-variant-numeric:tabular-nums}
 .qr{align-self:flex-start;background:#fff;padding:14px;width:min(340px,100%)}.qr svg{display:block;width:100%;height:auto}
 @media(max-width:860px){#kopf{padding-left:4px;padding-right:4px}#kopf a,#kopf button{padding:0 9px;font-size:15px}}
-@media(max-width:700px){#kopf .lang{display:none}}@media(max-width:400px){#kopf{gap:0}#kopf a,#kopf button{padding:0 6px;font-size:14px}}
+@media(max-width:700px){#kopf .lang{display:none}#kopf{overflow-x:auto;scrollbar-width:none}#kopf::-webkit-scrollbar{display:none}#kopf>*{flex:none}#kopf>span{flex:1 0 0}#kopf>button{position:sticky;right:0;background:#14181F;box-shadow:-14px 0 12px 2px #14181F}#kopf>button[aria-pressed=true]{box-shadow:none}}@media(max-width:400px){#kopf{gap:0}#kopf a,#kopf button{padding:0 6px;font-size:14px}}
 #w.eng{grid-template-columns:none;grid-template-rows:auto 1fr}.eng #l,.eng #r{padding-top:20px;gap:14px}.eng #l{padding-bottom:20px}.eng .gb{max-height:none}.eng #l .gb svg{max-width:300px}.eng h1{font-size:clamp(38px,9vw,64px)}.eng #l .un{margin-top:0}.eng .zb{min-height:min(48vh,430px)}.eng #fass{min-height:0!important;flex:none!important;height:84px}.eng #l:has(#fass) h2{font-size:20px}.eng #r .zb.to{min-height:min(27vh,300px)!important}.eng .sl{row-gap:0}
 @media(max-width:480px){.op.breit{grid-template-columns:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -62,6 +70,7 @@ textarea{width:100%;min-height:92px;padding:12px;border:2px solid #C9CFD6;border
 <script src="/lern.js"></script>
 <script src="fragen.js"></script>
 <script src="aufgaben.js"></script>
+<script src="korrektur.js"></script>
 <script src="qr.js"></script>
 <script>
 (() => {
@@ -125,10 +134,10 @@ const TUER = [
 ];
 /* Stationen, die mehr sind als Regler und Kästchen: [Klasse, Name, worum es geht, Adresse]. Startseite und Labor zeigen sie */
 const FUND = [
-  [5, 'Das iPad als Neigungsmesser', 'Wie hoch ist die Schule?', '/mathematik_5kl/#trig/schueler/vermessen/2'], [5, 'Steig oder Forststraße?', 'Vier Lösungswege im Wettlauf', '/mathematik_5kl/#quad/schueler/weg/1/szene'],
-  [6, 'Geheimschrift mit Vektoren', 'von Caesar bis zum Quantencomputer', '/mathematik_6Kl/mathematik6.html#vek/geheim/1'], [6, 'König − Mann + Frau', 'wie Sprachmodelle rechnen', '/mathematik_6Kl/mathematik6.html#vek/ki/1'], [6, 'Zahlen mit Absicht', 'aus 4 % wird eine Explosion', '/mathematik_6Kl/mathematik6.html#fun/tricks/1'],
-  [7, 'Im Dunkeln ins Tal', 'so lernt ein neuronales Netz', '/mathematik_7Kl/?schueler#extrem/6'], [7, 'Wer hat die Belege erfunden?', 'die erste Ziffer verrät es', '/mathematik_7Kl/?schueler#zufallsgr/6'], [7, 'Zeiger, die zeichnen', 'ein Stern aus lauter Kreisen', '/mathematik_7Kl/?schueler#fundament/5'],
-  [8, 'Der Hahn in der Hand', 'zwölf Liter, nach Gefühl', '/mathematik_8Kl/mathematik8.html#glas/1'], [8, 'Deine eigene Glocke', 'zwanzigmal drei Sekunden', '/mathematik_8Kl/mathematik8.html#glas/n1/eigen']];
+  [5, 'Das iPad als Neigungsmesser', 'Wie hoch ist die Schule?', '/mathematik_5kl/#trig/schueler/vermessen/2'], [5, 'Steig oder Forststraße?', 'Vier Lösungswege im Wettlauf', '/mathematik_5kl/#quad/schueler/weg/1/szene'], [5, 'Der Berg im Nebel', 'eine Zahl ändert sich, bis es keine Lösung mehr gibt', '/mathematik_5kl/#reihe/quad'],
+  [6, 'Geheimschrift mit Vektoren', 'von Caesar bis zum Quantencomputer', '/mathematik_6Kl/mathematik6.html#vek/geheim/1'], [6, 'König − Mann + Frau', 'wie Sprachmodelle rechnen', '/mathematik_6Kl/mathematik6.html#vek/ki/1'], [6, 'Zahlen mit Absicht', 'aus 4 % wird eine Explosion', '/mathematik_6Kl/mathematik6.html#fun/tricks/1'], [6, 'Wann ist die Hälfte weg?', 'zuerst wetten, dann würfeln', '/mathematik_6Kl/mathematik6.html#exp/halbwert/1'],
+  [7, 'Im Dunkeln ins Tal', 'so lernt ein neuronales Netz', '/mathematik_7Kl/?schueler#extrem/6'], [7, 'Wer hat die Belege erfunden?', 'die erste Ziffer verrät es', '/mathematik_7Kl/?schueler#zufallsgr/6'], [7, 'Zeiger, die zeichnen', 'ein Stern aus lauter Kreisen', '/mathematik_7Kl/?schueler#fundament/5'], [7, 'Die Rettungsschwimmerin', 'Wo soll sie ins Wasser?', '/mathematik_7Kl/?schueler#optim/5'],
+  [8, 'Der Hahn in der Hand', 'zwölf Liter, nach Gefühl', '/mathematik_8Kl/mathematik8.html#glas/1'], [8, 'Deine eigene Glocke', 'zwanzigmal drei Sekunden', '/mathematik_8Kl/mathematik8.html#glas/n1/eigen'], [8, 'Punkt oder kein Punkt?', 'fremde Antworten beurteilen', '/heute/#korrigieren/rad']];
 
 /* Fehler beim Namen nennen: vergleicht eine falsche Zahl mit der richtigen und sagt, was vermutlich passiert ist.
    deute(v, r) für ein Feld, deute([v1, v2], [r1, r2]) für mehrere. Leerer Text heißt: kein typischer Fehler erkannt.
@@ -245,7 +254,7 @@ function ende() {
   const L = RU.log, n = (s, o) => L.filter(a => a[1] === s && a[2] === o).length, gut = L.filter(a => a[2]).length, H = tag(); if (!Z.tage.length || Z.tage[Z.tage.length - 1][0] !== H) Z.tage.push([H, gut, L.length]); else Z.tage[Z.tage.length - 1] = [H, gut, L.length]; Z.tage = Z.tage.slice(-60); sicher();
   const ss = [n(true, true) && `${n(true, true)}-mal sicher und richtig`, n(false, true) && `${n(false, true)}-mal gut geraten`, n(false, false) && `${n(false, false)}-mal geraten und falsch`, n(true, false) && `${n(true, false)}-mal sicher und trotzdem falsch`].filter(Boolean), off = L.filter(a => !a[2]);
   zeig(Z.k, [el('h1', {}, `${gut} von ${L.length}`), el('h2', {}, ss.join(', ') + '.'), n(true, false) ? el('p', {}, 'Sicher und trotzdem falsch: Da lohnt sich das Nachschauen am meisten.') : null, el('div', { class: 'un zl' }, knopf('Noch sechs', () => runde(wahl())))],
-    [off.length ? el('h2', {}, 'Zum Nachschauen') : el('h2', {}, 'Und jetzt?'), el('ul', { class: 'li2' }, ...off.map(a => el('li', {}, el('a', { href: STATIONLINK(a[0]) }, el('b', {}, a[0].t), el('em', {}, a[0].k + '. Klasse')))), el('li', {}, el('a', { href: '#zeichnen' }, el('b', {}, 'Zuerst zeichnen, dann sehen'), el('em', {}, 'eine Skizze'))), el('li', {}, el('a', { href: '#fehler' }, el('b', {}, 'Fehler finden'), el('em', {}, 'eine Rechnung'))), Z.k ? el('li', {}, el('a', { href: MEHR[Z.k][1] }, el('b', {}, MEHR[Z.k][0]), el('em', {}, Z.k + '. Klasse'))) : null)]);
+    [off.length ? el('h2', {}, 'Zum Nachschauen') : el('h2', {}, 'Und jetzt?'), el('ul', { class: 'li2' }, ...off.map(a => el('li', {}, el('a', { href: STATIONLINK(a[0]) }, el('b', {}, a[0].t), el('em', {}, a[0].k + '. Klasse')))), el('li', {}, el('a', { href: '#zeichnen' }, el('b', {}, 'Zuerst zeichnen, dann sehen'), el('em', {}, 'eine Skizze'))), el('li', {}, el('a', { href: '#fehler' }, el('b', {}, 'Fehler finden'), el('em', {}, 'eine Rechnung'))), el('li', {}, el('a', { href: '#korrigieren' }, el('b', {}, 'Punkt oder kein Punkt?'), el('em', {}, 'vier Antworten'))), Z.k ? el('li', {}, el('a', { href: MEHR[Z.k][1] }, el('b', {}, MEHR[Z.k][0]), el('em', {}, Z.k + '. Klasse'))) : null)]);
 }
 
 /* ================= Meine Kurve: Was bleibt nach wie vielen Tagen? ================= */
@@ -312,6 +321,41 @@ function fehler(q) {
   zeig(q.k, [el('div', { class: 'kl' }, el('span', {}, 'Fehler finden'), el('em', {}, q.k + '. Klasse')), el('h2', { html: q.q }), el('p', {}, 'Jemand hat das so gerechnet. In einer Zeile passiert ein Fehler, danach wird mit dem falschen Ergebnis weitergerechnet. Tippe auf die Zeile, in der er passiert.')], [Lz, unten]);
 }
 
+/* ================= Punkt oder kein Punkt? ================= */
+/* fünf Hände: Farbe, Größe, Neigung, Laufweite */
+const HAND = [['#1D3A8F', 1, -.7, 0], ['#22262E', .94, .6, '.01em'], ['#3C4CB0', 1.07, -.3, '-.01em'], ['#5B6672', 1, .9, '.02em']], RING = ['M56 15C40 3 15 11 11 35C7 60 33 76 54 66C75 56 77 27 54 11', 'M26 14C45 2 70 14 70 38C70 62 45 75 26 65C7 55 6 26 30 11'];
+let KK = 0; /* ohne gewählte Klasse gilt die der Aufgabe, von der man kommt */
+const korrWahl = () => { const K = Z.k || KK, n = q => Z.zf['k' + q.id] || 0, M = KORREKTUR.filter(q => !K || q.k <= K), H = M.filter(q => hatte(q.k, q.kap)), L = H.length > 2 ? H : M, m = Math.min(...L.map(n)), R = L.filter(q => n(q) === m && q !== naechste.alt), E = R.filter(q => q.k === K); return misch(E.length ? E : R.length ? R : L)[0]; };
+/* Zahl und Einheit bleiben in einer Zeile */
+const nb = s => s.replace(/(\d) (m³|m\/s|km\/h|m|g|€|%|s|h|Cent)(?![\wäöüß])/g, '$1\u00a0$2');
+function korrigieren(q) {
+  q = q || korrWahl(); const A = misch(q.a), hd = misch(HAND), gab = []; let i = 0; const pu = el('div', { class: 'fo', role: 'img' }), ru = (c, t, p) => el('div', { class: 'ru', style: '--c:' + c }, el('b', {}, t), p ? el('p', { html: nb(p) }) : null), GR = '#147A46', RO = '#B5121F', OR = '#9A5B00';
+  const L = [el('div', { class: 'kl' }, el('span', {}, 'Punkt oder kein Punkt?'), el('em', {}, q.k + '. Klasse')), el('h2', { html: nb(q.q) }), el('p', { style: 'font-size:20px;font-weight:650', html: q.v }), el('p', {}, el('b', {}, 'Im Schlüssel steht: '), q.sl), el('div', { class: 'un', style: 'display:grid;gap:10px' }, pu)];
+  const ring = (b, k, c) => { b.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 80 78" aria-hidden="true"><path class="${c}" pathLength="1" d="${RING[k]}"/></svg>`); };
+  function eine() {
+    const [t, p, w, gr] = A[i], [fa, gz, ng, lw] = hd[i % hd.length], unten = el('div', { style: 'display:grid;gap:14px' }), B = [0, 1].map(z => el('button', { class: 'pz', 'aria-label': z ? '1 Punkt' : '0 Punkte', onclick: () => wahl(z) }, String(z)));
+    pu.setAttribute('aria-label', `Antwort ${i + 1} von ${A.length}`); pu.replaceChildren(...A.map((_, j) => el('u', { class: j < i ? 'j' : j === i ? 'a' : '' })));
+    const heft = el('div', { class: 'heft' }, el('div', { class: 'hand', style: `color:${fa};font-size:calc(clamp(27px,3vw,37px)*${gz});letter-spacing:${lw};rotate:${ng}deg` }, nb(t)), el('div', { class: 'rand' }, B[0], B[1], el('span', {}, 'P.')));
+    unten.append(el('p', { style: 'color:#56606B' }, i ? 'Und diese Antwort? Kreis die Punkte ein.' : 'So hat jemand geantwortet. Gibst du den Punkt? Kreis 0 oder 1 ein.'));
+    zeig(q.k, L, [el('h2', { style: 'font-size:22px' }, `Antwort ${i + 1} von ${A.length}`), heft, unten]);
+    const weiter = () => { const b = knopf(i + 1 < A.length ? 'Nächste Antwort' : 'Zur Übersicht', () => { i++; if (i < A.length) eine(); else fertig(); }); setTimeout(() => { b.focus({ preventScroll: true }); runter(b); }, 40); return b; };
+    function wahl(z) {
+      B.forEach(b => { b.disabled = true; }); gab.push([t, p, z]); ring(B[z], z, z === p ? '' : 'weg'); if (z !== p) ring(B[p], p, 'zw');
+      if (p) { unten.replaceChildren(ru(z ? GR : OR, z ? 'Ja, der Punkt gehört her.' : 'Zu streng. Hier gibt es den Punkt.', w), weiter()); return; }
+      if (z) { unten.replaceChildren(ru(OR, 'Zu mild. Hier gibt es keinen Punkt.', w), weiter()); return; }
+      const O = el('div', { class: 'op' }, ...misch(gr).map(g => el('button', { style: 'min-height:54px', onclick() { const ok = g === gr[0]; unten.replaceChildren(ru(ok ? GR : OR, ok ? 'Genau daran liegt es.' : gr[0], w), weiter()); } }, el('span', {}, nb(g)))));
+      unten.replaceChildren(el('h2', { style: 'font-size:22px' }, 'Richtig, kein Punkt. Woran liegt es?'), O); runter(O);
+    }
+  }
+  function fertig() {
+    getan(q, 'k'); const gut = gab.filter(g => g[1] === g[2]).length, st = gab.filter(g => g[1] && !g[2]).length, mi = gab.filter(g => !g[1] && g[2]).length, mal = n => ['', 'einmal', 'zweimal', 'dreimal', 'viermal'][n]; pu.replaceChildren(...A.map(() => el('u', { class: 'j' })));
+    zeig(q.k, L, [el('h2', {}, gut === A.length ? 'Alle vier wie im Schlüssel.' : `${gut} von ${A.length} wie im Schlüssel, ${[st && mal(st) + ' zu streng', mi && mal(mi) + ' zu mild'].filter(Boolean).join(', ')}.`),
+      el('ul', { class: 'li2' }, ...gab.map(g => el('li', { style: 'display:flex;justify-content:space-between;align-items:center;gap:16px;padding:9px 0' }, el('span', { class: 'hand' }, nb(g[0])), el('span', { class: 'pu' }, g[1] + ' P.')))), ru(GR, 'So ist der Punkt sicher', q.m),
+      el('div', { class: 'zl', style: 'align-items:center' }, knopf('Nächste Aufgabe', () => korrigieren()), q.satz ? weg('Selbst einen Satz bauen', `/mathematik_8Kl/mathematik8.html#glas/${q.satz}`) : null, el('div', { style: 'flex:1 1 170px' }, link(q)))]);
+  }
+  eine();
+}
+
 /* ================= Eine Tonne, vier Jahre ================= */
 const rate = t => 12 * Math.exp(-(((t - 5) / 2.2) ** 2)), MENGE = (() => { const a = [0]; for (let i = 1; i <= 1000; i++) a.push(a[i - 1] + (rate((i - 1) / 100) + rate(i / 100)) / 200); return a; })(), V = t => { const i = Math.min(999, Math.floor(t * 100)); return 10 + MENGE[i] + (MENGE[i + 1] - MENGE[i]) * (t * 100 - i); };
 const STUFE = {
@@ -372,15 +416,16 @@ function klasse(code) {
 }
 
 /* ================= Leiste und Adressen ================= */
-const ORT = { '': ['Heute', heuteStart], zeichnen: ['Zeichnen', () => zeichnen()], fehler: ['Fehler finden', () => fehler()], tonne: ['Tonne', () => tonne()], ich: ['Meine Kurve', ich], sichern: ['Mitnehmen', sichern], klasse: ['Stand zeigen', klasse] };
+const ORT = { '': ['Heute', heuteStart], zeichnen: ['Zeichnen', () => zeichnen()], fehler: ['Fehler finden', () => fehler()], korrigieren: ['Korrigieren', x => { const q = KORREKTUR.find(q => q.id === x); if (q) KK = q.k; korrigieren(q); }], tonne: ['Tonne', () => tonne()], ich: ['Meine Kurve', ich], sichern: ['Mitnehmen', sichern], klasse: ['Stand zeigen', klasse] };
 function route() {
   const [o, x] = location.hash.replace(/^#/, '').split(/\/(.*)/), k = ORT[o] ? o : ''; document.title = ORT[k][0] + ' · Mathematik Oberstufe · Gym Knittelfeld';
   const bl = el('button', { 'aria-pressed': String(LERN.offen()), title: 'Rechenblatt', onclick() { LERN.schalte((px, wo) => { Object.assign($('#w').style, { right: wo === 'rechts' ? px + 'px' : '0', left: wo === 'links' ? px + 'px' : '0', bottom: wo === 'unten' ? px + 'px' : '0' }); }); bl.setAttribute('aria-pressed', String(LERN.offen())); } }, 'Blatt');
-  $('#kopf').replaceChildren(el('a', { href: '/kurve/', 'aria-label': 'Zur Startseite' }, 'Start'), ...['', 'zeichnen', 'fehler', 'tonne'].map(i => el('a', { href: '#' + i, 'aria-current': i === k ? 'page' : null }, ORT[i][0])), el('span'), ...['klasse', 'sichern'].map(i => el('a', { class: 'lang', href: '#' + i, 'aria-current': i === k ? 'page' : null }, i === 'klasse' && STAND.lehrer() ? 'Klasse' : ORT[i][0])), k === 'sichern' || k === 'klasse' ? '' : bl);
+  $('#kopf').replaceChildren(el('a', { href: '/kurve/', 'aria-label': 'Zur Startseite' }, 'Start'), ...['', 'zeichnen', 'fehler', 'korrigieren', 'tonne'].map(i => el('a', { href: '#' + i, 'aria-current': i === k ? 'page' : null }, ORT[i][0])), el('span'), ...['klasse', 'sichern'].map(i => el('a', { class: 'lang', href: '#' + i, 'aria-current': i === k ? 'page' : null }, i === 'klasse' && STAND.lehrer() ? 'Klasse' : ORT[i][0])), k === 'sichern' || k === 'klasse' ? '' : bl);
+  const ak = $('#kopf [aria-current]'); if (ak) $('#kopf').scrollLeft = ak.offsetLeft - innerWidth / 2 + ak.offsetWidth / 2;
   $('#w').scrollTop = 0; if (k === 'tonne' && /^[5-8]$/.test(x || '')) tonne(+x); else if (k === 'zeichnen' && x) zeichnen(ZEICHNE.find(q => q.id === x)); else ORT[k][1](x);
 }
 new ResizeObserver(() => { const b = $('#w'); b.classList.toggle('eng', b.clientWidth <= 760 || b.clientWidth < b.clientHeight); }).observe($('#w'));
-addEventListener('hashchange', route); document.addEventListener('click', e => { const a = e.target.closest('#kopf a[aria-current]'); if (a) { e.preventDefault(); route(); } }); window.HEUTE = { frage: (k, f) => { RU = { Q: [{ k, neu: 0 }], i: 0, n: 1, log: [] }; frage(f); }, zeichnen, fehler, tonne, wahl, Z };
+addEventListener('hashchange', route); document.addEventListener('click', e => { const a = e.target.closest('#kopf a[aria-current]'); if (a) { e.preventDefault(); route(); } }); window.HEUTE = { frage: (k, f) => { RU = { Q: [{ k, neu: 0 }], i: 0, n: 1, log: [] }; frage(f); }, zeichnen, fehler, korrigieren, tonne, wahl, Z };
 route();
 })();
 </script>
