@@ -1,0 +1,25 @@
+/* ---------- Kegelwette: Bremsweg (28.12.2026) ---------- */
+.kw{--asph:#22333F;--h1:#142433;--h2:#0A131B}
+.kw-h{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.kw-b{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.kw-h .h1{fill:var(--h1)}.kw-h .h2{fill:var(--h2)}.kw-h .fe{fill:#F2C14E}
+.kw-h .flut{filter:blur(5px)}.kw-h .mast{stroke:#3B4C5A;stroke-width:3;fill:none}.kw-h .lampe{fill:#EAF3FF}.kw-h .stern{fill:#DCE9F5}
+.kw-h .asph{fill:var(--asph)}.kw-h .rand{stroke:#EDF2F4;stroke-opacity:.35;stroke-width:2;fill:none}.kw-h .rand.dick{stroke-width:4;stroke-opacity:.8}
+.kw-h .leit{stroke:#EDF2F4;stroke-opacity:.5;stroke-width:3;stroke-dasharray:26 22;fill:none}.kw-h .halt{stroke:#EDF2F4;stroke-width:5;stroke-opacity:.8;fill:none}
+.kw-h .tick{stroke:var(--st-ink-2);stroke-width:2}.kw-h .zahl{fill:var(--st-ink-2);font:600 17px var(--ui);font-variant-numeric:tabular-nums}
+.kw-b .spur path{stroke:#060B10;stroke-width:3.4;stroke-opacity:.75;fill:none}.kw-b .spur.vorn path{stroke-width:4.6}
+.kw .vz{fill:#101820;font-family:var(--ui);font-weight:800;letter-spacing:-.03em}
+.kw-k .f{fill:var(--k)}.kw-k .nr{fill:#101820;font:800 15px var(--ui)}
+.kw-k.geist .f{fill:none;stroke:var(--k);stroke-width:1.8;stroke-dasharray:4 4;opacity:.8}
+.kw-b .fahne text{fill:var(--st-ink);font:700 22px var(--ui);font-variant-numeric:tabular-nums}
+.kw-b .tacho text{fill:var(--st-ink);font:700 22px var(--ui);font-variant-numeric:tabular-nums}.kw-b .tacho.ziel text{fill:var(--st-cyan);font-size:30px}
+.kw-b .band rect{fill:var(--st-cyan)}.kw-b .band.zwei rect{fill:#fff}.kw-b .band text{fill:#0C1620;font:750 13.5px var(--ui)}
+.kw.allein:not(.wette) .kw-tafel{top:calc(clamp(18px,3vw,32px) + 58px)}
+.kw-r.weg svg{transform:rotate(82deg);opacity:.75}.kw-r.weg small{color:var(--st-no);font-weight:600}.kw-r.nah{border-color:var(--st-ok);box-shadow:0 0 0 1.5px var(--st-ok)}.kw-r.nah small{color:var(--st-ok);font-weight:600}
+.kw-vz{display:flex;align-items:center;gap:10px}.kw-vz span{font:600 .95rem/1.2 var(--ui);color:var(--st-ink-2);margin-right:4px}
+.kw-vz button{width:54px;height:54px;border-radius:50%;background:#fff;color:#101820;border:6.5px solid #D0281E;font:800 1.08rem/1 var(--ui);letter-spacing:-.03em;padding:0;cursor:pointer}
+.kw-vz button:active{transform:scale(.95)}.kw-vz button:focus-visible{outline:3px solid var(--st-cyan);outline-offset:3px}
+body.beamer .kw{--asph:#B9C5CE;--h1:#DCE4E9;--h2:#C6D1D9}
+body.beamer .kw .kw-h .mast{stroke:#7C8E9B}body.beamer .kw .kw-h .lampe{fill:#fff;stroke:#5B6E7C;stroke-width:1.6}body.beamer .kw .flut,body.beamer .kw .flut2,body.beamer .kw .fe,body.beamer .kw .stern{opacity:0}body.beamer .kw .kw-h .rand,body.beamer .kw .kw-h .leit,body.beamer .kw .kw-h .halt{stroke:#fff;stroke-opacity:1}body.beamer .kw .kw-b .band text{fill:#fff}body.beamer .kw .kw-b .band.zwei rect{fill:#0B1722}
+@container kwb (max-width:899px){.kw-vz span{display:none}}
+@container kwb (max-width:699px){.kw.allein:not(.wette) .scn-top{right:calc(clamp(20px,3.2vw,40px) + 158px)}.kw:not(.wette) .scn-bot{align-items:flex-start}}

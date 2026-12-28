@@ -1,0 +1,11 @@
+/* Fallblattanzeige: Thema erst nach der Antwort (28.12.2026) */
+.fbl{--lc:#8A9DAA;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 14px}
+.fb-l{display:flex;align-items:center;gap:9px;flex-basis:100%;font:600 .98rem/1.2 var(--ui);color:var(--ink-2)}.fb-l i{width:18px;height:18px;border-radius:50%;border:4.5px solid var(--lc);background:var(--panel);transition:border-color .5s}.fb-l b{font-weight:650}.fbl.auf .fb-l b{color:var(--ink)}
+.fb-t{display:flex;flex-wrap:wrap;gap:2px;background:#0B131C;border-radius:9px;padding:7px 8px;border-left:9px solid var(--lc);transition:border-color .5s}
+.fb-t span{position:relative;width:20px;height:32px;border-radius:3px;background:linear-gradient(#263543 0 49%,#0B131C 49% 51%,#1D2A36 51%);color:#F4F7F9;font:700 19px/32px var(--ui);text-align:center;overflow:hidden}
+.fb-t span.f{animation:fbk .07s linear}@keyframes fbk{from{transform:scaleY(.3)}}
+.fb-b{border:0;background:none;color:var(--ink-3);font:600 .92rem var(--ui);text-decoration:underline;text-underline-offset:.25em;min-height:44px;padding:0 4px;cursor:pointer}.task .fbl .btn.sm{min-height:44px}
+.task .fbl .btn.sm{animation:fbin .4s ease both}@keyframes fbin{from{opacity:0}}
+@media (max-width:700px){.fb-t span{width:15px;height:26px;font:700 14.5px/26px var(--ui)}}
+/* Stundenstart: vier kleine Karten, dort nur die Anzeige */
+.ss-c .fbl{margin-bottom:8px}.ss-c .fb-l,.ss-c .fb-b,.ss-c .fbl .btn{display:none}.ss-c .fb-t{padding:4px 5px;border-left-width:7px}.ss-c .fb-t span{width:13px;height:23px;font:700 13px/23px var(--ui)}

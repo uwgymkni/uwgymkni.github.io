@@ -39,3 +39,14 @@ Eine neue Reihe ist ein Eintrag in `reihen5.js`; der Ablauf steht in `reihe5.js`
 `p6c.py` (lädt `knoten31.js`, `knoten31.css`) setzt im Liniennetz den Knoten „Unterwegs in drei Welten“ ein: drei Fassungen (Drohne, Tauchroboter, Wetterballon) mit je drei Zahlensätzen, dazu je zwei eigene Zahlensätze für die Probeschularbeit. Läuft nach `p6b.py` und ändert beide Dateien:
 
     python3 p6c.py <mathematik6.html> <klasse6.html>
+
+## 6. Klasse: Wetten und verdeckte Themen (28.12.2026)
+
+`p6d.py` läuft nach `p6c.py` und ändert `mathematik6.html`. Es lädt `wette6.js`, `wetten6.js`, `wette6.css`, `kegel6.js`, `kegel6.css`, `skizze6.js`, `spaeter6.js`, `spaeter6.css`:
+
+- Vor neun Szenen liegt eine Wette (`verhaeltnis:0`, `halbwert:0`, `prozent:2`, `gleichung:1`, `basen:1`, `gewinn:1`, `mind:1`, `rechnen:1`, `spur:0`). Die bisherige Szene kommt danach mit „Genauer ansehen“.
+- Am Riesenrad (`rad:0`) wird zuerst skizziert.
+- Im Liniennetz steht das Thema in Tagesfahrt, gemischter Schleife und Stundenstart erst nach der Antwort.
+- Die Module starten in Chrome nicht mehr dunkel, gefüllte Knöpfe sind in der Beameransicht wieder dunkel.
+
+Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im Abschnitt des Moduls (`/*@exp*/` usw.). Tafel, Fähnchen und Ablauf stehen in `wette6.js`.

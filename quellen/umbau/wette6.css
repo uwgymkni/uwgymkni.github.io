@@ -1,0 +1,38 @@
+/* ---------- Wetten: Tafel mit den Reihen, Fähnchen auf der Achse (28.12.2026) ---------- */
+.kwb{container:kwb/inline-size}
+.kw{--k1:#F58BBB;--k2:#5FD4E6;--k3:#FF9550;--tb:clamp(232px,30cqw,286px)}.kw .scn-top{right:calc(clamp(20px,3.2vw,40px) + var(--tb) + 14px)}
+.kw-tafel{position:absolute;z-index:3;top:clamp(18px,3vw,32px);right:clamp(20px,3.2vw,40px);width:var(--tb);display:grid;gap:8px}
+.kw.allein .kw-tafel{top:clamp(18px,3vw,32px)}
+.kw-r{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:0 12px;min-height:54px;padding:6px 14px 6px 12px;border:1.5px solid var(--st-edge);border-radius:14px;background:var(--st-glass);color:var(--st-ink);text-align:left;cursor:pointer;font-family:var(--ui)}
+.kw-r svg{grid-row:1/3;width:26px;height:32px}.kw-r b{font:650 1.02rem/1.2 var(--ui)}.kw-r .m{font:700 1.2rem/1 var(--ui);font-variant-numeric:tabular-nums}.kw-r small{grid-column:2/4;font:500 .86rem/1.25 var(--ui);color:var(--st-ink-2)}
+.kw-r[aria-pressed=true]{border-color:var(--k);box-shadow:0 0 0 1.5px var(--k)}
+.kw-r.nah{border-color:var(--st-ok);box-shadow:0 0 0 1.5px var(--st-ok)}.kw-r.nah small{color:var(--st-ok);font-weight:600}
+.kw-r:focus-visible{outline:3px solid var(--st-cyan);outline-offset:2px}
+.wt-h,.wt-b{position:absolute;inset:0;width:100%;height:100%;display:block}.wt-h{pointer-events:none}.wt-b{touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+.wette text{font-family:var(--ui);font-variant-numeric:tabular-nums;fill:var(--st-ink);font-weight:650;font-size:17px}
+.wt-ax path{stroke:var(--st-ink-2);stroke-width:2;fill:none}.wt-ax path:first-child{stroke:var(--st-ink);stroke-width:3;stroke-linecap:round}.wette .wt-ax text{fill:var(--st-ink-2);font-weight:600}
+.wt-f .st{stroke:var(--k);stroke-width:3.4;stroke-linecap:round}.wt-f .tu{fill:var(--k);stroke:var(--st-bg);stroke-width:1.2;stroke-linejoin:round}.wt-f .fu{fill:var(--k);stroke:var(--st-bg);stroke-width:1.5}.wette .wt-f text{fill:#101820;font-weight:800;font-size:15px}
+.wt-f .ma{fill:var(--st-ink)}.wette .wt-f .mt{fill:var(--st-bg);font-size:17px;font-weight:750}.wt-f.vorbei .tu{fill-opacity:.32;stroke:var(--k)}.wt-f.vorbei .st{stroke-opacity:.5}.wette .wt-f.vorbei text{fill:var(--k)}
+.wt-e path,.wt-e rect{fill:var(--st-cyan)}.wette .wt-e text{fill:#0C1620;font-weight:800;font-size:19px}.wette .wt-e text,.wette .wt-f .mt,.kw-r .m{font-variant-numeric:normal}
+.wette .w-t2{fill:var(--st-ink-2);font-weight:600}.wette .w-gold{fill:var(--st-gold)}.wette .w-rosa{fill:var(--st-pink)}.wette .w-cy{fill:var(--st-cyan)}.wette .w-rot{fill:var(--st-no)}.wette .w-gr{font-size:26px;font-weight:750;font-variant-numeric:normal}
+.wette .w-kon{paint-order:stroke;stroke:var(--st-bg);stroke-width:5px;stroke-linejoin:round}.wette .w-str{stroke:var(--st-gold);stroke-width:2.4;stroke-dasharray:8 7;fill:none}
+.wt-r{display:flex;align-items:center;gap:8px}.wt-r span{font:600 .95rem/1.2 var(--ui);color:var(--st-ink-2);margin-right:4px}
+.wt-n{min-height:46px;padding:0 14px;border-radius:999px;border:1.5px solid var(--st-edge-hi);background:var(--st-glass);color:var(--st-ink);font:650 1rem/1 var(--ui);cursor:pointer;white-space:nowrap}.wt-n:disabled{opacity:.42;cursor:default}
+.wt-leise,.wt-auf{border:0;background:none;color:var(--st-ink-2);font:600 .98rem/1.2 var(--ui);text-decoration:underline;text-underline-offset:.25em;min-height:44px;padding:0 6px;cursor:pointer}.wt-auf{position:absolute;right:0;top:-4px;padding:0}.scn.auto .scn-top:has(.wt-auf){position:relative;left:0;right:auto;top:0;padding-right:104px}
+.wt-n:focus-visible,.wt-leise:focus-visible,.wt-auf:focus-visible{outline:3px solid var(--st-cyan);outline-offset:2px}
+.wette .scn-bot{left:auto;width:var(--tb);flex-direction:column;align-items:stretch;gap:12px;pointer-events:auto}.wette .scn-cap{font-size:1.02rem;line-height:1.42;max-width:none}.wette .scn-ui{flex-wrap:wrap;gap:8px}.wette .scn-btn{flex:1 1 100%;justify-content:center}.wt-leise{margin:0 auto}
+.wt-r{flex:1 1 100%;flex-wrap:wrap}.wt-r span{flex:1 0 100%;margin:0}.wt-n{flex:1 1 auto}
+.wette .fest .kw-r{min-height:0;padding-block:6px}.wette .fest .kw-r svg{grid-row:1;width:18px;height:22px}.wette .fest .kw-r small{grid-column:2/4;grid-row:2}.wette .fest .kw-r{grid-template-columns:20px 1fr auto}
+.wette .w-wu{fill:#E9EEF1}.wette .w-wie{fill:#2C4A33}.wette .w-was{fill:#1C4E6B}.wette .w-san{fill:#C9B27C}.wette .w-bau{fill:#3F6A45}.wette .w-ste{fill:#8B6A43;stroke:#C9B27C;stroke-width:2}.wette .w-hau{fill:#2A3947}.wette .w-dac{fill:#46382F}.wette .w-hol{fill:#B07A45}
+body.beamer .kw{--k1:#D6458B;--k2:#1C94AC;--k3:#E07A1F}body.beamer .wt-e text{fill:#fff}body.beamer .wette .w-wu{fill:#fff;stroke:#7C8E9B;stroke-width:.7}body.beamer .wette .w-wie{fill:#BFD6B4}body.beamer .wette .w-was{fill:#BBDDF0}body.beamer .wette .w-bau{fill:#9CBF92}body.beamer .wette .w-hau{fill:#C9D3DA}body.beamer .wette .w-dac{fill:#B79A86}
+@container kwb (max-width:899px){.kw .scn-cap{font-size:1rem}.kw-r{padding:5px 11px 5px 9px;gap:0 9px}.wette .scn-cap{font-size:.95rem}}
+.wette .kw-r svg text{fill:#101820;font-size:11.5px;font-weight:800}
+@media (max-height:720px){.kw .scn-q{font-size:1.38rem}.kw .scn-s{margin-top:5px;font-size:1rem}.kw-r{min-height:46px;padding-block:3px}.kw-tafel{gap:6px}.kw-r svg{height:28px}.wette .scn-btn{height:44px}.wt-n{min-height:38px}.wette .scn-bot{gap:7px;bottom:12px}.wette .scn-cap{font-size:.92rem;line-height:1.34}.wt-leise{min-height:34px}
+/* Niedriges Fenster: nach der Auflösung steht jede Reihe in einer Zeile, die Nummer im Fähnchen */
+.wette:not(.stapel) .fest{gap:5px}.wette:not(.stapel) .fest .kw-r{display:flex;padding:4px 10px;border-radius:10px}.wette:not(.stapel) .fest .kw-r b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wette:not(.stapel) .fest .kw-r small{flex:1;font-size:.84rem}.wette:not(.stapel) .fest .kw-r .m{font-size:1rem}}
+/* Untereinander: hochkant und am Handy */
+.wette.stapel .scn-top{right:clamp(20px,3.2vw,40px)}.wette.stapel .kw-tafel{width:auto;left:clamp(20px,3.2vw,40px);grid-template-columns:repeat(3,minmax(0,1fr))}.wette.stapel.allein .kw-tafel{grid-template-columns:minmax(0,1fr)}
+.wette.stapel .scn-bot{left:clamp(20px,3.2vw,40px);width:auto;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:22px}.wette.stapel .scn-cap{flex:1 1 0;font-size:1.02rem}.wette.stapel .scn-ui{flex:0 0 min(300px,44%)}
+@container kwb (max-width:699px){.kw:not(.wette) .scn-top{right:clamp(20px,3.2vw,40px)}.kw:not(.wette) .kw-tafel{width:auto;left:clamp(20px,3.2vw,40px);grid-template-columns:repeat(3,minmax(0,1fr))}.kw.allein:not(.wette) .kw-tafel{grid-template-columns:minmax(0,1fr)}
+.kw:not(.allein) .kw-r{grid-template-columns:24px 1fr;gap:0 9px;padding:7px 9px;align-content:center}.kw:not(.allein) .kw-r svg{grid-row:1/3;width:24px}.kw:not(.allein) .kw-r .m{grid-column:2;min-height:1.2rem}.kw:not(.allein) .kw-r small{grid-column:1/3;grid-row:auto;padding-top:3px}
+.kw:not(.wette) .scn-bot,.wette.stapel .scn-bot{flex-direction:column;align-items:stretch;gap:10px}.wette.stapel .scn-ui{flex:none}.wette.stapel .scn-cap{flex:none;font-size:1rem}}
