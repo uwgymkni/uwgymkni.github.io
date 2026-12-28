@@ -1,0 +1,11 @@
+/* Knoten mit Fassungen */
+.fass{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 14px}
+.fass b{font:700 calc(14px*var(--z)) var(--ff-ui);color:var(--ink-2);margin-right:2px}
+.fass .btn{min-height:44px}
+.fass .btn[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.fass .sp{flex:1}
+.fszene svg{border-radius:10px 10px 0 0}
+.fszene .fsm{font:800 20px var(--ff-ui);fill:#16283a;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.fszene .fsm.hell{fill:#FFE9A8;stroke:#04141f}
+.fass{margin-top:12px}
+.angabe .fszene,.asheet .fszene{margin-top:14px}

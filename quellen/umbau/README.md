@@ -33,3 +33,9 @@ Läuft nach `p5b.py`, `p6b.py`, `p7b.py`:
 | `p5c.py` (lädt `reihe5.js`, `reihen5.js`, `reihe5.css`, `spaeter5.js`, `spaeter5.css`) | 5. Klasse: Reihen unter `#reihe` (sechs Reihen, in denen sich von Zeile zu Zeile genau eine Zahl ändert), Thema in gemischten Runden erst nach der Antwort, Minuszeichen in zusammengesetzten Texten |
 
 Eine neue Reihe ist ein Eintrag in `reihen5.js`; der Ablauf steht in `reihe5.js`.
+
+## 6. Klasse: Knoten 31 (28.12.2026)
+
+`p6c.py` (lädt `knoten31.js`, `knoten31.css`) setzt im Liniennetz den Knoten „Unterwegs in drei Welten“ ein: drei Fassungen (Drohne, Tauchroboter, Wetterballon) mit je drei Zahlensätzen, dazu je zwei eigene Zahlensätze für die Probeschularbeit. Läuft nach `p6b.py` und ändert beide Dateien:
+
+    python3 p6c.py <mathematik6.html> <klasse6.html>
