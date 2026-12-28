@@ -24,7 +24,7 @@ i{font-family:"STIX Two Text",Georgia,serif;font-size:1.06em}
 #l,#r{min-width:0;padding:clamp(20px,4vh,44px) clamp(20px,3.6vw,56px) calc(22px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:18px}
 #l{background:var(--f);color:var(--t);transition:background .35s,color .35s}#r{background:#fff}
 h1{margin:0;font-size:clamp(40px,6.4vw,86px);line-height:.95;font-weight:850;letter-spacing:-.035em}h2{margin:0;font-size:clamp(23px,2.7vw,34px);line-height:1.24;font-weight:650;letter-spacing:-.01em;text-wrap:pretty}p{margin:0;max-width:34em;text-wrap:pretty}
-.kl{display:flex;justify-content:space-between;gap:14px;font-weight:700;font-size:16px}.kl em{font-style:normal;opacity:.72}
+.kl{display:flex;justify-content:space-between;gap:14px;font-weight:700;font-size:16px}.kl em{font-style:normal;opacity:.72}.kl .zu{font-weight:500;opacity:.72}.kl .auf{animation:klauf .9s ease-out both}@keyframes klauf{from{opacity:0;transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.kl .auf{animation:none}}
 .un{margin-top:auto}
 .gr{align-self:flex-start;display:inline-flex;align-items:center;justify-content:center;min-height:60px;padding:8px 26px;font-size:20px;line-height:1.2;font-weight:700;background:#14181F;color:#fff;text-decoration:none;border-radius:2px;text-align:center}.gr.li{background:none;box-shadow:inset 0 0 0 2.5px #14181F;color:#14181F}#l .gr{background:var(--t);color:var(--f)}#l .gr.li{background:none;color:var(--t);box-shadow:inset 0 0 0 2.5px var(--t)}.gr:disabled{opacity:.32;cursor:default}
 .zl{display:flex;flex-wrap:wrap;gap:12px}.zl>.gr{flex:1 1 190px;align-self:stretch}
@@ -121,7 +121,9 @@ function frage(alt) {
     feld = el('div', { style: 'display:grid;gap:16px' }, el('div', { class: 'fe' }, ...ein.map((i, n) => el('label', {}, r0.length > 1 ? el('span', { html: f.l[n] }) : null, i, !n || r0.length < 2 ? el('span', { html: r0.length > 1 ? '' : f.u || '' }) : null))), tz); feld._t = tz;
   }
   unten.append(zs); if (!LS.get('heute.tipp')) unten.append(el('p', { style: 'font-size:16px;color:#56606B' }, 'Beide Knöpfe prüfen deine Antwort. Geratenes kommt morgen noch einmal, auch wenn es stimmt.'));
-  zeig(q.k, [el('div', { class: 'kl' }, el('span', {}, q.t), el('em', {}, e.neu ? 'noch einmal, neue Zahlen' : q.k === Z.k ? '' : `aus der ${q.k}. Klasse`)), el('h2', { html: f.q }), bild, el('div', { class: 'un' }, pu)], [feld, unten]); reif(); if (ein && matchMedia('(pointer:fine)').matches) ein[0].focus({ preventScroll: true });
+  /* Worum es geht, steht erst nach der Antwort da: Das passende Verfahren zu erkennen gehört zur Übung */
+  const th = el('span', { class: e.neu ? null : 'zu' }, e.neu ? q.t : 'Worum geht es hier?');
+  zeig(q.k, [el('div', { class: 'kl' }, th, el('em', {}, e.neu ? 'noch einmal, neue Zahlen' : q.k === Z.k ? '' : `aus der ${q.k}. Klasse`)), el('h2', { html: f.q }), bild, el('div', { class: 'un' }, pu)], [feld, unten]); reif(); if (ein && matchMedia('(pointer:fine)').matches) ein[0].focus({ preventScroll: true });
   function richtig(v) { return r0.every((s, i) => Math.abs(v[i] - s) <= (f.tol || 1e-9 + Math.abs(s) * 1e-6)); }
   function los(sich) {
     if (!reif() || fertig) return; LS.set('heute.tipp', '1'); const v = auswahl ? null : ein.map(i => zahl(i.value)), ok = auswahl ? gew === f.o[0] : richtig(v); versuch++;
@@ -131,7 +133,7 @@ function frage(alt) {
     aus(ok);
   }
   function aus(ok) {
-    fertig = true; const H = tag(), g = Z.q[q.id] || [0, 0]; let b = g[0];
+    fertig = true; if (!e.neu) { th.textContent = q.t; th.className = 'auf'; } const H = tag(), g = Z.q[q.id] || [0, 0]; let b = g[0];
     /* Mitschreiben für „Meine Kurve“: [Tage seit dem letzten Mal (−1 beim ersten Mal), richtig, sicher]. Bleibt am Gerät */
     if (!e.neu) { Z.log.push([g[3] == null ? -1 : H - g[3], e.ok ? 1 : 0, e.sich ? 1 : 0]); Z.log = Z.log.slice(-1500); } if (!e.ok) b = 0; else if (e.sich && !e.neu) b = Math.min(ABST.length, b + 1); if (!e.neu || !e.ok) { Z.q[q.id] = [b, H + (b ? ABST[b - 1] : 1), (g[2] || 0) + (e.ok ? 0 : 1), H]; } sicher();
     if (!e.neu) { R.log.push([q, e.sich, e.ok]); if (!e.ok) R.Q.push({ k: q, neu: 1 }); }
