@@ -5820,7 +5820,7 @@ Object.assign(HS,{'11.1':()=>[190,[3,6,5,3,1].map((v,i)=>hf(hr(30+i*50,150-v*20,
 const wz=x=>Z(rd(x,2)),F=(q,o,r,t)=>({q,o,r,t}),U=(tu,ok,zu,nur=[])=>({tu,ok,zu,nur}),opsS=L=>s=>{const f=L[s.f],z=f.z||'x';return s.n==0?(f.z?`Gesucht ist ${z}. Was wurde mit ${z} zuletzt gemacht? Das kommt zuerst weg.`:L==LV2?'Zwei Gleichungen, zwei Unbekannte. Beide sollen gleichzeitig stimmen.':'Schau, was x noch festhält.'):s.n<f.p.length?'Links und rechts ist dasselbe passiert. Darum stimmt die Gleichung noch.':/L = \{ \}/.test(f.p.at(-1)[1])?'Fertig. Herausgekommen ist genau die verbotene Zahl, darum gibt es keine Lösung.':'Fertig. Jede Zeile sagt dasselbe, nur anders geschrieben.'};
 const zwi=(A,k)=>{const w=A**(1/k),g=Math.round(w),m=x=>Array(k).fill(x).join(' · ');if(Math.abs(g**k-A)<1e-9)return `${m(g)} = ${A}, es geht sich genau aus.`;const u=Math.floor(w);return `${m(u)} = ${u**k} ist zu wenig, ${m(u+1)} = ${(u+1)**k} ist zu viel. Die Wahrheit liegt dazwischen.`};
 const ER={
-'1.1':{s:s=>zwi(s.A,2),e:[
+'1.1':{d:[[76,650,590,52]],s:s=>zwi(s.A,2),e:[
  ['Eine quadratische Bodenplatte von oben. Jedes Kästchen ist 1 dm² groß. Diese Platte bedeckt 16 Kästchen.',{A:16,v:1},[80,440,215,210],F('Wie viele Kästchen liegen in einer Reihe?',['8','4','16'],1,'4 Reihen zu je 4 Kästchen, 4 · 4 = 16. Die Seite ist 4 dm lang.')],
  ['Fläche 16 hinein, Seite 4 heraus: Dieser Rückweg heißt Wurzelziehen. Man schreibt √16 = 4.',{},[690,110,270,290]],
  ['Am gelben Griff kannst du die Platte größer ziehen.',{},0,U('Mach sie 36 dm² groß.',s=>s.A==36,{A:36},['A'])],

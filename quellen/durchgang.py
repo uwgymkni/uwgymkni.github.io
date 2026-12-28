@@ -100,6 +100,7 @@ MEHR={
   ('1.1: Vorschnells Zahl',"insp:{b:'„√16 ist 8.","insp:{an:{A:16,v:0},auf:{v:1},b:'„√16 ist 8."),
   ('6.3: Vorschnells Bild',"insp:{b:'„5/x = 10, also","insp:{an:{f:0,n:0,m:''},b:'„5/x = 10, also"),
   ('8.2: Vorschnells Zahlen',"insp:{b:'„4 nach rechts, 2","insp:{an:{b:'1/2',x:0,w:4,v:0},b:'„4 nach rechts, 2"),
+  ('1.1: Skala steht beim Raten nicht da',"'1.1':{s:s=>","'1.1':{d:[[76,650,590,52]],s:s=>"),
   ('8.2: k steht beim Raten nicht da',"'8.2':{s:s=>","'8.2':{d:[[800,90,190,345]],s:s=>"),
   ('10.2: ein Drittel steht beim Raten nicht da',"'10.2':{s:s=>","'10.2':{d:[[715,130,280,395],[88,455,42,95]],s:s=>"),
   *mitrechnen(4,'dritte'),*L4,('Bild bleibt stehen, Knopf zeigen',"${m=='ja'?'':`<div class=\"reihe\"><button class=\"btn\" data-q>","${m=='ja'?`<div class=\"reihe\">"+K4+"</div>`:`<div class=\"reihe\"><button class=\"btn\" data-q>"),
