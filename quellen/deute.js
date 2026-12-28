@@ -21,8 +21,6 @@ function deute(v, r) {
   if (r > 1 && r < 100 && g(v, 100 - r) && !g(r, 50)) return 'Das ist der Rest auf 100. Ist das Gegenteil gefragt?';
   for (var k = -6; k <= 6; k++) if (k && g(v, r * Math.pow(10, k))) return 'Die Ziffern stimmen, das Komma sitzt falsch.';
   if (!g(b, 1) && g(v, 1 / r)) return 'Das ist der Kehrwert. Zähler und Nenner sind vertauscht.';
-  if (g(v, 2 * r)) return 'Das ist genau doppelt so viel.';
-  if (g(v, r / 2)) return 'Das ist genau die Hälfte.';
   if (b !== 1 && r > 0 && g(v, r * r) && !g(r, 2)) return 'Zum Schluss fehlt noch die Wurzel.';
   if (b !== 1 && v > 0 && r > 0 && g(v * v, r)) return 'Eine Wurzel zu viel, oder ein Quadrat ist vergessen.';
   if (b < 3 && b % 1 && g(v, r - 1)) return 'Genau 1 daneben. Änderungsfaktor und relative Änderung unterscheiden sich um 1.';

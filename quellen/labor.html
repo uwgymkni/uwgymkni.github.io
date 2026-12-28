@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
 <meta name="description" content="Eigene Rechenzeilen am Faden, die eigene Bewegung als Graph, zwei Hände für ein Verhältnis und eine Falle für den Sitznachbarn. Gym Knittelfeld.">
 <meta name="theme-color" content="#14181F">
+<script>try{var t=localStorage.getItem("om-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.setAttribute("data-dunkel","")}catch(e){}</script>
 <title>Labor · Mathematik Oberstufe · Gym Knittelfeld</title>
 <link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png"><link rel="manifest" href="../oberstufe.webmanifest">
 <style>
@@ -14,15 +15,15 @@
 @font-face{font-family:"STIX Two Text";font-style:normal;font-weight:400 700;font-display:swap;src:url(../schriften/stix-two-text-latin-wght-normal.woff2) format("woff2")}
 #kopf{overflow-x:auto;scrollbar-width:none}#kopf a,#kopf button{flex:none}@media(max-width:385px){#kopf{padding:0 1px!important}#kopf a{padding:0 5px!important}}
 i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;font-size:24px}
-.fbd svg{display:block;width:100%;overflow:visible}.fbd text{font:500 22px "STIX Two Text",Georgia,serif;fill:#14181F}.fbd .z{font:650 14px Archivo,sans-serif;fill:#56606B}
+.fbd svg{display:block;width:100%;overflow:visible}.fbd text{font:500 22px "STIX Two Text",Georgia,serif;fill:var(--tx)}.fbd .z{font:650 14px Archivo,sans-serif;fill:var(--grau)}
 .fbd .neu .l{stroke-dasharray:1;animation:zieh .55s ease-out both}.fbd .neu .s{animation:auf .3s .45s both}
-.ein{display:flex;gap:10px}.ein input,.zei input{flex:1;min-width:0;height:54px;border:0;border-bottom:4px solid #14181F;background:#F2F4F6;border-radius:0;padding:0 14px;font:500 24px "STIX Two Text",Georgia,serif}.ein input:focus,.zei input:focus{outline:0;background:#E4EFF7}
-.tb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.tb button{height:clamp(44px,6.4vh,54px);font-size:21px;font-weight:600;background:#EDF0F3;border-radius:2px}.tb button:active{background:#CFD6DD}.tb .m{font:500 23px "STIX Two Text",Georgia,serif}
-.vo{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.vo button{min-height:50px;padding:0 18px;box-shadow:inset 0 0 0 2px #C9CFD6;font:500 21px "STIX Two Text",Georgia,serif}.vo button:hover{box-shadow:inset 0 0 0 2px #14181F}
+.ein{display:flex;gap:10px}.ein input,.zei input{flex:1;min-width:0;height:54px;border:0;border-bottom:4px solid var(--tx);background:var(--fe);border-radius:0;padding:0 14px;font:500 24px "STIX Two Text",Georgia,serif}.ein input:focus,.zei input:focus{outline:0;background:var(--fa)}
+.tb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}.tb button{height:clamp(44px,6.4vh,54px);font-size:21px;font-weight:600;background:var(--ta);border-radius:2px}.tb button:active{background:var(--tb)}.tb .m{font:500 23px "STIX Two Text",Georgia,serif}
+.vo{display:flex;flex-wrap:wrap;gap:8px;min-height:50px}.vo button{min-height:50px;padding:0 18px;box-shadow:inset 0 0 0 2px var(--li);font:500 21px "STIX Two Text",Georgia,serif}.vo button:hover{box-shadow:inset 0 0 0 2px var(--tx)}
 .sag{font-size:20px;min-height:86px}
-.zei{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px 10px;align-items:center}.zei>span{font-weight:700;color:#56606B}.zei .fix{font:500 24px "STIX Two Text",Georgia,serif;padding:8px 14px}.zei input.an{background:#E4EFF7}
-.fal{border:0;background:#F2F4F6;height:54px;width:100%;padding:0 14px;font-size:18px;border-bottom:3px solid #C9CFD6;border-radius:0}
-#hd{position:relative;flex:1;min-height:420px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;background:#C8CED5;transition:background .15s}#hd.gut{background:#7CCB9A}#hd svg{position:absolute;inset:0;width:100%;height:100%}#hd text{font:700 20px Archivo,sans-serif;fill:#14181F}
+.zei{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px 10px;align-items:center}.zei>span{font-weight:700;color:var(--grau)}.zei .fix{font:500 24px "STIX Two Text",Georgia,serif;padding:8px 14px}.zei input.an{background:var(--fa)}
+.fal{border:0;background:var(--fe);height:54px;width:100%;padding:0 14px;font-size:18px;border-bottom:3px solid var(--li);border-radius:0}
+#hd{--tx:#14181F;--bg:#fff;color:#14181F;position:relative;flex:1;min-height:420px;touch-action:none;-webkit-user-select:none;user-select:none;cursor:pointer;background:#C8CED5;transition:background .15s}#hd.gut{background:#7CCB9A}#hd svg{position:absolute;inset:0;width:100%;height:100%}#hd text{font:700 20px Archivo,sans-serif;fill:#14181F}
 .kam{position:relative;background:#14181F;color:#fff;overflow:hidden}.kam video,.kam canvas{display:block;width:100%;height:100%;object-fit:cover}.kam .rahm{position:absolute;inset:0}
 .zwei{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,30%);gap:14px}
 .gross{font-size:clamp(90px,20vw,220px);font-weight:850;line-height:.9;letter-spacing:-.04em}
@@ -46,7 +47,7 @@ i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;fo
 /*HELFER*/
 const LAB = LS.js('labor.v1', {}) || {}, labSpei = () => LS.set('labor.v1', JSON.stringify(LAB));
 const hinweis = (c, t, ...p) => el('div', { class: 'ru', style: '--c:' + c }, el('b', {}, t), ...p.filter(Boolean).map(x => typeof x === 'string' ? el('p', {}, x) : x));
-const GRUEN = '#147A46', ROT = '#B5121F', GELB = '#9A5B00', kopfz = (a, b) => el('div', { class: 'kl' }, el('span', {}, a), el('em', {}, b || ''));
+const GRUEN = 'var(--gut)', ROT = 'var(--rot)', GELB = 'var(--gelb)', kopfz = (a, b) => el('div', { class: 'kl' }, el('span', {}, a), el('em', {}, b || ''));
 /* Formeltext: Buchstaben kursiv, Wörter wie „oder“ nicht */
 const gl = t => { const s = el('span', { class: 'gl' }); String(t).split(/(\b(?:oder|sin|cos|tan|ln|log)\b|[a-zA-Zˣ])/).forEach(k => { if (k) s.append(/^[a-zA-Z]$/.test(k) ? el('i', {}, k) : k); }); return s; };
 const NSV = 'http://www.w3.org/2000/svg', sv = (t, a, p, x) => { const e = document.createElementNS(NSV, t); for (const k in a) e.setAttribute(k, a[k]); if (x != null) e.textContent = x; p && p.appendChild(e); return e; };
@@ -67,14 +68,14 @@ let AUS = [];
 const zeile = (a, b, u) => el('li', {}, el('a', { href: u }, el('b', {}, a), el('em', {}, b)));
 function anfang() {
   zeig(0, [el('h1', {}, 'Labor'), el('h2', {}, 'Hier rechnet die Seite mit dem, was von dir kommt: deine Zeile, dein Weg durchs Zimmer, deine Hände.'), el('p', {}, STAND.lehrer() ? 'Für die Stunde: Der Gang braucht einen ausgedruckten Marker und zwei Meter Platz. Falle und Münzen gehen am besten zu zweit. Alles bleibt auf dem Gerät, ein QR-Code trägt es zum nächsten.' : 'Alles bleibt auf diesem Gerät. Weitergeben geht mit einem QR-Code oder mit dem Gerät in der Hand.')],
-    [el('ul', { class: 'li2' }, zeile('Der Faden', 'deine Gleichungszeilen', '#faden'), zeile('Derselbe Gang, vier Jahre', 'geh einen Graphen', '#gang'), zeile('Zwei Hände', 'ein Verhältnis spüren', '#haende'), zeile('Eine Falle stellen', 'zu zweit', '#falle'), zeile('Echt oder erfunden?', 'Münzen, zu zweit', '#muenzen')),
-      el('h2', { style: 'font-size:22px;margin-top:10px' }, 'Versteckt in den Klassen'), el('ul', { class: 'li2' }, ...FUND.map(b => zeile(b[1], b[0] + '. Klasse · ' + b[2], b[3])))]);
+    [el('ul', { class: 'li2' }, zeile('Der Faden', 'deine Gleichungszeilen', '#faden'), zeile('Derselbe Gang, vier Jahre', 'geh einen Graphen', '#gang'), zeile('Zwei Hände', 'ein Verhältnis spüren', '#haende'), zeile('Eine Falle stellen', 'zu zweit', '#falle'), zeile('Echt oder erfunden?', 'Münzen, zu zweit', '#muenzen'), zeile('Eine Tonne, vier Jahre', 'von der 5. bis zur 8. Klasse', '/heute/#tonne'), zeile('Heute', 'sechs Fragen aus allen Klassen', '/heute/')),
+      el('h2', { style: 'font-size:22px;margin-top:10px' }, 'Versteckt in den Klassen'), el('ul', { class: 'li2' }, ...FUND.map(b => zeile(b[1], b[0] + '. Klasse · ' + b[2], b[3]))), el('p', { style: 'font-size:16px' }, hell())]);
 }
 const ORT = { '': ['Labor', anfang], faden: ['Faden', faden], gang: ['Gang', gang], haende: ['Zwei Hände', haende], falle: ['Falle', falle], muenzen: ['Münzen', muenzen] };
 function eng() { $('#w').classList.toggle('eng', innerWidth < 760 || innerWidth < innerHeight * .92); }
 function route() {
   AUS.splice(0).forEach(f => { try { f(); } catch (_) { } }); const h = decodeURIComponent(location.hash.slice(1)), i = h.indexOf('/'), k = ORT[i < 0 ? h : h.slice(0, i)] ? (i < 0 ? h : h.slice(0, i)) : '', x = i < 0 ? '' : h.slice(i + 1);
-  $('#kopf').replaceChildren(el('a', { href: '/kurve/', 'aria-label': 'Zur Startseite' }, 'Start'), ...Object.keys(ORT).map(j => el('a', { href: '#' + j, 'aria-current': j === k ? 'page' : null }, ORT[j][0])));
+  $('#kopf').replaceChildren(ALLE(), ...Object.keys(ORT).map(j => el('a', { href: '#' + j, 'aria-current': j === k ? 'page' : null }, ORT[j][0])));
   document.title = ORT[k][0] + ' · Mathematik Oberstufe'; $('#w').scrollTop = 0; ORT[k][1](x); const a = $('#kopf [aria-current]'); if (a) $('#kopf').scrollLeft = a.offsetLeft - 80;
 }
 addEventListener('resize', eng); eng(); addEventListener('hashchange', route);

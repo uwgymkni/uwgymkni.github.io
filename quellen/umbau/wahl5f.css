@@ -1,0 +1,6 @@
+/* Worum geht es? Drei Vorschläge zum Antippen (28.12.2026) */
+.ww{margin:12px 0 14px;display:grid;gap:7px}.wwf{font:600 .95rem/1.2 var(--ff-ui);color:var(--ink-2)}.wwk{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wwb{min-height:44px;padding:8px 14px;border:1.5px solid var(--ink-2);background:var(--panel);color:var(--ink);font:600 1rem/1.25 var(--ff-ui);text-align:left;cursor:pointer}
+.wwb:hover{background:var(--panel-2)}.wwb.nein{text-decoration:line-through;color:var(--ink-3);border-color:var(--line);cursor:default}.wwb.ja{border-color:var(--rise);background:color-mix(in srgb,var(--rise) 12%,var(--panel));cursor:default}.wwb.ja::before{content:"✓ ";color:var(--rise)}
+.wwh{margin:0;font-size:.98rem;color:var(--ink-2)}
+.psk{grid-template-columns:1fr;margin-bottom:18px}.psk .pacts{margin-top:6px}

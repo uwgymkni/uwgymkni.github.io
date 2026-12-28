@@ -6,6 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mathe">
 <meta name="description" content="Mathematik für die Oberstufe am Gym Knittelfeld: 5. bis 8. Klasse und Matura auf einer Kurve.">
 <meta name="theme-color" content="#FFFFFF">
+<script>try{var t=localStorage.getItem("om-theme");if(t?t==="dark":matchMedia("(prefers-color-scheme:dark)").matches)document.documentElement.setAttribute("data-dunkel","")}catch(e){}</script>
 <title>Mathematik Oberstufe · Gym Knittelfeld</title>
 <link rel="icon" href="../symbol.png"><link rel="apple-touch-icon" href="../symbol.png"><link rel="manifest" href="../oberstufe.webmanifest">
 <style>
@@ -25,7 +26,7 @@ header{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-ite
 #sch:focus-visible+svg .griff{stroke-width:9}
 svg{position:absolute;left:0;top:0;pointer-events:none;display:block}
 #zug{position:absolute;left:0;right:0;touch-action:none;cursor:grab}#zug:active{cursor:grabbing}
-.in{position:absolute;pointer-events:none}.in a{pointer-events:auto}.in.neu{animation:auf .28s ease}@keyframes auf{from{opacity:0;transform:translateY(6px)}}
+.in{position:absolute;pointer-events:none}.in a,.in button{pointer-events:auto}.in.neu{animation:auf .28s ease}@keyframes auf{from{opacity:0;transform:translateY(6px)}}
 h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em;text-wrap:balance}
 /* Handy: Der Spruch bleibt einzeilig, sonst liegt der Knopf darauf */
 @media(max-width:759px){h1{font-size:min(30px,calc(168vw / var(--n,22)));white-space:nowrap}}
@@ -37,6 +38,9 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
 #recht{display:flex;flex-wrap:wrap;column-gap:22px;margin-top:-14px}#recht #fund{font-weight:700}#recht a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 #heute{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;background:#14181F;color:#fff;border-radius:2px;margin-left:auto}#heute:hover{text-decoration:none}@media(max-width:899px){#heute span{display:none}}@media(max-width:480px){header{gap:6px;padding:0 10px}#heute{padding:0 10px}header>div:first-child{white-space:normal;width:min-content;font-size:13px;line-height:1.15}}
 @media(max-width:759px){#recht{column-gap:12px}#recht a{font-size:14px;white-space:nowrap}#recht #fund{width:100%;font-size:15px}}
+/* Handy quer: Formel und Punkt lagen übereinander; ganz schmale Handys: Kopfzeile */ @media(max-height:480px) and (min-width:760px){#f{display:none}#w{min-height:720px}} @media(max-width:350px){header{gap:3px;padding:0 7px}#heute{padding:0 8px}header button{padding-left:4px;padding-right:4px;font-size:13px}h1{display:none}} /* Dunkle Ansicht: dieselbe Kurve, gedämpfte Flächen (Farben in DU) */
+:root[data-dunkel] body{background:#0E131B;color:#E9EEF5}:root[data-dunkel] #heute{background:#E9EEF5;color:#0E131B}
+#hell{border:0;background:none;padding:0;min-height:44px;font-size:15px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}@media(max-width:759px){#hell{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.in.neu{animation:none}}
 </style>
 </head>
@@ -48,13 +52,14 @@ h1{margin:0;font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.01em
   <svg id="sv" aria-hidden="true"><defs></defs><path id="fl" fill="#fff" fill-opacity=".34"/><g id="kv"></g><path id="hi" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><text id="tx" stroke-width="7" stroke-linejoin="round" paint-order="stroke" font-size="22" font-weight="700" font-family="Archivo,sans-serif"/><circle id="pu" class="griff" r="17" stroke-width="6"/><path id="fz" class="griff" stroke-width="3" d="M44 0C44-5 38-7 30-7H12L-8-34H-17L-8-7H-26L-34-17H-41L-37 0L-41 17H-34L-26 7H-8L-17 34H-8L12 7H30C38 7 44 5 44 0Z"/><path id="pf" d="M-34-8L-42 0L-34 8M34-8L42 0L34 8" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
   <div id="zug"></div>
   <div class="in" id="o"><h1></h1><p id="f"></p></div>
-  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><div id="recht"><a id="fund"></a><a href="/heute/#sichern">Lernstand mitnehmen</a><a href="/impressum/">Impressum, Datenschutz</a></div></div>
+  <div class="in" id="u"><p></p><a id="los"></a><nav aria-label="Bereiche"></nav><div id="recht"><a id="fund"></a><a href="/heute/#sichern">Lernstand mitnehmen</a><button type="button" id="hell"></button><a href="/unterstufe/">Unterstufe, 1. bis 4. Klasse</a><a href="/impressum/">Impressum, Datenschutz</a></div></div>
 </div>
 <script src="/lern.js" defer></script>
 <script>
 (() => {
 'use strict';
 /*STAND*/
+const $ = s => document.querySelector(s);
 const T = [
   { name: '5. Klasse', nr: '5', farbe: '#8DC5EA', tinte: '#14275A', strich: '#14275A', motto: 'Acht Gipfel bis Juni.', f: 'f(x) = −0,175 · (x − 5,5)² + 8,8', heim: .34 },
   { name: '6. Klasse', nr: '6', farbe: '#0D1522', tinte: '#F4EDE2', strich: '#F2B35A', motto: 'Bitte rechts stehen, links rechnen.', f: 'f(x) = 5,26 · 0,74<sup>x</sup>', heim: .16 },
@@ -62,6 +67,9 @@ const T = [
   { name: '8. Klasse', nr: '8', farbe: '#B5121F', tinte: '#FFFFFF', strich: '#FFFFFF', motto: 'Zwei Wege über den Rubikon.', f: 'P(X ≤ x) ist eine Fläche', heim: .6 },
   { name: 'Matura', nr: 'M', farbe: '#FFB547', tinte: '#141C33', strich: '#141C33', motto: 'Bitte anschnallen.', f: '', heim: .62 }
 ];
+/* Dunkel: [Fläche, Schrift, Kurve] je Streifen */
+const DU = [['#17354D', '#D9ECF8', '#8DC5EA'], ['#0D1522', '#F4EDE2', '#F2B35A'], ['#22302C', '#F1EBD8', '#FF8A68'], ['#5C0E18', '#FFFFFF', '#FFFFFF'], ['#3D2B08', '#FFDDA0', '#FFB547']], HE = T.map(t => [t.farbe, t.tinte, t.strich]);
+const faerbe = () => { const d = STAND.dunkel(); T.forEach((t, i) => { [t.farbe, t.tinte, t.strich] = (d ? DU : HE)[i]; }); $('#hell').textContent = d ? 'Helle Ansicht' : 'Dunkle Ansicht'; document.querySelector('meta[name=theme-color]').content = d ? '#0E131B' : '#FFFFFF'; };
 /* Fünf Funktionen, an den Nahtstellen gleicher Wert und gleiche Steigung. Jede hat ihr eigenes x von 0 bis 10. */
 const f5 = x => 8.8 - .175 * (x - 5.5) ** 2, A6 = f5(10), L6 = 1.575 / A6, f6 = x => A6 * Math.exp(-L6 * x);
 const s6 = L6 * f6(10), K = 40, H8 = 7.6, S8 = 1.6, g0 = Math.exp(-25 / (2 * S8 * S8)), s8 = H8 * g0 * 5 / (S8 * S8);
@@ -72,9 +80,9 @@ const y9 = f8(10), b9 = (10.6 - y9 + 10 * s8) / 100, f9 = x => y9 - s8 * x + b9 
 const F = [f5, f6, f7, f8, f9], fu = u => { const i = Math.min(4, Math.floor(u)); return F[i]((u - i) * 10); }, ab1 = (i, x) => (F[i](x + .001) - F[i](x - .001)) / .002;
 const Phi = z => { const t = 1 / (1 + .2316419 * Math.abs(z)), q = .3989423 * Math.exp(-z * z / 2) * t * (.3193815 + t * (-.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - q : q; };
 const de = (v, n) => v.toFixed(n).replace('.', ',').replace('-', '−'), NS = 'http://www.w3.org/2000/svg', N = 80;
-const $ = s => document.querySelector(s), w = $('#w'), sv = $('#sv'), setz = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); }, ruhig = matchMedia('(prefers-reduced-motion:reduce)');
-let L = STAND.lehrer(), D = STAND.alle(L), akt = -1, start = STAND.klasse(), br = T.map((_, n) => n === start ? 4.4 : 1), p = start + T[start].heim, ziel = null, raf = 0, zieht = false, mx = 0, tipp = !STAND.LS.get('portal.kurve'), W = 0, H = 0;
-T.forEach((t, i) => {
+const w = $('#w'), sv = $('#sv'), setz = (e, o) => { for (const k in o) e.setAttribute(k, o[k]); }, ruhig = matchMedia('(prefers-reduced-motion:reduce)');
+let L = STAND.lehrer(), D = STAND.alle(L), akt = -1, start = STAND.klasse(), br = T.map((_, n) => n === start ? 4.4 : 1), p = start + T[start].heim, ziel = null, raf = 0, zieht = false, mx = 0, tipp = !STAND.LS.get('portal.kurve'), W = 0, H = 0, FU = 300, FB = 0;
+faerbe(); T.forEach((t, i) => {
   const b = document.createElement('button'); b.type = 'button'; b.className = 'st'; b.innerHTML = '<b></b><i></i>'; b.style.background = t.farbe; b.style.color = t.tinte; b.firstChild.textContent = t.nr; b.onclick = () => geh(i); $('#sts').append(b); t.b = b;
   const c = document.createElementNS(NS, 'clipPath'), r = document.createElementNS(NS, 'rect'), g = document.createElementNS(NS, 'g'), a = document.createElementNS(NS, 'path'), k = document.createElementNS(NS, 'path');
   c.id = 'k' + i; c.append(r); sv.querySelector('defs').append(c); setz(g, { 'clip-path': `url(#k${i})` }); setz(a, { stroke: t.tinte, 'stroke-opacity': .55, 'stroke-width': 2, fill: 'none' }); setz(k, { stroke: t.strich, 'stroke-width': 9, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', fill: 'none' }); g.append(a, k); $('#kv').append(g); Object.assign(t, { r, a, k });
@@ -84,7 +92,7 @@ const kanten = () => { const s = br.reduce((a, b) => a + b, 0), k = [0]; br.forE
 const xvon = (k, u) => { const i = Math.min(4, Math.floor(u)); return k[i] + (u - i) * (k[i + 1] - k[i]); };
 const uvon = (k, x) => { let i = 0; while (i < 4 && k[i + 1] <= x) i++; return Math.min(4.995, Math.max(.005, i + (x - k[i]) / (k[i + 1] - k[i]))); };
 function male() {
-  const k = kanten(), a = Math.min(4, Math.floor(p)), t = T[a], xl = (p - a) * 10, klein = W < 760, fuss = klein ? 300 : 0, oben = klein ? 190 : 292, basis = klein ? H - fuss - 34 : H - (W < 1000 ? 280 : 236), e = (basis - oben) / 10.2, Y = v => basis - v * e, X = u => xvon(k, u), breit = k[a + 1] - k[a], schmal = Math.min(...k.slice(1).map((v, i) => v - k[i]));
+  const k = kanten(), a = Math.min(4, Math.floor(p)), t = T[a], xl = (p - a) * 10, klein = W < 760, fuss = klein ? FU : 0, oben = klein ? 190 : 292, basis = klein ? H - fuss - 34 : H - Math.max(W < 1000 ? 280 : 236, FB), e = (basis - oben) / 10.2, Y = v => basis - v * e, X = u => xvon(k, u), breit = k[a + 1] - k[a], schmal = Math.min(...k.slice(1).map((v, i) => v - k[i]));
   let kurve = ''; for (let j = 0; j <= 5 * N; j++) { const u = Math.min(4.9999, j / N); kurve += (j ? 'L' : 'M') + X(u).toFixed(1) + ' ' + Y(fu(u)).toFixed(1); }
   let achse = `M0 ${basis}H${W}`; for (let j = 1; j < 10; j++) achse += `M${X(a + j / 10).toFixed(1)} ${basis - 6}v12`;
   T.forEach((s, i) => {
@@ -107,12 +115,15 @@ function male() {
 }
 function text(neu) {
   const t = T[akt], d = D[akt], g = $('#los'); $('h1').textContent = t.motto; $('h1').style.setProperty('--n', t.motto.length); $('#f').innerHTML = t.f; g.style.background = t.tinte; g.style.color = t.farbe; g.href = d.z; g.onclick = fort; g.textContent = (L ? 'Zeigen: ' : d.neu ? 'Anfangen: ' : 'Weiter: ') + d.t;
-  const q = $('#u p'); q.hidden = L || !d.d; q.textContent = `${d.d} von ${d.n} ${d.w} geschafft`;
+  const q = $('#u p'); q.hidden = L || !d.d; q.textContent = d.d < d.n * .1 ? `Angefangen: ${d.d === 1 ? (akt === 4 ? 'eine Kernstation' : 'ein Schritt') : d.d + (akt === 4 ? ' Kernstationen' : ' Schritte')} geschafft` : `${d.d} von ${d.n} ${d.w} geschafft`;
   const nav = $('#u nav'); nav.textContent = ''; TUER[akt].forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = akt === 2 ? z.replace(/(#|$)/, (L ? '?lehrer' : '?schueler') + '$1') : z; b.onclick = fort; nav.append(b); }); { const b = document.createElement('a'); b.textContent = 'Labor'; b.href = '/labor/'; nav.append(b); }
+  if (L) [akt < 4 && ['Stand der Klasse', '/heute/#klasse'], LEHRE[akt]].filter(Boolean).forEach(([n, z]) => { const b = document.createElement('a'); b.textContent = n; b.href = z; b.onclick = fort; nav.append(b); });
   /* Jeden Tag ein anderer Fund aus dieser Klasse, bei der Matura der Faden */
   const fu = FUND.filter(x => x[0] === akt + 5), fd = fu[Math.floor(Date.now() / 864e5) % (fu.length || 1)] || [0, 'Eigene Gleichungen am Faden', '', '/labor/#faden/eigene']; $('#fund').textContent = (W < 760 ? 'Probier: ' : 'Zum Ausprobieren: ') + fd[1]; $('#fund').href = fd[3].replace('?schueler', L ? '?lehrer' : '?schueler');
   T.forEach((s, i) => { const e = D[i]; s.b.setAttribute('aria-pressed', String(i === akt)); s.b.setAttribute('aria-label', s.name + (L ? '' : `, ${e.d} von ${e.n} ${e.w}`)); s.b.lastChild.textContent = L || !e.d ? '' : `${e.d} von ${e.n}`; });
   document.querySelectorAll('.seg button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.l === '1') === L)));
+  /* Handy: Der Fuß ist so hoch, wie Spruch, Stand und Knöpfe brauchen. Mit fester Höhe lag der Stand auf dem Spruch */
+  if (W < 760) { const f = Math.max(300, $('#u').offsetHeight + $('h1').offsetHeight + 34); if (f !== FU) { FU = f; requestAnimationFrame(male); } } else { const f = $('#u').offsetHeight + 14; if (f !== FB) { FB = f; requestAnimationFrame(male); } }
   if (neu) ['#o', '#u'].forEach(s => { const e = $(s); e.classList.remove('neu'); void e.offsetWidth; e.classList.add('neu'); });
 }
 function fort() { STAND.ansicht(L); STAND.merke(akt, 'kurve'); }
@@ -131,6 +142,7 @@ const geh = i => { ziel = i + T[i].heim; lauf(); };
 const zug = $('#zug'), ort = e => { mx = e.clientX - w.getBoundingClientRect().left; }, los = () => { zieht = false; };
 zug.onpointerdown = e => { zug.setPointerCapture(e.pointerId); zieht = true; ziel = null; ort(e); if (tipp) { tipp = false; STAND.LS.set('portal.kurve', '1'); } lauf(); }; zug.onpointermove = e => { if (zieht) ort(e); }; zug.onpointerup = zug.onpointercancel = los;
 $('#sch').oninput = e => { p = Math.min(4.99, Math.max(.01, +e.target.value)); ziel = null; lauf(); };
+$('#hell').onclick = () => { STAND.dunkel(!STAND.dunkel()); faerbe(); T.forEach(t => { t.b.style.background = t.farbe; t.b.style.color = t.tinte; setz(t.a, { stroke: t.tinte }); setz(t.k, { stroke: t.strich }); }); male(); text(); };
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { L = b.dataset.l === '1'; STAND.ansicht(L); D = STAND.alle(L); text(true); });
 const mess = () => { W = w.clientWidth; H = w.clientHeight; setz(sv, { width: W, height: H, viewBox: `0 0 ${W} ${H}` }); male(); };
 addEventListener('resize', mess); addEventListener('pageshow', e => { if (e.persisted) { D = STAND.alle(L); text(); } });

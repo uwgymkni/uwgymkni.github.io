@@ -93,7 +93,7 @@
         var akt = s === 'grundkompetenzen.html' ? 0 : s === 'simulator.html' ? 2 : s === 'allgemeines.html' ? 4 : /^ueben/.test(h) ? 1 : s === 'probematura.html' ? 3 : -1;
         if (hb) o.farbe = [['Hell', !dk, dk && klick(hb)], ['Dunkel', dk, !dk && klick(R.classList.contains('beamer') ? bw : hb)]];
         if (bw) o.extra.push(['Für den Beamer, groß und hell', an(bw), klick(bw)]);
-        if (hh) { o.stand = txt(hh) + ' von 36 Punkten'; o.standF = function () { location.href = 'grundkompetenzen.html#plan'; }; }
+        if (hh) { o.stand = txt(hh) + (/von/.test(txt(hh)) ? ' Kernstationen' : ' von 36 Punkten'); o.standF = function () { location.href = 'grundkompetenzen.html#plan'; }; }
         o.reiter = MA.map(function (m, i) { return [m[0], function () { location.href = m[1]; }, !o.zu && i === akt]; });
         if (L) { var b = q('.back', L), g = /^([a-z]+\d+)-(\d+)$/.exec(h); o.titel = txt(q('.ttl', L)); o.ober = g ? txt(b) : ''; o.liste = klick(b); if (g) o.quer = ['Üben', function () { location.href = 'probematura.html#ueben-' + h; }]; }
         else { var gt = h === 'ueben-run' && /(AG|FA|AN|WS) (\d)\.(\d+)/.exec(txt(q('#app')).slice(0, 900)), m = /^ueben-([a-z]+\d+-\d+)/.exec(gt ? 'ueben-' + gt[1].toLowerCase() + gt[2] + '-' + gt[3] : h); if (m && m[1].slice(0, 1) !== 't') o.quer = ['Erklären', function () { location.href = 'grundkompetenzen.html#' + m[1]; }]; }
@@ -102,6 +102,8 @@
     }
   };
   var id = Object.keys(TEILE).filter(function (n) { return pfad.indexOf('/' + n + '/') === 0; })[0], T = TEILE[id]; if (!T || q('#portal')) return;
+  /* „Alle Klassen“ führt auf die Klasse, aus der man kommt, auch wenn man über einen Link eingestiegen ist (gelesen in stand.js, klasse) */
+  try { localStorage.setItem('portal.klasse', (/_([5-8])/.exec(id) || [0, 'M'])[1]); } catch (e) { }
 
   /* ---------- Aussehen ---------- */
   var svg = function (p, g) { return '<svg viewBox="0 0 24 24" width="' + (g || 21) + '" height="' + (g || 21) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
