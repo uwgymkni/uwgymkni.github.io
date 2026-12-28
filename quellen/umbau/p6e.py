@@ -10,7 +10,7 @@ if 'var AB=(function(){' in q.t: raise SystemExit('schon umgebaut')
 q.e('function taskCard(sp,cx){',lies('antwortbild.js')+lies('antwortbild2.js')+lies('antwortbild3.js')+'function taskCard(sp,cx){')
 q.e('right.append(acts,hints,fb);\n  card.append(post,solHost);','''var bildb=h("div",{});
   /* sp.bild(V, roh): V sind die eingegebenen Zahlen, roh die Eingaben als Text */
-  function zeigBild(roh,ok){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(zvZahl); try{ r=AB.el(AB.ehrlich(sp,V,roh,ok)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r) bildb.append(r); return !!r; }
+  function zeigBild(roh,ok){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(zvZahl); try{ r=AB.el(AB.ehrlich(sp,V,roh,ok)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r){ AB.platz(bildb,left,right); bildb.append(r); } return !!r; }
   right.append(acts,hints,fb,bildb);
   card.append(post,solHost);''')
 q.e('function zvOK(sp){','function dtKurz(t){ var p=/^(Eine der beiden Zahlen stimmt schon\\. |Nur eine Zahl stimmt noch nicht\\. )/.exec(t), r=p?t.slice(p[0].length):t; return (p?p[0]:"")+(/^(Beide Zahlen stimmen|Die Beträge stimmen|Der Betrag stimmt|Das ist genau)/.test(r)?r:""); }\nfunction zvOK(sp){')
@@ -19,6 +19,8 @@ q.e('(dt&&zm.indexOf("Eingaben")<0?"":zm)','(dt&&(zm.indexOf("Eingaben")<0||/^(E
 q.e('solved=res.ok; if(spaet) spaet.auf();','solved=res.ok; if(spaet) spaet.auf(); if(R.rows&&(!res.ok||bildb.firstChild)) zeigBild(R.rows.map(function(o){ return o.inp.value; }),res.ok);')
 j=q.t.index('.fb.zv'); i=q.t.rindex('\n',0,j)+1; q.t=q.t[:i]+lies('antwortbild.css').replace('var(--ui','var(--ff-ui')+q.t[i:]; q.n+=1
 
+# Rückmeldung und Bild liegen am iPad oft unter dem Fensterrand: hinscrollen, aber nur nach dem Tippen auf „Auswerten“
+q.e('if(cx.onNext) cx.onNext(); } else evaluate(); },"prim")','if(cx.onNext) cx.onNext(); } else{ evaluate(); AB.sicht(fb,bildb); } },"prim")')
 def setz(fn,js,nr=1):
     """fn: Name der Funktion (mkVab) oder der Aufgabenart (ex.param); nr: die wievielte Fassung darin"""
     a='function '+fn+'(' if fn.startswith('mk') else 'G("'+fn+'",'; assert q.t.count(a)==1,(fn,q.t.count(a)); i=q.t.index(a); k=min(x for x in (q.t.find('\nfunction ',i+5),q.t.find('\nG("',i+5),len(q.t)) if x>0); j=i

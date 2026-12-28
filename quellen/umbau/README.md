@@ -70,3 +70,12 @@ Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im 
 - Dunkelkammer: Hat eine Aufgabe `bild: V => …`, wird eine falsche Antwort gezeichnet (`VB` in `bild7.js`, zwanzig Aufgabenarten, auch in der Auswertung der Probeschularbeit). `fehl: […]` nennt bei Ankreuzaufgaben den Grund je falscher Antwort.
 - Das Thema steht in Tagesbild, gemischtem Training, „Eine Aufgabe groß“ und Stundenstart erst nach der Antwort. „Noch unscharf“, Thementraining und Probeschularbeit bleiben, wie sie waren.
 - Elf Auftaktkarten verraten ihre Antwort nicht mehr.
+- `p7d.py` läuft nach `p7c.py`: Nach dem Prüfen kommen Rückmeldung und Bild ins Fenster.
+
+## 8. Klasse: Klettergarten mit zweitem Versuch und Antwortbildern (28.12.2026)
+
+Hier gibt es kein Umbauskript. `mathematik_8Kl/quellen/build.py` ruft `antwort.py` auf, das Hüttentour und Glocknerrunde beim Bauen ergänzt. Der vierte Teil des Bausteins (`antwortbild4.js`: Integral als Rechteck, Säulen der Binomialverteilung, Glocke, Wippe) liegt hier in `quellen/`, Kopien davon in `mathematik_8Kl/quellen/antwort/`.
+
+## Wo das Bild steht
+
+`AB.platz(b, links, rechts)` setzt das Bild unter die Angabe, wenn Angabe und Antwort nebeneinander stehen (iPad mit eigener Tastatur). So bleibt das Eingabefeld im Fenster. `AB.sicht(fb, bild)` scrollt nach dem Tippen auf „Auswerten“ nur so weit wie nötig, nie bei der Auswertung einer ganzen Probeschularbeit.
