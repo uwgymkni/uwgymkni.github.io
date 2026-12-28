@@ -1,0 +1,17 @@
+    /* Wette: Jede Reihe schickt eine Läuferin los, der gerade Weg läuft mit */
+    const wl = S('g', {}, A.g.under), wf = S('g', {}, A.g.top), wr = S('g', {}, A.g.top), wp = S('g', {}, B.g.over), uhr = A.text('top', { class: 'lb', 'text-anchor': 'middle', style: 'fill:var(--ink);font-size:24px;font-weight:750' }); let rl = null;
+    const W = s.wette = wette(s, {
+      q: 'Wo soll sie ins Wasser gehen?', sub: 'Im Sand läuft sie 4 m in der Sekunde, im Wasser schafft sie nur 1,6 m. Eine Kollegin nimmt den geraden, gestrichelten Weg.', von: 0, bis: D, fein: .5, nah: 3.5, tipp: 'am Ufer ins Bild tippen', start: 'Losrennen', nochmal: 'Noch ein Rennen', weiter: 'Selber suchen', bleibt: 'Die Punkte unten bleiben stehen.', laeuft: 'Siebenfaches Tempo. Jede Ankunft wird unten als Punkt belichtet.',
+      sag: v => fmt(v, 1) + ' m', wert: T, lies: v => fmt(T(v), 1) + ' s', tausch: true, bei: 'Einstieg bei', gut: 'zuerst da',
+      mal(K, an) { if (an >= 0) { wr.innerHTML = ''; uhr.textContent = ''; } wl.innerHTML = ''; K.forEach((k, i) => { if (k.v != null) S('path', { d: `M${A.X(0)} ${A.Y(h1)}L${A.X(k.v)} ${A.Y(0)}L${A.X(D)} ${A.Y(-h2)}`, fill: 'none', stroke: k.c, 'stroke-width': i === an ? 3.5 : 2.5, opacity: .8, 'stroke-linejoin': 'round' }, wl); }); fahnen(wf, K, an, x => A.X(x), A.Y(0), A.X(64)); },
+      lauf(F, fertig) { altePunkte(wp); wr.innerHTML = ''; rl = { t: 0, fertig, L: [{ v: G, c: '#B9C2CE', z: '' }, ...F].map(k => { const g = S('g', {}, wr); S('circle', { r: 12, fill: k.c, stroke: '#05070D', 'stroke-width': 2 }, g); if (k.z) S('text', { y: 5, 'text-anchor': 'middle', class: 'wtz', text: k.z }, g); return { v: k.v, c: k.c, g }; }) }; },
+      halt() { rl = null; wr.innerHTML = ''; uhr.textContent = ''; },
+      satz(F, b, klasse) { const z = T(b.v) - T(xb), g = `der gerade Weg ${fmt(T(G), 1)} s`, n = z <= .1 ? ' Schneller geht es nicht.' : ` Es geht noch ${fmt(Math.max(.1, z), 1)} s schneller.`; return T(G) < T(b.v) - .05 ? `<b>Diesmal gewinnt der gerade Weg</b> mit ${fmt(T(G), 1)} s.${n}` : klasse && F.length > 1 ? `<b>${b.n} ist zuerst da.</b> Sie braucht ${fmt(T(b.v), 1)} s, ${g}.${n} Erklärt, warum ihr dort ins Wasser gegangen seid.` : `<b>${klasse ? b.n + ' braucht' : 'Du brauchst'} ${fmt(T(b.v), 1)} s,</b> ${g}.${n}`; },
+      fertig(b) { if (T(b.v) - T(xb) <= .1) { s.done(`<b>Einstieg bei rund ${fmt(b.v, 0)} m.</b> Im Minimum ist T ′(x) = 0. Ausgerechnet heißt das: sin α : 4 = sin β : 1,6. Schau auf die beiden Zahlen in der Anzeige.`); bR.disabled = false; } },
+      um(an) { [p1, p2, nrm, E, db, w1, w2, alt, bel].forEach(e => e.style.display = an ? 'none' : ''); [wl, wf, wr].forEach(e => e.style.display = an ? '' : 'none'); uhr.style.display = an ? '' : 'none'; if (!an) { rl = null; altePunkte(wp); } }
+    });
+    s.tick(dt => {
+      if (!rl) return; rl.t += dt * (RM.matches ? 1e4 : 7); const M = Math.max(...rl.L.map(k => T(k.v)));
+      rl.L.forEach(k => { const a = T1(k.v), z = T(k.v), t = Math.min(rl.t, z), x = t < a ? k.v * t / a : k.v + (D - k.v) * (t - a) / (z - a), y = t < a ? h1 * (1 - t / a) : -h2 * (t - a) / (z - a); k.g.setAttribute('transform', `translate(${A.X(x)} ${A.Y(y)})`); if (!k.da && rl.t >= z) { k.da = 1; S('circle', { cx: B.X(k.v), cy: B.Y(z), r: 9, fill: k.c, stroke: '#05070D', 'stroke-width': 2 }, wp); } });
+      uhr.at(33, 9.2, fmtf(Math.min(rl.t, M), 1) + ' s'); if (rl.t >= M) { const f = rl.fertig; rl = null; f(); }
+    });

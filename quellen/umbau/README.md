@@ -50,3 +50,12 @@ Eine neue Reihe ist ein Eintrag in `reihen5.js`; der Ablauf steht in `reihe5.js`
 - Die Module starten in Chrome nicht mehr dunkel, gefüllte Knöpfe sind in der Beameransicht wieder dunkel.
 
 Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im Abschnitt des Moduls (`/*@exp*/` usw.). Tafel, Fähnchen und Ablauf stehen in `wette6.js`.
+
+## 7. Klasse: Wetten, falsche Antworten im Bild, verdeckte Themen (28.12.2026)
+
+`p7c.py` läuft nach `p7b.py` und ändert `mathematik_7Kl/index.html`. Es lädt `wette7.js`, `wetten7.js`, `rennen7.js`, `wette7.css`, `bild7.js`, `bild7.css`, `spaeter7.js`, `spaeter7.css`:
+
+- Wetten: `optim/5` (Rettungsschwimmerin, vor der bisherigen Szene), `schachtel/1` und `stratos/1` (statt der Ankreuzfrage). Eine Szene bekommt eine Wette mit `s.wette = wette(s, {…})`; die Felder stehen oben in `wette7.js`.
+- Dunkelkammer: Hat eine Aufgabe `bild: V => …`, wird eine falsche Antwort gezeichnet (`VB` in `bild7.js`, zwanzig Aufgabenarten, auch in der Auswertung der Probeschularbeit). `fehl: […]` nennt bei Ankreuzaufgaben den Grund je falscher Antwort.
+- Das Thema steht in Tagesbild, gemischtem Training, „Eine Aufgabe groß“ und Stundenstart erst nach der Antwort. „Noch unscharf“, Thementraining und Probeschularbeit bleiben, wie sie waren.
+- Elf Auftaktkarten verraten ihre Antwort nicht mehr.

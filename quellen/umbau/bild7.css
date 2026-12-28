@@ -1,0 +1,8 @@
+/* Deine Antwort im Bild: Probeabzug mit weißem Rand, der Satz steht auf dem Rand */
+.vpr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 20px;align-items:center;margin:14px 0 0;padding:9px;background:#FFFDF8;outline:1px solid #D9D1C2;box-shadow:0 10px 22px -16px rgba(20,17,15,.6);color:#1B1D22;max-width:56rem}
+.vprb{background:#0B0F18;overflow:hidden}.vprb svg{display:block;width:100%;height:auto}.vprb>*{animation:vprauf 1.1s ease both}.vprb svg text{font-size:19px!important;stroke:none}.vprz{display:grid;gap:3px;background:#2C3850}.vprz svg{background:#0B0F18}
+.vpr figcaption{padding:8px 12px 8px 0;font:500 1.02rem/1.45 var(--ui)}.vpr .dein{color:#B3246B;font-weight:750}.vpr.nur{grid-template-columns:1fr}.vpr.nur figcaption{padding:8px 12px}
+@keyframes vprauf{from{opacity:0;filter:brightness(2.4) blur(5px)}}
+@media (max-width:700px){.vprb svg text{font-size:24px!important}.vpr{grid-template-columns:1fr}.vpr figcaption{padding:10px 8px 6px}}
+@media (prefers-reduced-motion:reduce){.vprb>*{animation:none}.brett{transition:none!important}}
+@media print{.vpr{box-shadow:none}}

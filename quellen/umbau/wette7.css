@@ -1,0 +1,18 @@
+/* Wetten: Reihen mit Fähnchen auf der rechten Seite */
+.wtt .wts{margin:-4px 0 12px;font:500 1rem/1.42 var(--ui);color:var(--ink-2)}
+.wtl{display:grid;gap:8px}.wtr{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:0 12px;min-height:56px;padding:6px 14px 6px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;font-family:var(--ui)}
+.wtr svg{grid-row:1/3;width:26px;height:32px;filter:drop-shadow(0 0 .6px #05070D)}.wtr svg text,.dark svg .wtz{fill:#101820!important;font:800 12px var(--ui)}.dark svg .wtz{font-size:16px!important;stroke:none!important}
+.wtr b{font:700 1.02rem/1.2 var(--ui)}.wtr .m{font:750 1.12rem/1 var(--ui)}.wtr small{grid-column:2/4;font:500 .9rem/1.3 var(--ui);color:var(--ink-2)}
+.wtr[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.wtr.gut{border-color:#1B7A57;box-shadow:0 0 0 1px #1B7A57}.wtr.gut small{color:#1B7A57;font-weight:650}
+:root[data-theme="dark"] .wtr.gut{border-color:#3DBB88;box-shadow:0 0 0 1px #3DBB88}:root[data-theme="dark"] .wtr.gut small{color:#3DBB88}
+.wtm{margin:14px 0 0;font:500 1.02rem/1.45 var(--ui);min-height:1.45em}.wtm b{font-weight:750}.wtk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.wtk .btn{flex:1 1 auto;justify-content:center;min-height:46px;margin:0!important;width:auto!important}
+.scn-s.eng .wtl{gap:6px}.scn-s.eng .wtr{min-height:46px;padding-block:3px}
+/* Niedriges Fenster: jede Reihe in einer Zeile, nach dem Lauf ohne Vorrede */
+.scn-s.eng2 .wtl{gap:5px}.scn-s.eng2 .wtr{display:flex;min-height:40px;padding:3px 10px;border-radius:10px}.scn-s.eng2 .wtr svg{width:18px;height:22px}.scn-s.eng2 .wtr b{white-space:nowrap}.scn-s.eng2 .wtr .m{order:3;font-size:1rem}.scn-s.eng2 .wtr small{flex:1;font-size:.82rem;line-height:1.15}
+.scn-s.eng2 .wtm{margin-top:8px;font-size:.95rem;line-height:1.34}.scn-s.eng2 .wtk{margin-top:8px}.scn-s.eng2 .wtk .btn{min-height:42px}.scn-s.eng2 .aus .wts,.scn-s.eng2 .aus .pl{display:none}.scn-s.eng2 .wts{font-size:.93rem;margin-bottom:8px}.scn-s.eng2 .wtt .q{margin-bottom:7px}
+.wtt{container:wtt/inline-size}@container wtt (min-width:560px){.wtl{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.wtk .btn{flex:0 1 auto;padding-inline:22px}}
+/* Hochkant: Bild und Reihen auf einem Schirm */
+@media (max-width:939px),(max-aspect-ratio:21/20){.scn.onwette .scn-m .mfig{max-height:51vh}.scn.onwette .scn-m .mfig.stack .mf:first-child>svg{max-height:34vh!important}.scn.onwette .scn-m .mfig.stack .mf:last-child>svg{max-height:16vh!important}.scn.onwette .scn-m .mf>.rel>canvas{height:26vh!important}.scn.onwette .scn-m .mfig.stack:has(.rel) .mf:last-child>svg{max-height:24vh!important}.scn.onwette .scn-m .mfig.tall .mf>svg{max-height:50vh!important}}
+@media (max-width:700px){.scn.onwette .mfig.tall .mf:first-child{display:none}}
+/* Auftrag und Ergebniskarte stehen bei der Wette selbst */
+body.ml .scn.onwette .stop,.scn.onwette .fin{display:none}
