@@ -6,11 +6,11 @@ p=P(sys.argv[1] if len(sys.argv)>1 else '/home/claude/portal/repos/mathematik_5k
 if 'var AB=(function(){' in p.t: raise SystemExit('schon umgebaut')
 # Motor: Das Bild kommt unter die Rückmeldung, nach dem ersten und nach dem zweiten falschen Versuch, auch in der Auswertung der Probeschularbeit
 p.e('function taskCard(sp,cx){',lies('antwortbild.js')+lies('antwortbild2.js')+'function taskCard(sp,cx){')
-p.e('right.append(acts,hints,fb);\n  card.append(post,solHost);','var bildb=h("div",{});\n  /* sp.bild(V, roh): V sind die eingegebenen Zahlen, roh die Eingaben als Text */\n  function zeigBild(roh){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(zvZahl); try{ r=AB.el(sp.bild(V,roh)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r) bildb.append(r); return !!r; }\n  right.append(acts,hints,fb,bildb);\n  card.append(post,solHost);')
+p.e('right.append(acts,hints,fb);\n  card.append(post,solHost);','var bildb=h("div",{});\n  /* sp.bild(V, roh): V sind die eingegebenen Zahlen, roh die Eingaben als Text */\n  function zeigBild(roh,ok){ var r=null, V; if(sp.bild&&roh&&roh.length){ V=roh.map(zvZahl); try{ r=AB.el(AB.ehrlich(sp,V,roh,ok)); }catch(e){ if(window.console) console.error(cx.kind,e); } } clr(bildb); if(r) bildb.append(r); return !!r; }\n  right.append(acts,hints,fb,bildb);\n  card.append(post,solHost);')
 # steht ein Bild dabei, bleibt von der allgemeinen Deutung nur, was sicher dazupasst
 p.e('function zvOK(sp){','function dtKurz(t){ var p=/^(Eine der beiden Zahlen stimmt schon\\. |Nur eine Zahl stimmt noch nicht\\. )/.exec(t), r=p?t.slice(p[0].length):t; return (p?p[0]:"")+(/^(Beide Zahlen stimmen|Die Beträge stimmen|Der Betrag stimmt|Das ist genau)/.test(r)?r:""); }\nfunction zvOK(sp){')
 p.e('if(!dt&&!tipN&&tips.length) tipB.click();','var mb=zeigBild(zv.v); if(mb) dt=dtKurz(dt); if(!dt&&!tipN&&tips.length&&!mb) tipB.click();')
-p.e('evB.disabled=true; tipB.disabled=true; if(spaet) spaet.auf();','evB.disabled=true; tipB.disabled=true; if(spaet) spaet.auf(); if(R.rows&&!res.blank&&(!res.ok||bildb.firstChild)) zeigBild(R.rows.map(function(o){ return o.inp.value; }));')
+p.e('evB.disabled=true; tipB.disabled=true; if(spaet) spaet.auf();','evB.disabled=true; tipB.disabled=true; if(spaet) spaet.auf(); if(R.rows&&!res.blank&&(!res.ok||bildb.firstChild)) zeigBild(R.rows.map(function(o){ return o.inp.value; }),res.ok);')
 j=p.t.index('.fb.zv'); i=p.t.rindex('\n',0,j)+1; p.t=p.t[:i]+lies('antwortbild.css')+p.t[i:]; p.n+=1
 p.e('(dt&&zm.indexOf("Eingaben")<0?"":zm)','(dt&&(zm.indexOf("Eingaben")<0||/^(Eine der beiden|Nur eine Zahl)/.test(dt))?"":zm)')
 def bild(id,js):

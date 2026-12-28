@@ -58,6 +58,10 @@ In den Aufgaben steht dafür `bild: function(V, roh){ … }` neben `fmt: "input"
 
 Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im Abschnitt des Moduls (`/*@exp*/` usw.). Tafel, Fähnchen und Ablauf stehen in `wette6.js`.
 
+### Deine Antwort im Bild im Liniennetz (28.12.2026)
+
+`p6e.py` läuft nach `p6d.py` und ändert `mathematik6.html`. Es setzt `antwortbild.js`, `antwortbild2.js` und `antwortbild3.js` (Wachstum, Statistik, Winkelfunktionen, Kosten) ins Liniennetz. Bei 77 Aufgabenarten wird eine falsche Antwort gezeichnet oder eingesetzt. Aufbau wie beim Umbau der 5. Klasse. Dazu sind kleine Fehler in Angaben behoben (Zehnerpotenzen mit Hochzahl −6, „Der Preis“, „jede Fahrt“, „mit Erdnüssen“).
+
 ## 7. Klasse: Wetten, falsche Antworten im Bild, verdeckte Themen (28.12.2026)
 
 `p7c.py` läuft nach `p7b.py` und ändert `mathematik_7Kl/index.html`. Es lädt `wette7.js`, `wetten7.js`, `rennen7.js`, `wette7.css`, `bild7.js`, `bild7.css`, `spaeter7.js`, `spaeter7.css`:

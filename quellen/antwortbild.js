@@ -26,7 +26,7 @@ var AB=(function(){
     F.text=function(P,t,c,dx,dy,an){ m(Y(P[1])+(dy||0)-7,12); return E("text",{class:"ab-t ab-"+c,x:X(P[0])+(dx||0),y:Y(P[1])+(dy||0),"text-anchor":an||"middle"},s,t); };
     F.punkt=function(P,c,t,dx,dy,an){ m(Y(P[1]),10); E("circle",{class:"ab-p ab-"+c,cx:X(P[0]),cy:Y(P[1]),r:8},s); if(t) F.text(P,t,c,dx==null?0:dx,dy==null?-16:dy,an); };
     F.pfeil=function(A,B,c,t,q){ q=25*(q||1); var a=X(A[0]), b=Y(A[1]), e=X(B[0]), f=Y(B[1]), l=Math.hypot(e-a,f-b)||1, _=(m(b,4),m(f,8)), u=(e-a)/l, v=(f-b)/l, h=min(17,l*.6); E("path",{class:"ab-l ab-"+c,d:"M"+a+" "+b+"L"+(e-u*h*.8)+" "+(f-v*h*.8)},s); E("path",{class:"ab-f ab-"+c,d:"M"+e+" "+f+"L"+(e-u*h-v*h*.45)+" "+(f-v*h+u*h*.45)+"L"+(e-u*h+v*h*.45)+" "+(f-v*h-u*h*.45)+"Z"},s); if(t) E("text",{class:"ab-t ab-"+c,x:(a+e)/2+v*q,y:(b+f)/2-u*q+6,"text-anchor":"middle"},s,t); };
-    F.bogen=function(M,r,w1,w2,c,t){ var d="", i, w; for(i=0;i<=40;i++){ w=(w1+(w2-w1)*i/40)*G; m(Y(M[1])-r*Math.sin(w),t?14:3); d+=(i?"L":"M")+(X(M[0])+r*Math.cos(w)).toFixed(1)+" "+(Y(M[1])-r*Math.sin(w)).toFixed(1); } E("path",{class:"ab-l ab-"+c,"stroke-width":2.6,d:d},s); if(t){ w=(w1+w2)/2*G; E("text",{class:"ab-t ab-"+c,x:X(M[0])+(r+20)*Math.cos(w),y:Y(M[1])-(r+20)*Math.sin(w)+6,"text-anchor":"middle"},s,t); } };
+    F.bogen=function(M,r,w1,w2,c,t){ var d="", i, w; for(i=0;i<=40;i++){ w=(w1+(w2-w1)*i/40)*G; m(Y(M[1])-r*Math.sin(w),t?14:3); d+=(i?"L":"M")+(X(M[0])+r*Math.cos(w)).toFixed(1)+" "+(Y(M[1])-r*Math.sin(w)).toFixed(1); } E("path",{class:"ab-l ab-"+c,"stroke-width":2.6,d:d},s); if(t){ w=(w1+w2)/2*G; r=max(r+20,min(230,17/Math.sin(max(4,min(90,abs(w2-w1)))/2*G))); E("text",{class:"ab-t ab-"+c,x:X(M[0])+r*Math.cos(w),y:Y(M[1])-r*Math.sin(w)+6,"text-anchor":"middle"},s,t); } };
     return F;
   }
   function rand(a,f){ var lo=min.apply(0,a), hi=max.apply(0,a), r=(hi-lo)*(f||.18)||1; return [lo-r,hi+r]; }
@@ -136,9 +136,9 @@ var AB=(function(){
     var ri=win(a,b), w1=Math.atan2(a[1],a[0])/G, w2=Math.atan2(b[1],b[0])/G; while(w2-w1>180) w2-=360; while(w2-w1<-180) w2+=360; var si=w2>w1?1:-1, L=max(Math.hypot(a[0],a[1]),Math.hypot(b[0],b[1])), e=(w1+si*v)*G, Z=[L*Math.cos(e),L*Math.sin(e)], F=vfeld([[0,0],a,b,Z],{leer:true}); F.pfeil([0,0],a,"geg","a"); F.pfeil([0,0],b,"geg","b"); if(v>0&&v<=360){ F.strecke([0,0],Z,"dein"); F.bogen([0,0],46,w1,w1+si*v,"dein"); }
     return {b:F.svg,s:nah(v,ri,.15)?"Der Winkel passt.":nah(v,ri*G,.02)?RAD:nah(v,180-ri,.15)?"Das ist der Nebenwinkel, 180° minus φ. Schau dir das Vorzeichen des Skalarprodukts noch einmal an.":D("Dein Winkel")+" ist zu "+(v<ri?"klein":"groß")+": Von a aus endet er "+(v<ri?"vor":"hinter")+" b."};
   }
-  function vLaenge(a,L,V){
-    var l=Math.hypot(V[0],V[1]), g=l&&abs(a[0]*V[1]-a[1]*V[0])/l/Math.hypot(a[0],a[1])<.01, vor=a[0]*V[0]+a[1]*V[1]>0, W=kl(V,3*max(L,Math.hypot(a[0],a[1]))), F=vfeld([[0,0],a,W]); F.pfeil([0,0],W,"dein"); F.pfeil([0,0],a,"geg","a");
-    return {b:F.svg,s:g&&vor&&nah(l,L,.02)?"Richtung und Länge passen.":g&&vor?"Die Richtung stimmt. "+D("Dein Vektor")+" ist aber "+z(l)+" lang, verlangt sind "+z(L)+".":g?D("Dein Vektor")+" zeigt genau in die Gegenrichtung.":D("Dein Vektor")+" zeigt in eine andere Richtung als a. Beide Komponenten müssen mit derselben Zahl multipliziert werden."};
+  function vLaenge(a,L,V,name){
+    var l=Math.hypot(V[0],V[1]), g=l&&abs(a[0]*V[1]-a[1]*V[0])/l/Math.hypot(a[0],a[1])<.01, vor=a[0]*V[0]+a[1]*V[1]>0, W=kl(V,3*max(L,Math.hypot(a[0],a[1]))), F=vfeld([[0,0],a,W]); F.pfeil([0,0],W,"dein"); F.pfeil([0,0],a,"geg",name||"a");
+    return {b:F.svg,s:g&&vor&&nah(l,L,.02)?"Richtung und Länge passen.":g&&vor?"Die Richtung stimmt. "+D("Dein Vektor")+" hat aber die Länge "+z(l)+", verlangt ist die Länge "+z(L)+".":g?D("Dein Vektor")+" zeigt genau in die Gegenrichtung.":D("Dein Vektor")+" zeigt in eine andere Richtung als "+(name||"a")+". Beide Komponenten müssen mit derselben Zahl multipliziert werden."};
   }
   /* zwei Geraden in Parameterform und der eigene Punkt */
   function vSchnitt(P,a,Q,b,V,S){
@@ -152,7 +152,7 @@ var AB=(function(){
   }
 
   /* ---------- Prozent: vorwärts nachrechnen ---------- */
-  function balken(R){ var W=520, h=44, H=R.length*(h+22)+10, s=E("svg",{viewBox:"0 0 "+W+" "+H,role:"img"}), m=max.apply(0,R.map(function(r){ return r[0]; })); R.forEach(function(r,i){ var y=12+i*(h+22), w=max(4,r[0]/m*330); E("rect",{class:"ab-f ab-"+r[2],x:0,y:y,width:w,height:h,rx:5},s); E("text",{class:"ab-t ab-ink",x:w+12,y:y+h/2-3},s,r[1]); E("text",{class:"ab-t ab-"+r[2],x:w+12,y:y+h/2+18},s,geld(r[0])+" €"); }); return s; }
+  function balken(R,u){ var W=520, h=44, H=R.length*(h+22)+10, s=E("svg",{viewBox:"0 0 "+W+" "+H,role:"img"}), m=max.apply(0,R.map(function(r){ return r[0]; })); R.forEach(function(r,i){ var y=12+i*(h+22), w=max(4,r[0]/m*330); E("rect",{class:"ab-f ab-"+r[2],x:0,y:y,width:w,height:h,rx:5},s); E("text",{class:"ab-t ab-ink",x:w+12,y:y+h/2-3},s,r[1]); E("text",{class:"ab-t ab-"+r[2],x:w+12,y:y+h/2+18},s,u?z(r[0],1)+" "+u:geld(r[0])+" €"); }); return s; }
   function grundwert(v,p,up,neu,wort){
     var n=v*(up?1+p/100:1-p/100), f=nah(v,neu*(up?1-p/100:1+p/100),.011);
     return {b:v>0&&v<neu*6?balken([[v,"dein "+(wort||"alter Preis"),"dein"],[n,(up?"plus ":"minus ")+p+" %","dein"],[neu,"laut Angabe","geg"]]):null,s:nah(n,neu,.011)?"Die Probe geht auf.":"Rechne nach: "+D(geld(v)+" €")+" um "+p+" % "+(up?"erhöht":"gesenkt")+" sind "+geld(n)+" €. Laut Angabe müssten es "+geld(neu)+" € sein."+(f?" Die "+p+" % gehören zum alten Betrag, du hast sie vom neuen genommen.":"")};
@@ -164,10 +164,15 @@ var AB=(function(){
     if(!fe.length) return {b:null,s:"Alle Lösungen sind dabei."};
     return {b:null,s:!V.length?(R.some(function(r){ return nah(r,0); })?"Setz einmal 0 ein. Die Lösungsmenge ist nicht leer.":"Die Lösungsmenge ist nicht leer. Form zuerst so um, dass x² allein steht."):fe.some(function(r){ return nah(r,0); })?"Diese Lösung stimmt, eine ist aber verloren gegangen. Hast du durch x dividiert?":"Diese Lösung stimmt, es gibt aber noch eine zweite. Welche andere Zahl hat dasselbe Quadrat?"};
   }
+  /* Eine Antwort knapp neben der richtigen darf nicht als „passt genau“ beschrieben werden: Kommt für die richtigen Werte derselbe Satz heraus, war es Rundung. */
+  function ehrlich(sp,V,roh,ok){
+    var r=sp.bild(V,roh), g=null; if(ok||!r||!r.s) return r; try{ g=sp.bild(sp.fields.map(function(f){ return typeof f.r==="number"?f.r:NaN; }),sp.fields.map(function(f){ return String(f.r); })); }catch(e){}
+    return g&&g.s===r.s?{b:null,s:"Das ist sehr nah dran, im Bild sieht man keinen Unterschied. Rechne mit den genauen Zwischenwerten und runde erst am Schluss."}:r;
+  }
   /* Formelquelltext wie 3x - 1 als lesbarer Text */
   function klar(s){ return String(s).replace(/<[^>]+>/g,"").replace(/\s*\*\s*/g," · ").replace(/-/g,"−").replace(/\^2/g,"²").replace(/(^|[^\d,])1(?=[a-z])/g,"$1"); }
   function el(r){ if(!r||!(r.b||r.s)) return null; var f=document.createElement("figure"), c=document.createElement("figcaption"); f.className="abild"+(r.b?"":" nur"); if(r.b){ var h=r.b.__h, d=document.createElement("div"); d.className="abb";
     if(h){ var H=+r.b.getAttribute("viewBox").split(" ")[3], o=max(0,h[0]-12), u=min(H,h[1]+12); if(u-o>90&&u-o<H-20) r.b.setAttribute("viewBox","0 "+o.toFixed(0)+" 520 "+(u-o).toFixed(0)); }
     d.appendChild(r.b); f.appendChild(d); } c.innerHTML=r.s.replace(/(\d) (cm|m|km|€|%|°)(?![\wäöü])/g,"$1\u00a0$2").replace(/([a-zα-ω]) = (?=[−\d])/g,"$1\u00a0=\u00a0").replace(/…\./g,"…"); f.appendChild(c); return f; }
-  return {E:E,schritt:schritt,geld:geld,streifen:balken,vfeld:vfeld,kurz:kl,el:el,klar:klar,nah:nah,z:z,D:D,feld:feld,rand:rand,gerade:gerade,abgelesen:abgelesen,nullst:nullst,parabel:parabel,waage:waage,system:system,kathete:kathete,winkel:winkel,hoehe:hoehe,tiefe:tiefe,sinus:sinus,cosinus:cosinus,kreis:kreis,tasten:tasten,vAB:vAB,vMitte:vMitte,vNormal:vNormal,vWinkel:vWinkel,vLaenge:vLaenge,vSchnitt:vSchnitt,vNormalLang:vNormalLang,grundwert:grundwert,menge:menge,RAD:RAD};
+  return {ehrlich:ehrlich,E:E,schritt:schritt,geld:geld,streifen:balken,vfeld:vfeld,kurz:kl,el:el,klar:klar,nah:nah,z:z,D:D,feld:feld,rand:rand,gerade:gerade,abgelesen:abgelesen,nullst:nullst,parabel:parabel,waage:waage,system:system,kathete:kathete,winkel:winkel,hoehe:hoehe,tiefe:tiefe,sinus:sinus,cosinus:cosinus,kreis:kreis,tasten:tasten,vAB:vAB,vMitte:vMitte,vNormal:vNormal,vWinkel:vWinkel,vLaenge:vLaenge,vSchnitt:vSchnitt,vNormalLang:vNormalLang,grundwert:grundwert,menge:menge,RAD:RAD};
 })();
