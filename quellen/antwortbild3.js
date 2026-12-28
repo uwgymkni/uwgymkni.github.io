@@ -11,7 +11,7 @@
   AB.nullkurve=function(f,V,L){
     var x=rand(L.concat(V.map(function(v){ return max(min.apply(0,L)-4,min(max.apply(0,L)+4,v)); })),.2), m=f((L[0]+L[1])/2), y=[0,m,-m*.7], F, bad=V.filter(function(v){ return !nah(f(v),0,1e-6); });
     V.forEach(function(v){ if(abs(f(v))<abs(m)*2.2) y.push(f(v)); }); y=rand(y,.12); F=feld(x[0],x[1],y[0],y[1],{leer:true}); F.kurve(f,"geg"); V.forEach(function(v){ var w=f(v), ok=nah(w,0,1e-6); if(!ok) F.strecke([v,0],[v,max(y[0]-1,min(y[1]+1,w))],"dein"); F.punkt([v,0],"dein",z(v),0,w>0?30:-16); });
-    return {b:F.svg,s:!bad.length?"An beiden Stellen trifft der Graph die Achse.":bad.length<V.length&&!V.some(function(v){ return nah(v,0,1e-9); })&&L.some(function(l){ return nah(l,0,1e-9); })&&bad.length?"An "+D("der Stelle "+z(bad[0]))+" ist f("+z(bad[0])+") = "+z(f(bad[0]))+". Heb x heraus: Wann ist der erste Faktor 0?":"An "+D("deiner Stelle x = "+z(bad[0]))+" ist f("+z(bad[0])+") = "+z(f(bad[0]))+". An einer Nullstelle müsste 0 herauskommen."};
+    return {b:F.svg,s:!bad.length?V.length>1&&nah(V[0],V[1])&&L.length>1&&!nah(L[0],L[1])?"Das ist zweimal dieselbe Stelle. Der Graph trifft die Achse aber noch ein zweites Mal.":V.length>1&&L.length>1&&(V[1]-V[0])*(L[1]-L[0])<0?"Beide Stellen stimmen, sie sind nur vertauscht: Die kleinere kommt zuerst.":"An beiden Stellen trifft der Graph die Achse.":bad.length<V.length&&!V.some(function(v){ return nah(v,0,1e-9); })&&L.some(function(l){ return nah(l,0,1e-9); })&&bad.length?"An "+D("der Stelle "+z(bad[0]))+" ist f("+z(bad[0])+") = "+z(f(bad[0]))+". Heb x heraus: Wann ist der erste Faktor 0?":"An "+D("deiner Stelle x = "+z(bad[0]))+" ist f("+z(bad[0])+") = "+z(f(bad[0]))+". An einer Nullstelle müsste 0 herauskommen."};
   };
   /* mittlere Änderungsrate aus einer Tabelle: Gerade mit der eingegebenen Steigung durch den ersten Randpunkt */
   AB.sekante=function(xs,ys,i,j,v){
@@ -46,7 +46,7 @@
   AB.zeitpunkt=function(c,a,g,t,e){
     var T=Math.log(g/c)/Math.log(a), w=c*Math.pow(a,t), x1=max(T,min(max(t,0),T*2.2))*1.25, Y=rand([0,c,g,c*Math.pow(a,x1)<max(c,g)*2?c*Math.pow(a,x1):0],.14), F=feld(-x1*.1,x1,min(Y[0],-max(c,g)*.06),Y[1],{leer:true}), drin=t>=0&&t<=x1&&w<Y[1];
     F.kurve(function(x){ return c*Math.pow(a,x); },"geg",0); F.strecke([0,g],[x1,g],"ziel"); F.text([x1,g],z(g),"ziel",-8,g>c?-10:24,"end"); if(drin){ F.strecke([t,0],[t,w],"hilf"); F.punkt([t,w],"dein"); F.text([t,0],z(t),"dein",0,22); }
-    return {b:F.svg,s:nah(t,T,.011)?"Die Kurve trifft hier genau die Linie.":t<0?"Eine negative Zeit läge vor dem Beginn.":nah(t,(g-c)/(c*a-c),.011)?"So lange würde es dauern, wenn sich jedes Mal gleich viel ändert. Die Kurve ist aber keine Gerade.":"Mach die Probe: Nach "+D(z(t)+" "+e)+" sind es "+(a>1?t<T?"erst ":"schon ":t<T?"noch ":"nur noch ")+(w>g*20?"viel mehr als "+z(g*20):w<g/50?"fast nichts mehr":z(w))+". Gesucht ist der Zeitpunkt, an dem es "+z(g)+" sind."};
+    return {b:F.svg,s:nah(t,T,.011)?"Die Kurve trifft hier genau die Linie.":t<0?"Eine negative Zeit läge vor dem Beginn.":nah(t,(g-c)/(c*a-c),.011)?"So lange würde es dauern, wenn sich jedes Mal gleich viel ändert. Die Kurve ist aber keine Gerade.":"Mach die Probe: Nach "+D(z(t)+" "+e)+(a<1&&w<g/50?" ist fast nichts mehr da":" sind es "+(a>1?t<T?"erst ":"schon ":t<T?"noch ":"nur noch ")+(w>g*20?"viel mehr als "+z(g*20):z(w)))+". Gesucht ist der Zeitpunkt, an dem es "+z(g)+" sind."};
   };
   /* Faktor v für einen Teilschritt, n Teilschritte zusammen ergeben a */
   AB.teilfaktor=function(v,n,a){
@@ -126,7 +126,7 @@
   };
   AB.gezeiten=function(d,a,b,lo,hi,T){
     var A=abs(a), u=d-A, o=d+A, y=rand([0,lo,hi,max(-3,u),min(hi*2.4,o)],.1), F=feld(-T*.06,T*2.1,y[0],y[1],{leer:true}), p=2*PI/abs(b), h=nah(u,lo,.03)&&nah(o,hi,.03); F.strecke([0,lo],[T*2.1,lo],"ziel"); F.strecke([0,hi],[T*2.1,hi],"ziel"); F.text([T*2.1,hi],"Flut "+z(hi)+" m","ziel",-6,-9,"end"); F.text([T*2.1,lo],"Ebbe "+z(lo)+" m","ziel",-6,24,"end"); F.kurve(function(t){ return d+a*Math.sin(b*t); },"dein",0);
-    return {b:F.svg,s:!h?D("Deine Kurve")+" schwankt zwischen "+z(u)+" m und "+z(o)+" m. Sie soll zwischen "+z(lo)+" m und "+z(hi)+" m schwanken.":nah(p,T,.15)?"Die Kurve passt zu Ebbe und Flut.":nah(abs(b),T,.05)||nah(abs(b),1/T,.003)?"d und a passen. Für b musst du 2π durch 12,4 rechnen, denn sin(x) hat die Periode 2π.":"d und a passen. Bei "+D("deinem b")+" dauert eine Welle aber "+z(p,1)+" Stunden, es sollen 12,4 sein."};
+    return {b:F.svg,s:!h?D("Deine Kurve")+" schwankt zwischen "+z(u)+" m und "+z(o)+" m. Sie soll zwischen "+z(lo)+" m und "+z(hi)+" m schwanken.":nah(p,T,.15)?a*b<0?"Höhen und Dauer passen. "+D("Deine Kurve")+" fällt am Anfang aber, bei t = 0 soll das Wasser steigen.":a<0?"Das ist dieselbe Kurve. Üblich sind aber positive Zahlen für a und b.":"Die Kurve passt zu Ebbe und Flut.":nah(abs(b),T,.05)||nah(abs(b),1/T,.003)?"d und a passen. Für b musst du 2π durch 12,4 rechnen, denn sin(x) hat die Periode 2π.":"d und a passen. Bei "+D("deinem b")+" dauert eine Welle aber "+z(p,1)+" Stunden, es sollen 12,4 sein."};
   };
 
   /* ---------- Gleichungen, Kosten, Gewinn ---------- */
@@ -146,5 +146,29 @@
   AB.hang=function(prozent,grad,gefragt,v){
     var w=gefragt==="grad"?v:Math.atan(v/100)/G, F=feld(-6,116,-8,max(18,min(70,100*Math.tan(max(0,min(80,w))*G)))*1.25,{leer:true,nackt:true,gleich:true}), h=100*Math.tan(w*G); if(!(w>0&&w<80)) return null; F.strecke([0,0],[100,0],"st"); F.strecke([0,0],[100,h],"dein"); F.strecke([100,0],[100,h],"dein"); F.bogen([0,0],70,0,w,"dein",w>9?z(w,1)+"°":null); F.text([50,0],"100 m","ink",0,24); F.text([100,h/2],z(h,1)+" m","dein",10,6,"start");
     return {b:F.svg,s:gefragt==="grad"?nah(v,prozent,.02)?"Prozent und Grad sind verschiedene Maße. Bei "+D(z(v)+"°")+" steigt die Straße auf 100 m schon um "+z(h,1)+" m.":"Bei "+D(z(v)+"°")+" steigt die Straße auf 100 m um "+z(h,1)+" m. Es sollen "+z(prozent)+" m sein.":nah(v,grad,.02)?"Prozent und Grad sind verschiedene Maße. "+D(z(v)+" %")+" heißt "+z(v)+" m Höhe auf 100 m, das sind nur "+z(w,1)+"°.":D(z(v)+" %")+" heißt "+z(v)+" m Höhe auf 100 m. Das sind "+z(w,1)+"°, der Hang hat aber "+z(grad)+"°."};
+  };
+
+  /* ---------- Potenzen, Terme, Wurzelfunktion ---------- */
+  /* s: Potenz im Formeltext wie "({1/9})^(-{1/2})", v ist die Antwort */
+  AB.potenz=function(s,v){
+    var m=/^(.+)\^(.+)$/.exec(s.replace(/[{}()]/g,"").replace(/−/g,"-")), zz=function(x){ var q=x.replace(",",".").split("/"); return [+q[0],+(q[1]||1)]; }, B=zz(m[1]), H=zz(m[2]), b=B[0]/B[1], p=abs(H[0]), q=H[1], t=/\//.test(m[1])?"("+m[1]+")":m[1], g=Math.pow(b,p/q), w=({2:"Quadratwurzel",3:"dritte Wurzel",4:"vierte Wurzel",5:"fünfte Wurzel"})[q], ho=q>1?p+"/"+q:""+p, neg=H[0]<0, fa=function(x,y){ return abs(x-y)<=.012*abs(y); };
+    if(!p) return S(nah(v,0,1e-9)?"0 ist es nicht. Dividiere einmal "+t+"³ durch "+t+"³: So entsteht "+t+"⁰.":"Dividiere einmal "+t+"³ durch "+t+"³: So entsteht "+t+"⁰.");
+    if(neg&&v<0) return S("Das Minus steht in der Hochzahl. Es macht aus der Potenz einen Kehrwert, keine negative Zahl."); if(neg&&fa(v,g)) return S("Das wäre "+t+" hoch "+ho+", also ohne das Minus. Der Kehrwert fehlt noch.");
+    if(q>1&&fa(v,Math.pow(b,p))) return S("Das ist "+t+" hoch "+p+". Die "+w+" fehlt noch."); if(q>1&&p>1&&fa(v,Math.pow(b,1/q))) return S("Das ist erst die "+w+". Sie wird noch hoch "+p+" genommen.");
+    if(fa(abs(v),b*p/q)) return S("Du hast mit der Hochzahl multipliziert. "+(q>1?"Ein Bruch in der Hochzahl heißt: Wurzel ziehen.":t+" hoch "+p+" heißt aber: "+p+"-mal der Faktor "+t+"."));
+    return S(q>1?"Der erste Schritt ist die "+w+": Welche Zahl ergibt hoch "+q+" genommen "+m[1]+"?":neg?"Rechne zuerst "+t+" hoch "+p+", dann bilde den Kehrwert.":"Rechne "+p+"-mal den Faktor "+t+".");
+  };
+  /* mehrere Terme mit derselben Belegung W prüfen; L: richtige Werte, N: Sätze dazu */
+  AB.termprobe=function(roh,W,L,N){
+    var K=Object.keys(W), i, Q, w; for(i=0;i<L.length;i++){ Q=AB.lies(roh[i]||"",K); w=Q?Q(W):NaN; if(isFinite(w)&&!nah(w,L[i],.002)) return S("Setz zur Probe "+K.map(function(k){ return k+" = "+W[k]; }).join(" und ")+" ein. "+N[i]+", "+D("dein Term")+" ergibt "+z(w,3)+"."); } return null;
+  };
+  /* indirekt proportional: P(x0) = y0; Q ist der eingegebene Term in n */
+  AB.indir=function(Q,n,x0,y0){
+    var w=function(x){ var e={}; e[n]=x; return Q?Q(e):NaN; }, a=w(x0), b=w(2*x0); return !isFinite(a)?null:!nah(a,y0,.01)?S("Mach die Probe: Für "+n+" = "+z(x0)+" muss "+z(y0)+" herauskommen, "+D("dein Term")+" ergibt "+z(a)+"."):!nah(b,y0/2,.01)?S("Für "+n+" = "+z(x0)+" passt dein Term. Bei doppelt so viel, also "+n+" = "+z(2*x0)+", darf aber nur halb so viel herauskommen. "+D("Dein Term")+" ergibt "+z(b)+"."):null;
+  };
+  /* a·√x + b neben der gezeichneten Kurve */
+  AB.wurzelkurve=function(a,b,ar,br){
+    var f=function(p,q){ return function(x){ return x<0?NaN:p*Math.sqrt(x)+q; }; }, A=nah(a,ar), B=nah(b,br), y=rand([0,br,ar*2.7+br,max(-3,min(8,b)),max(-3,min(8,a*2.7+b))],.12), F=feld(-.7,7.6,y[0],y[1],{H:300}), ge=D("Deine Kurve"); F.kurve(f(ar,br),"geg",0); F.kurve(f(a,b),"dein",0);
+    return {b:F.svg,s:A&&B?"Beide Kurven liegen aufeinander.":B?"Der Anfang bei x = 0 stimmt. "+ge+(a*ar<0?" geht aber in die falsche Richtung.":" ist aber zu "+(abs(a)>abs(ar)?"steil":"flach")+"."):A?"Die Form stimmt. "+ge+" liegt aber zu "+(b>br?"hoch":"tief")+".":ge+" beginnt bei x = 0 an der falschen Stelle, und die Form passt auch noch nicht."};
   };
 })(AB);

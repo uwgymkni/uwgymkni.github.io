@@ -62,6 +62,10 @@ Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im 
 
 `p6e.py` läuft nach `p6d.py` und ändert `mathematik6.html`. Es setzt `antwortbild.js`, `antwortbild2.js` und `antwortbild3.js` (Wachstum, Statistik, Winkelfunktionen, Kosten) ins Liniennetz. Bei 77 Aufgabenarten wird eine falsche Antwort gezeichnet oder eingesetzt. Aufbau wie beim Umbau der 5. Klasse. Dazu sind kleine Fehler in Angaben behoben (Zehnerpotenzen mit Hochzahl −6, „Der Preis“, „jede Fahrt“, „mit Erdnüssen“).
 
+Seit dem Nachmittag haben auch die festen Aufgaben ein Bild oder einen Satz, also die, die in einer Station zuerst erscheinen. Zuvor hatten es nur die nachgelieferten Zahlen („Noch so eine“). `fest(id, js)` in `p6e.py` ist für die Aufgabe `T("id", …)`, `setz/falsch/alle` sind für die Aufgabenart `G("art", …)`.
+
+`p6e.py` schreibt am Ende auch **`klasse6.html`**: dasselbe Liniennetz als eigene Seite, mit den Schriften und dem Impressum von hier. Auf diese Seite zeigen die QR-Codes der Stoffblätter (`klasse6.html?stoff=…`). Änderungen am Liniennetz gehören deshalb in `mathematik6.html`, danach einmal `p6e.py` ausführen, sonst laufen die beiden Fassungen auseinander.
+
 ## 7. Klasse: Wetten, falsche Antworten im Bild, verdeckte Themen (28.12.2026)
 
 `p7c.py` läuft nach `p7b.py` und ändert `mathematik_7Kl/index.html`. Es lädt `wette7.js`, `wetten7.js`, `rennen7.js`, `wette7.css`, `bild7.js`, `bild7.css`, `spaeter7.js`, `spaeter7.css`:
@@ -71,6 +75,7 @@ Eine neue Wette ist ein Eintrag `WETTEN['station:schritt']` in `wetten6.js`, im 
 - Das Thema steht in Tagesbild, gemischtem Training, „Eine Aufgabe groß“ und Stundenstart erst nach der Antwort. „Noch unscharf“, Thementraining und Probeschularbeit bleiben, wie sie waren.
 - Elf Auftaktkarten verraten ihre Antwort nicht mehr.
 - `p7d.py` läuft nach `p7c.py`: Nach dem Prüfen kommen Rückmeldung und Bild ins Fenster.
+- `p7e.py` läuft nach `p7d.py`: Die übrigen 27 Rechenaufgaben deuten eine falsche Antwort (Probe, typischer Fehler, ein Bild beim Tempo), acht Ankreuzaufgaben nennen den Grund. `s(t)` enthielt x statt t, „die Wasserstand“ ist behoben.
 
 ## 8. Klasse: Klettergarten mit zweitem Versuch und Antwortbildern (28.12.2026)
 
@@ -79,3 +84,15 @@ Hier gibt es kein Umbauskript. `mathematik_8Kl/quellen/build.py` ruft `antwort.p
 ## Wo das Bild steht
 
 `AB.platz(b, links, rechts)` setzt das Bild unter die Angabe, wenn Angabe und Antwort nebeneinander stehen (iPad mit eigener Tastatur). So bleibt das Eingabefeld im Fenster. `AB.sicht(fb, bild)` scrollt nach dem Tippen auf „Auswerten“ nur so weit wie nötig, nie bei der Auswertung einer ganzen Probeschularbeit.
+
+## Feste Aufgaben und Lernstationen der 5. Klasse (28.12.2026, Nachmittag)
+
+- `p5d.py` versorgt jetzt auch die 82 festen Aufgaben des Übungsteils (`fest(id, js)`) und zwölf Aufgabenarten, die noch nichts hatten. `JS[art]` ist der Text, den `lm(art, …)` schon verwendet hat; die festen Aufgaben setzen davor nur ihre Zahlen (`var a=3, b=-5; `). Bausteine dafür: `antwortbild6.js` (Proben mit Zahlen, Graph durch Punkte, Seil, Zählen, Diagramm mit drei Kreisen).
+- `p5e.py` läuft nach `p5d.py` und versorgt rund 75 Aufgaben in den Lernstationen (`numq`, `gtask`, `vtask`, `lsg`). Bausteine: `antwortbild5.js`. Dazu das Rechenblatt: Zwei Felder nebeneinander brechen nicht mehr mitten um, und die Zahl der Felder verrät nicht mehr, ob es eine Lösung gibt.
+
+## Regeln für neue Sätze
+
+- Rosa ist die Antwort, Blau die Angabe, Gold das Ziel. Der Satz nennt die Lösung nicht.
+- Eine Aufgabe liefert mit `bild(V, roh)` entweder `null` (nichts zu sagen) oder `{b: SVG oder null, s: Satz}`. Allgemeine Hinweise, die nichts über die Antwort behaupten, bekommen `h: 1`.
+- `AB.ehrlich` ersetzt einen Satz, der auch für die richtigen Zahlen käme, durch „Das ist sehr nah dran …“. Ohne `h: 1` trifft das auch allgemeine Hinweise.
+- Bei richtigen Zahlen muss `null` oder ein bestätigender Satz kommen. Das und die Sätze zu typischen Fehlern prüft man am schnellsten mit vielen Zufallszahlen im Browser.
