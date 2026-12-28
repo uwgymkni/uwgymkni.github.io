@@ -6,6 +6,11 @@
   AB.satz=AB.satz||S;
   /* Term t mit den Zahlen W prüfen, herauskommen muss soll; text sagt, was mit diesen Zahlen passiert */
   AB.probe=function(t,W,soll,text){ var Q=AB.lies(t||"",Object.keys(W)), w=Q?Q(W):NaN; return !isFinite(w)||abs(w-soll)<=1e-6*(1+abs(soll))?null:S(text+", "+D("dein Term")+" ergibt "+z(w)+"."); };
+  /* Formel aus dem Feld F mit den Zahlen Z prüfen, unbekannte Namen bekommen der Reihe nach 200, 10, 20 */
+  AB.formel=function(t,F,Z){
+    var al=F.vars||(F.r.match(/[a-z]/gi)||["x"]).filter(function(v,j,L){ return L.indexOf(v)===j; }), W={}, P=AB.lies(F.r,al), Q=AB.lies(t||"",al), a, w; al.forEach(function(v,j){ W[v]=Z&&Z[v]!=null?Z[v]:[200,10,20,5][j]; }); a=P?P(W):NaN; w=Q?Q(W):NaN; if(!isFinite(a)||!isFinite(w)||abs(w-a)<=1e-6*(1+abs(a))) return null;
+    var T=al.map(function(v){ return v+" = "+z(W[v]); }), l=T.pop(); return S("Setz zur Probe "+D((T.length?T.join(", ")+" und ":"")+l)+" ein: Herauskommen müssen "+z(a)+", "+D("dein Term")+" ergibt "+z(w)+".");
+  };
   /* mehrere Terme, jeder mit eigener Variablenliste (Feld vars): der erste falsche kommt auf die Waage */
   AB.terme=function(roh,F){
     for(var i=0;i<F.length;i++){ var al=F[i].vars||["x"], P=F[i].kind==="term"&&AB.lies(F[i].r,al), Q=P&&AB.lies(roh[i]||"",al), r=Q&&AB.term(P,Q,al[1],null,null,al[0]); if(r){ if(F.length>1) r.s="Zur "+(i+1)+". Zeile: "+r.s; return r; } } return null;

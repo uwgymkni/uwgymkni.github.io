@@ -151,6 +151,14 @@ def fest(id_,js,f=0):
 TERM='var F=this.fields[0], P=AB.lies(F.r,F.vars), Q=AB.lies(roh[0]||"",F.vars); return P&&Q?AB.term(P,Q,F.vars[1],null,null,F.vars[0]):null;'
 for x in ('po.vereinf','po.wurzel','po.teilw','lg.umf'): setz(x,TERM)
 for x in ('p8','p9','p10','p23','g8'): fest(x,TERM)
+# Varianten GV("art","input",…) und die zweite Fassung einer Art
+def gv(id,js,f=0):
+    a='GV("'+id+'","input",'; assert q.t.count(a)==1,id; i=q.t.index(a); j=q.t.index('fmt:"input",',i); assert not 0<q.t.find('\nG',i+5)<j,id
+    q.t=q.t[:j]+'bild:function(V,roh){ '+('var i=AB.erste(V,this.fields); if(i<0) return null; ' if f else '')+js+' },'+q.t[j:]; q.n+=1
+gv('fu.null','return i?AB.satz(AB.nah(V[1],-d)?"Der Betrag stimmt. Welches Vorzeichen hat die Zahl ohne x?":AB.nah(V[1],z)?"Das ist die Nullstelle, sie liegt auf der x-Achse.":"Auf der y-Achse ist x = 0. Setz 0 für x ein."):AB.nullst(k,d,V[0]);',1)
+gv('fu.umk','var Q=AB.lies(roh[0]||"",["x"]), x, y, w; for(x=2;x>-2;x--){ y=f[0]*x+f[1]; w=Q?Q({x:y}):NaN; if(isFinite(w)&&!AB.nah(w,x,1e-6)) return AB.satz("Mach die Probe: f("+num(x)+") ist "+num(y)+". Die Umkehrfunktion muss aus "+num(y)+" wieder "+num(x)+" machen, "+AB.D("dein Term")+" ergibt "+AB.z(w)+"."); } return null;')
+gv('ex.proz','return i===2?AB.satz(AB.nah(V[2],100*a3,.01)?num(100*a3)+" % sind noch da. Gefragt ist, wie viel wegkommt.":AB.nah(V[2],1-a3,1e-6)?"Das ist der Anteil als Dezimalzahl. In Prozent wird er noch mit 100 multipliziert.":"Fang mit 100 an: Nach einem Schritt sind es 100 · "+num(a3)+". Um wie viel ist das weniger?"):AB.faktor(V[i],i?p2:p1,!i);',1)
+alle('pf.param','return AB.wurzelkurve(V[0],V[1],a2,b2);',2)
 # Linie 1 und 2
 fest('f6','return i?AB.satz(AB.nah(V[1],6)?"Der Betrag stimmt. Welches Vorzeichen hat die Zahl ohne x?":AB.nah(V[1],3)?"Das ist die Nullstelle, sie liegt auf der x-Achse.":"Auf der y-Achse ist x = 0. Setz 0 für x ein."):AB.nullst(2,-6,V[0]);',1)
 fest('f9','var f=function(x){ return 2*x-1; }, g=function(x){ return x*x+1; }, n=2; '+VERK)

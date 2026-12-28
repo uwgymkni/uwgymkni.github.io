@@ -127,6 +127,17 @@ lm('qf.modell',F1+'return c.b(V,i);')
 lm('qg.kontext',F1+'var j=F.indexOf(this.fields[i]); return AB.wurzelprobe(["seite","radius","fall"][j],[A,K,H][j],V[i],0);')
 lm('tr.ortho',F1+'return AB.seil(h0,al,V[0]);')
 
+# Varianten GV("art","input",…) und eine Art mit zwei Fassungen
+def gv(id,js):
+    a='GV("'+id+'","input",'; assert p.t.count(a)==1,id; i=p.t.index(a); j=p.t.index('fmt:"input",',i); assert not 0<p.t.find('\nG',i+5)<j,id; p.t=p.t[:j]+'bild:function(V,roh){ '+js+' },'+p.t[j:]; p.n+=1
+gv('te.formel','return AB.formel(roh[0],this.fields[0],{e:2,k:3,t:40,p:24,n:8,x:200,y:6,a:2,g:10,m:30,c:20});'); gv('pz.term','return AB.formel(roh[0],this.fields[0],{x:1000,K:(this.fields[0].vars||[]).length>1?200:1000});')
+gv('fb.tabelle',F1+'var x=xs[i]; return AB.satz(x<=n0?"So lange kostet alles "+p1+" € pro Einheit.":AB.nah(V[i],p1*x)?"Teuer sind nur die ersten "+n0+". Danach kostet jede weitere Einheit nur "+p2+" €.":AB.nah(V[i],p2*x)?"Die ersten "+n0+" kosten mehr, nämlich je "+p1+" €.":AB.nah(V[i],p1*n0+p2*x)?"Die ersten "+n0+" sind hier doppelt gezählt.":"Teil auf: die ersten "+n0+" zu je "+p1+" €"+(x-n0>1?", die übrigen "+(x-n0)+" zu je ":" und eine weitere zu ")+p2+" €.");')
+LEER='if((parseMenge(roh[0],true)||[1]).length===0) return AB.satz("Denk dir die waagrechte Linie dazu, die zur rechten Seite gehört. Trifft sie die Parabel?"); '
+gv('qg.grafisch',LEER+'var E=[{a:p.a,b:0,c:p.c-p.d,L:[-p.r,p.r]}]; '+LM%'E[i].a*x*x+E[i].c')
+INDI=F1+'var v=V[0]; if(v<=0) return AB.satz("Eine Dauer ist immer länger als 0."); return AB.satz(%s);'
+lm('fb.indirekt',INDI%'AB.nah(v,y1*x2/x1)?"So wäre es direkt proportional: "+(x2>x1?"mehr Leute, mehr Zeit":"weniger Leute, weniger Zeit")+". Hier ist es umgekehrt.":"Mach die Probe: "+x1+" · "+y1+" sind "+k+" Arbeitsstunden, bei dir wären es "+x2+" · "+AB.D(num(v))+" = "+AB.z(x2*v)+"."')
+lm('fb.indirekt',INDI%'AB.nah(v,s/v1*v2/v1)?"So wäre es direkt proportional. "+(v2>v1?"Schneller":"Langsamer")+" heißt aber "+(v2>v1?"kürzer":"länger")+".":"Mach die Probe: Mit "+v2+" km/h kommt man in "+AB.D(num(v)+" h")+" "+AB.z(v2*v)+" km weit. Die Strecke ist aber "+v1+" · "+num(s/v1)+" = "+s+" km lang."',2)
+
 # ---------- Die festen Aufgaben: die ersten, die man in einer Etappe sieht ----------
 def fest(id,js,f=0):
     """js für die Aufgabe T("id", …); f: nur bei falschen Zahlen, i ist das erste falsche Feld"""
@@ -190,7 +201,7 @@ fest('q2',JS['qf.param']); fest('q6',JS['qf.c']); fest('q3','var w={a:2,c:-3,xs:
 fest('q8',ALLE+'return AB.parabel(V[0],V[1],-.5,3);'); fest('qx6',ALLE+'return AB.durch(function(x){ return V[1]*x*x+V[0]; },[[0,-2,"P"],[2,6,"Q"]],"Parabel");')
 fest('q13','return i<2?AB.brems(0,V[i],i?100:50,2):AB.brems(1,V[2],50,2);',1); fest('qx8','return i?AB.fall(1,V[i],80,3,i===1?1:3):AB.fall(0,V[0],80,3,3);',1)
 G2=lambda L:'var E=['+','.join('{a:%s,b:%s,c:%s,L:%s}'%x for x in L)+']; '+LM%'E[i].a*x*x+E[i].b*x+E[i].c'
-fest('e2',G2([(1,0,-49,'[-7,7]'),(1,0,-16,'[-4,4]'),(3,0,-27,'[-3,3]')])); fest('e5',G2([(1,-5,0,'[0,5]'),(1,3,0,'[-3,0]')])); fest('e6',G2([(1,0,-4,'[-2,2]')]))
+fest('e2',G2([(1,0,-49,'[-7,7]'),(1,0,-16,'[-4,4]'),(3,0,-27,'[-3,3]')])); fest('e5',G2([(1,-5,0,'[0,5]'),(1,3,0,'[-3,0]')])); fest('e6',LEER+G2([(1,0,-4,'[-2,2]')]))
 fest('e7',G2([(2,0,-50,'[-5,5]'),(5,0,20,'[]'),(-3,0,12,'[-2,2]'),(4,0,0,'[0]')])); fest('e8',G2([(2,-8,0,'[0,4]'),(3,12,0,'[-4,0]'),(-1,6,0,'[0,6]')])); fest('ex6',G2([(.5,0,-32,'[-8,8]'),(-2,0,-8,'[]'),(1,0,-2.25,'[-1.5,1.5]')]))
 fest('e12','var r=6, s=7, q=2, k=2; '+JS['qg.aufstellen']); fest('e14','var a=3, b=-5, r1=4, r2=5; '+JS['qg.vieta'])
 fest('e13','return AB.wurzelprobe(i?"radius":"seite",i?50:144,V[i],0);',1); fest('ex8','return AB.wurzelprobe("fall",45,V[i],i?22.5:0);',1)
