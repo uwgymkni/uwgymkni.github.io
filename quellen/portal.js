@@ -42,6 +42,7 @@
       lies: function () {
         var st = q('#start'), pl = q('#platz'), w = LS('om5-hub-mode', 'schueler') === 'lehrer' ? 'L' : 'S', stell = function (m) { var b = q('[data-wer=' + (m === 'L' ? 'lehrer' : 'schueler') + ']'); if (b) b.click(); };
         if (!st.hidden) return { zu: 1, bar: q('header.auf'), grund: st, modus: w, stell: stell };
+        var ro = q('#reihenort'), ri = location.hash.slice(1).split('/')[1]; if (ro && !ro.hidden) return { bar: q('header.auf'), grund: st, ober: ri ? 'Eine Zahl ändert sich' : 'Höhenmeter', titel: ri ? REIHEN.titel(ri) : 'Eine Zahl ändert sich', liste: hin(ri ? 'reihe' : 'uebung/alle'), quer: ri && REIHEN.kap(ri) ? ['Erklären', hin(REIHEN.kap(ri) + '/' + (w === 'L' ? 'lehrer' : 'schueler'))] : null };
         if (!pl.hidden) return { bar: q('header.kopf'), grund: st, titel: txt(q('#titel')), quer: ['Erklären', klick(q('#erkl'))], neben: da(q('#mehr')) || q('#mehr') && !q('#mehr').hidden ? [['Mehr Aufgaben', klick(q('#mehr'))]] : [] };
         var d = rahmen('#frame'); if (!d) return { titel: '' };
         var o = modul(d), h = location.hash.slice(1).split('/'), K = window.IK5 && IK5.KAP.filter(function (k) { return k.id === h[0]; })[0];

@@ -23,3 +23,13 @@ Läuft nach dem ersten, auf die Fassung mit `p5.py`, `p6.py`, `p7.py`:
 | `p7b.py` (lädt `widerleg7.js`, `widerleg7.css`) | 7. Klasse: „Widerleg mich“ in elf Denkfallen, Münzserie zu zweit |
 
 Reihenfolge bei einer neuen Fassung: erst `p5.py`, dann `p5b.py`, ebenso bei der 6. und 7. Klasse.
+
+## Dritter Umbau (28.12.2026)
+
+Läuft nach `p5b.py`, `p6b.py`, `p7b.py`:
+
+| Skript | ändert |
+|---|---|
+| `p5c.py` (lädt `reihe5.js`, `reihen5.js`, `reihe5.css`, `spaeter5.js`, `spaeter5.css`) | 5. Klasse: Reihen unter `#reihe` (sechs Reihen, in denen sich von Zeile zu Zeile genau eine Zahl ändert), Thema in gemischten Runden erst nach der Antwort, Minuszeichen in zusammengesetzten Texten |
+
+Eine neue Reihe ist ein Eintrag in `reihen5.js`; der Ablauf steht in `reihe5.js`.
