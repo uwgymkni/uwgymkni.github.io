@@ -29,6 +29,29 @@ async def main():
     assert await g.evaluate("!!D.l.runde") and 'zusammen 8 von 8' in await g.inner_text('.tafel')
     # Fehler des Tages führt dorthin zurück, wo man hergekommen ist
     await g.goto(B+'werkstatt/#2'); await g.click('a[href*="fehler"]'); await g.wait_for_timeout(300); assert await g.inner_text('#zur')=='Werkstatt'; await g.goto('about:blank'); await g.goto(B+'fehler/#2'); assert await g.inner_text('#zur')=='Alle Klassen'
+    # Probeschularbeit, Lernmodule: Übersicht vor dem Abgeben, alte Antwort steht noch da und lässt sich ändern oder lassen
+    for k in (2,3,4):
+      await g.goto(B+f'{k}-lernen/#probe'); await g.locator('[data-q="1"]').first.click(); await g.get_by_text('Starten').first.click(); await g.wait_for_timeout(300); N=await g.locator('.pz i').count()
+      for i in range(N):
+        assert not await g.locator('[data-rk]').count(),(k,i); w=g.locator('.wahl [data-w]')
+        if i==1: await g.click('[data-u=skip]'); continue
+        if await w.count(): await w.first.click(); continue
+        for j in range(await g.locator('.feld').count()): await g.locator('.feld').nth(j).click(); await g.click('[data-u=z3]')
+        await g.click('[data-u=p]')
+      assert await g.locator('[data-rk]').count()==N and not await g.locator('.pz .r,.pz .f').count() and 'nichts eingetragen' in await g.locator('[data-rk]').nth(1).inner_text(),k
+      await g.locator('[data-rk]').first.click(); alt=await g.locator('.feld').all_inner_texts(); assert all('3' in x for x in alt),(k,alt); await g.click('[data-u=lass]'); assert await g.locator('[data-rk]').count()==N; await g.click('[data-u=ab]'); assert await g.locator('[data-l]').count()==N
+    # Probeschularbeit, Üben: 2. Klasse mit Übersicht, in der 3. und 4. kommt Ausgelassenes mit denselben Zahlen wieder
+    await g.goto(B+'2-ueben/#probe'); await g.locator('[data-q]').first.click(); await g.locator('button:has-text("Starten")').first.click(); await g.wait_for_timeout(300); N=await g.locator('.lampen i').count()
+    for i in range(N): await g.click('[data-u=skip]'); await g.wait_for_timeout(30)
+    assert await g.locator('[data-rk]').count()==N and 'beantwortet' not in await g.inner_text('.blatt'); await g.locator('[data-rk]').nth(3).click(); assert await g.locator('[data-u=skip]').count(); await g.click('[data-u=skip]'); await g.click('[data-u=ab]'); assert await g.inner_text('h1')=='0 von 48 Punkten'
+    for k in (3,4):
+      await g.goto(B+f'{k}-ueben/#probe'); await g.wait_for_function('!!window.__ueben',timeout=30000); await g.locator('button:has-text("1. Schularbeit")').first.click(); await g.click('[data-los]'); await g.wait_for_timeout(500); N=await g.locator('.kett i').count(); q0=await g.inner_text('.view .q'); await g.click('[data-u=skip]'); await g.wait_for_timeout(150)
+      for i in range(N-1): await g.evaluate("()=>__ueben.akt().K.fertig()"); await g.wait_for_timeout(120)
+      assert await g.inner_text('.view .q')==q0,k; await g.click('[data-u=skip]'); await g.wait_for_timeout(300); assert 'Punkten' in await g.inner_text('h1')
+    # Zahlenwald: „Später“ legt die Aufgabe ans Ende
+    await g.goto(B+'../zahlenwald/#probe'); await g.get_by_text('Beginnen').click(); await g.wait_for_timeout(300); q0=await g.evaluate("JSON.stringify(__ZW.last.meta||__ZW.last.q)"); await g.evaluate("window.__t0=__ZW.last"); await g.get_by_role('button',name='Später').click(); assert await g.evaluate("__ZW.last!==__t0&&__t0._sp===1")
+    # Graph im Lösungsweg der 4. Klasse: k = 1 steigt unter 45°
+    await g.goto(B+'4-ueben/'); assert abs(await g.evaluate("()=>{const [n,p]=gGB(1,-3,[4]),s=FP[n](p,1);const d=document.createElementNS('http://www.w3.org/2000/svg','svg');d.innerHTML=s;document.body.append(d);const L=[...d.querySelectorAll('.w6')][0].getBBox();d.remove();return L.width/L.height}")-1)<.02
     # Knoten: Halten zählt weiter, Tippen zählt um eins
     await g.goto(B+'werkstatt/knoten.html#3'); q=await g.get_by_label('Zahl größer').bounding_box(); await g.mouse.move(q['x']+9,q['y']+9); await g.mouse.down(); await g.wait_for_timeout(1300); await g.mouse.up(); assert await g.inner_text('.stp b')=='10'; await g.get_by_label('Zahl kleiner').click(); assert await g.inner_text('.stp b')=='9'
     assert not F,F; print('Durchgang in Ordnung'); await b.close()
