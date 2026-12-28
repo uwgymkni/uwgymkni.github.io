@@ -31,8 +31,15 @@ Läuft nach `p5b.py`, `p6b.py`, `p7b.py`:
 | Skript | ändert |
 |---|---|
 | `p5c.py` (lädt `reihe5.js`, `reihen5.js`, `reihe5.css`, `spaeter5.js`, `spaeter5.css`) | 5. Klasse: Reihen unter `#reihe` (sechs Reihen, in denen sich von Zeile zu Zeile genau eine Zahl ändert), Thema in gemischten Runden erst nach der Antwort, Minuszeichen in zusammengesetzten Texten |
+| `p5d.py` (lädt `antwortbild.js`, `antwortbild2.js`, `antwortbild.css`), läuft nach `p5c.py` | 5. Klasse, Übungsteil: Eine falsche Antwort wird gezeichnet oder eingesetzt, bei 70 Aufgabenarten |
 
 Eine neue Reihe ist ein Eintrag in `reihen5.js`; der Ablauf steht in `reihe5.js`.
+
+### Deine Antwort im Bild (28.12.2026)
+
+`antwortbild.js` ist ein eigenständiger Baustein `AB` für die Übungsteile. Jede Funktion bekommt die eingegebenen Zahlen und liefert `{b: Bild oder null, s: Satz}`. Rosa ist die Antwort, blau und grün die Angabe, gold das Ziel. Der Satz sagt, was die Zeichnung zeigt, und nennt die Lösung nicht. `antwortbild2.js` ergänzt Intervalle, Terme, Zahlen, Prozente und Textaufgaben.
+
+In den Aufgaben steht dafür `bild: function(V, roh){ … }` neben `fmt: "input"`: `V` sind die Eingaben als Zahlen, `roh` als Text. Das Bild erscheint nach dem ersten und dem zweiten falschen Versuch und in der Auswertung der Probeschularbeit. Wer eine Funktion ändert, muss zuerst den richtigen Wert abfragen: Bei 45° oder 90° fallen richtige Antwort und typischer Fehler sonst zusammen.
 
 ## 6. Klasse: Knoten 31 (28.12.2026)
 
