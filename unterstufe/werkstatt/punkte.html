@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Zehn Punkte werden einer: Stellenwert, Flächenmaße, Raummaße, Neunerregel und Zweiersystem zum Angreifen, 1. bis 4. Klasse.">
+<title>Punktemaschine · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script><script src="punkte.js"></script>
+<script>
+/* Adresse: #1-dz-d2 öffnet die Maschine zu dieser Station */
+WS.start((k, rest) => {
+  const L = PUNKTE[k]; let j = Math.max(0, L.findIndex(q => q[1] && q[1] === rest));
+
+  function zeig() {
+    const M = MASCH[L[j][0]], N = M.F.length, G = 30, w = (1000 - (N - 1) * G) / N, X_ = i => i * (w + G); let nr = 0, A = null, lauf = 0, H = 440, frei = false;
+    const m = uSicht('punkte', `<div class="wort"></div><div class="svgw"></div><div class="felder ${N > 4 || M.b > 100 ? 'eng' : ''}" style="grid-template-columns:repeat(${N},minmax(0,1fr))"></div><div class="unt"></div>`, `<div class="sw">${L.map((q, i) => `<button type="button" data-j="${i}" class="${i === j ? 'on' : ''}">${MASCH[q[0]].t}</button>`).join('')}</div>`), un = $('.unt', m), host = $('.svgw', m), fe = $('.felder', m);
+    $$('[data-j]', m).forEach(b => b.onclick = () => { j = +b.dataset.j; zeig(); });
+    /* n Punkte je Feld. Beim Knall fliegt ein Bündel von Feld ai nach links (t von 0 bis 1), beim Zerlegen nach rechts */
+    const B = buehne(host, { w: 1000, h: H, st: { n: M.F.map(() => 0), t: 0, ai: -1, ri: 0 }, draw(s, b) {
+      const r = host.getBoundingClientRect(), h = r.width ? 1000 * r.height / r.width : 440; if (b && Math.abs(h - H) > 1) { H = h; b.svg.setAttribute('viewBox', `0 0 1000 ${rd(H)}`); TF = b.mass(); }
+      const y = 52, hh = H - y - 8; let o = '';
+      M.F.forEach((f, i) => { const a = s.ai === i, n = s.n[i] - (a ? s.ri < 0 ? M.b : 1 : 0); o += X.r(X_(i), y, w, hh, 'si w4', 'fill="#F7FAFC" rx="16"') + X.t(X_(i) + w / 2, 36, f, N > 4 ? 28 : 27) + fuell(M, n, X_(i) + 10, y + 10, w - 20, hh - 20, n >= M.b && i); if (i) o += X.w(`M${X_(i) - 5} ${y + hh / 2}h-20m9 -8l-9 8l9 8`, 'f0 si w2 lc'); });
+      if (s.ai >= 0) { const v = s.ai, z = v + s.ri, e = s.t * s.t, q = s.ri < 0 ? 1 - .82 * e : .18 + .82 * e, x = X_(v) + (X_(z) - X_(v)) * e + w / 2, c = y + hh / 2; o += `<g transform="translate(${rd(x, 1)} ${rd(c, 1)}) scale(${rd(q, 3)})">${fuell(M, M.b, -w / 2 + 10, -hh / 2 + 10, w - 20, hh - 20, 1)}</g>`; }
+      return o;
+    } }); beimGehen(() => B.ende()); B.frei = false;
+    const n = B.s.n, fertig = () => n.every(v => v < M.b), summe = () => n.reduce((t, v, i) => t + v * M.v[i], 0);
+    const stand = () => {
+      const P = n.reduce((t, v) => t + v, 0); $('.wort', m).innerHTML = `${fertig() ? `<span>${M.s(n)}</span>` : '<small>noch nicht aufgeräumt</small>'}${M.z ? `<small>${P} ${P === 1 ? 'Punkt' : 'Punkte'}</small>` : frei && M.b === 2 ? `<small>= ${summe()}</small>` : ''}`;
+      const plus = M.b === 1000 ? [1, 10, 100] : M.b === 100 ? [1, 10] : [1];
+      fe.innerHTML = M.F.map((f, i) => `<div><button type="button" class="btn" data-m="${i}" aria-label="${f}: einen weg" ${n[i] ? '' : 'disabled'}>−</button><output>${n[i]}</output>${plus.map(p => `<button type="button" class="btn" data-p="${i}" data-w="${p}" aria-label="${f}: ${p} dazu">${p > 1 ? '+ ' + p : '+'}</button>`).join('')}${i && n[i] >= M.b ? `<button type="button" class="btn gelb br_" data-k_="${i}">${M.b} → 1</button>` : i < N - 1 ? `<button type="button" class="btn br_" data-z="${i}" ${n[i] ? '' : 'disabled'}>1 → ${M.b}</button>` : ''}</div>`).join('');
+      B.neu();
+    };
+    const pruef = () => { if (!A || !A.d) return; if (A.ok(n)) { const g = A.gut; A = null; sperr(true); sprich(m, g, 'ja', [[nr < M.A.length ? 'Weiter' : 'Fertig', auf]]); } };
+    const sperr = x => { fe.inert = x; fe.style.opacity = x ? .45 : ''; };
+    fe.onclick = async e => {
+      const b = e.target.closest('button'); if (!b || lauf) return; const d = b.dataset;
+      if (d.p) { const i = +d.p, max = i ? M.b * 2 - 1 + (M.b === 10 ? 50 : 0) : M.b - 1; if (n[i] + +d.w > max) return sprich(m, i ? 'Hier ist kein Platz mehr. Lass es zuerst knallen.' : 'Links geht es nicht mehr weiter.', 'nein'); n[i] += +d.w; }
+      else if (d.m) n[+d.m]--;
+      else { const i = +(d.k_ ?? d.z), r = d.k_ ? -1 : 1; if (!d.k_ && n[i + 1] + M.b > M.b * 2 + 50) return; lauf = 1; Object.assign(B.s, { ai: i, ri: r, t: 0 }); await B.go({ t: 1 }, 520); if (r < 0) { n[i] -= M.b; n[i - 1]++; } else { n[i]--; n[i + 1] += M.b; } B.s.ai = -1; lauf = 0; if (!m.isConnected || $('.svgw', document) !== host) return; }
+      stand(); pruef();
+    };
+    const setz = st => { (st || M.F.map(() => 0)).forEach((v, i) => { n[i] = v; }); stand(); };
+    const auf = () => {
+      if (nr >= M.A.length) return ende(); A = M.A[nr++]; setz(A.st); un.innerHTML = ''; TASTE = null; sperr(false);
+      if (A.d) return sprich(m, A.d, '', [['Tipp', () => sprich(m, `${A ? A.d : ''}<span>${A ? A.tipp : ''}</span>`)]]);
+      if (!/legen/.test(A.q)) sperr(true); frage(m, un, A, g => { A = null; sprich(m, g, 'ja', [[nr < M.A.length ? 'Weiter' : 'Fertig', auf]]); });
+    };
+    const ende = () => { A = null; frei = true; un.innerHTML = ''; setz(); sperr(false); const w = (j + 1) % L.length; sprich(m, '<b>Geschafft.</b> Die Maschine gehört jetzt dir. Leg, was du willst.', 'ja', [w ? ['Nächste Maschine', () => { j = w; zeig(); }] : ['Noch einmal von vorne', () => { j = 0; zeig(); }]]); };
+    auf();
+  }
+  zeig();
+});
+</script>
+</body>
+</html>

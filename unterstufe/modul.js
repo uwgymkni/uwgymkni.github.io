@@ -2,7 +2,7 @@
    Einbinden vor </body>: <script src="/unterstufe/modul.js" defer></script>
    Setzt „Alle Klassen“, den Wechsel zwischen Lernen und Üben und den Link zum Impressum. In der 1. Klasse merkt es sich außerdem die angesehenen Seiten.
    Nach einer Runde führt es zum selben Thema im anderen Modul. Am Computer hält es das Vollbild der Startseite, am iPad rät es zum Home-Bildschirm.
-   Lädt dazu: hand.js (Lernmodule 2 bis 4: selbst ziehen, „Noch eine!“), vorlesen.js und woerter.js (2. bis 4. Klasse), zwei.js („Zu zweit“), laden.js (Anzeige beim ersten Öffnen eines anderen Moduls). */
+   Lädt dazu: dazu.js (von der Station in die Werkstatt), hand.js (Lernmodule 2 bis 4: selbst ziehen, „Noch eine!“), raten.js (Lernmodule 2 bis 4: zuerst raten, beim Vorführen abstimmen), ueben.js (Übungsmodule 3 und 4: Früheres einmischen, „Zeig mir meine Antwort“), vorlesen.js und woerter.js (2. bis 4. Klasse), zwei.js („Zu zweit“), laden.js (Anzeige beim ersten Öffnen eines anderen Moduls). */
 (() => {
   const D = document, W = [['/rechnen/', '/zahlenwald/'], ...[2, 3, 4].map(k => [`/unterstufe/${k}-lernen/`, `/unterstufe/${k}-ueben/`])];
   const k = W.findIndex(p => p.some(x => location.pathname.startsWith(x))); if (k < 0) return;
@@ -50,7 +50,7 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
     if (!k) {
       if (u) { const t = D.querySelector('#top .home'); if (t && !D.querySelector('.us-b')) t.before(...knoepfe('icb')); const e = [...D.querySelectorAll('.setrow')].pop(); if (e && !D.querySelector('.us-e')) e.after(neu(fuss)); 
         const n = D.querySelector('#view') && !D.querySelector('.us-w') && [...D.querySelectorAll('#view button')].find(x => x.textContent.trim() === 'Noch eine Runde'), z = window.__ZW, R = n && window.KL1 && z && z.REGS[location.hash.slice(1)], x = R && R.st.filter(q => D.querySelector('#view').textContent.includes(q.name)).sort((p, q) => q.name.length - p.name.length)[0], p = x && Object.keys(KL1).find(i => KL1[i] === x.id);
-        if (p) { const l = neu(`<a class="btn hell us-w" href="/rechnen/#${p}">Zur Lernstation</a>`); n.before(l); } }
+        if (p) { const l = neu(`<a class="btn hell us-w" href="/rechnen/#${p}">Zur Lernstation</a>`); n.before(l); if (window.omDazu) omDazu.knopf(l, 1, p); } }
       else { const r = D.querySelector('.rail .brand'); if (r && !D.querySelector('.us-rail')) r.after(neu(reihe('us-rail'))); const h = D.querySelector('#start .lead'); if (h && !D.querySelector('.us-hoch')) h.after(neu(reihe('us-rail us-hoch'))); }
       return;
     }
@@ -62,12 +62,15 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
     /* Runde zu Ende: zum selben Thema ins andere Modul. Station 9 im Üben sind Textaufgaben ohne eigene Lernstation */
     const z = location.hash.match(/^#(?:station-(\d+-\d+)-a|ueben-(\d+-\d+)|ue(?:be)?-(\d+-[1-8])-\d)$/), n = z && D.querySelector('.reihe [data-a="nochmal"]');
     if (n && !D.querySelector('.us-w')) n.after(neu(`<a class="btn ${k === 2 ? 'b ' : ''}us-w" href="${partner}#${u ? 'station-' + z[3] : (k === 1 ? 'uebe-' : 'ue-') + (z[1] || z[2]) + '-1'}">${u ? 'Zur Lernstation' : 'Jetzt genau das üben'}</a>`));
+    if (n && z && window.omDazu) omDazu.knopf(D.querySelector('a.us-w'), k + 1, (z[1] || z[2] || z[3]).replace('-', '.'));
+    /* Zu Saal 7 der 3. Klasse gehört eine eigene Einheit */
+    const w = k === 2 && location.hash === '#saal-7' && D.querySelector('.saal .reihe'); if (w && !w.querySelector('.us-wa')) w.append(neu(`<a class="btn b us-wa" style="color:inherit;text-decoration:none" href="/unterstufe/wabensaal/#${u ? 'ueben' : 'lernen'}">Extra: Warum gleich groß?</a>`));
     const e = D.querySelector('[data-a="weg"]'); if (e && !D.querySelector('.us-e')) (e.closest('.reihe,.wahl') || e).after(neu(fuss));
   }
   let warte = 0; new MutationObserver(() => { warte = warte || requestAnimationFrame(setz); }).observe(D.body, { childList: true, subtree: true }); setz();
   const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
   let zwei = false; try { zwei = localStorage.getItem('om-unter-zwei') === '1' && localStorage.getItem('om-unter-ansicht') !== 'l'; } catch (e) { }
-  if (k) lad('woerter.js', () => lad('vorlesen.js')); if (k && !u) lad('hand.js'); if (zwei) lad('zwei.js');
+  if (k) lad('woerter.js', () => lad('vorlesen.js')); lad('dazu.js', () => { setz(); if (k && !u) lad('hand.js', () => k < 3 ? lad('ratefragen.js', () => lad('raten.js')) : lad('raten.js')); }); if (k > 1 && u) lad('ueben.js'); if (zwei) lad('zwei.js');
   /* Ins andere Modul: erst laden, dann öffnen */
   lad('laden.js'); D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey || !window.omLade || a.pathname === location.pathname || !W.some(p => p.includes(a.pathname))) return; e.preventDefault(); const z = a.href; omLade(z, a.pathname === partner ? pName.replace('Zum ', 'Der Teil zum ') : '').then(ok => { if (ok) location.href = z; }); });
   if (!k) {

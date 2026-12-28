@@ -1,9 +1,9 @@
-/* Gemeinsames der Werkstatt-Seiten: Klasse aus der Adresse (#3), Rückweg, Farbe. WS.start(f) ruft f(klasse, rest) bei jedem Wechsel */
+/* Gemeinsames der Werkstatt-Seiten: Klasse aus der Adresse (#3), Rückweg (auch zur Station, siehe ../dazu.js), Farbe. WS.start(f) ruft f(klasse, rest) bei jedem Wechsel */
 window.WS = (() => {
   'use strict';
   const LUFT = ['#BEDEF0', '#CDC8E4', '#B2DEE0', '#F6D896'], $ = s => document.querySelector(s); let k = 1;
   const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.innerHTML = x; if (c) e.className = c; if (t === 'button') e.type = 'button'; return e; };
-  const kopf = f => { document.body.style.setProperty('--l', LUFT[k - 1]); const z = $('#zur'); if (z) z.href = z.dataset.heim ? `../#${k}-tag` : `./#${k}`; document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.k); los(f); }; }); };
+  const kopf = f => { document.body.style.setProperty('--l', LUFT[k - 1]); const z = $('#zur'); let von = ''; try { if (z && z.dataset.heim) sessionStorage.removeItem('om-zur'); else von = sessionStorage.getItem('om-zur') || ''; } catch (e) { } if (z) { z.href = von || (z.dataset.heim ? `../#${k}-tag` : `./#${k}`); if (von) z.textContent = 'Zur Station'; } document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.onclick = () => { history.replaceState(null, '', '#' + b.dataset.k); los(f); }; }); };
   const los = f => { const m = location.hash.match(/^#([1-4])(?:-(.+))?$/); if (m) k = +m[1]; kopf(f); f(k, m && m[2]); };
   /* Im Vollbild am Computer läuft die Seite in einem Rahmen der Startseite */
   if (window.top !== window) document.addEventListener('click', e => { const a = e.target.closest('a[href^="../#"]'); try { if (a && window.top.omHeim) { e.preventDefault(); window.top.omHeim(a.hash); } } catch (x) { } });

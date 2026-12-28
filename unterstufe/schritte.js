@@ -28,12 +28,12 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
 #us-mehr{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:49;padding:8px 18px;border-radius:20px;background:var(--ink);color:var(--panel);font:600 16px var(--ff);pointer-events:none}#us-mehr[hidden],body:not(.us-s) #us-mehr,body.us-t #us-mehr{display:none}
 #us-tasten{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);touch-action:manipulation}body.us-t #us-tasten{display:flex}
 #us-tasten button{flex:0 1 66px;min-width:44px;height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 23px var(--ff);-webkit-user-select:none;user-select:none}#us-tasten .fertig{flex-basis:110px;background:#1F8A5B;border-color:#1F8A5B;color:#fff;font-size:19px}
-@media (max-width:620px){#us-tasten button{flex-basis:46px}#us-leiste .btn{padding:0 12px}#us-leiste .prim{min-width:0}#us-punkte button{min-width:14px}.us-form{font-size:15px}}
+@media (max-width:620px){#us-leiste.us-voll{flex-wrap:wrap}#us-leiste.us-voll #us-punkte{display:none}#us-leiste.us-voll .btn{flex:1 1 auto;white-space:nowrap}#us-tasten button{flex-basis:46px}#us-leiste .btn{padding:0 12px}#us-leiste .prim{min-width:0}#us-punkte button{min-width:14px}.us-form{font-size:15px}}
 @media print{#us-leiste,#us-tasten{display:none!important}}` }));
 
   /* ---------- Schritte ---------- */
-  const leiste = neu('nav'), punkte = neu('div'), zur = knopf('Zurück', 'btn', () => geh(n - 1)), wei = knopf('Weiter', 'btn prim', () => n < S.length - 1 ? geh(n + 1) : (location.hash = '#' + next().id)), ueb = neu('a', 'btn', 'Jetzt genau das üben'), erl = knopf('Erledigt', 'btn', () => { (stand[seite.id] = stand[seite.id] || {}).h = 1; merk('u', n); male(); });
-  leiste.id = 'us-leiste'; leiste.setAttribute('aria-label', 'Schritte'); punkte.id = 'us-punkte'; leiste.append(zur, punkte, ueb, erl, wei); body.append(leiste);
+  const leiste = neu('nav'), punkte = neu('div'), zur = knopf('Zurück', 'btn', () => geh(n - 1)), wei = knopf('Weiter', 'btn prim', () => n < S.length - 1 ? geh(n + 1) : (location.hash = '#' + next().id)), ueb = neu('a', 'btn', 'Jetzt genau das üben'), wst = knopf('', 'btn', () => W.omDazu.auf(1, seite.id)), erl = knopf('Erledigt', 'btn', () => { (stand[seite.id] = stand[seite.id] || {}).h = 1; merk('u', n); male(); });
+  leiste.id = 'us-leiste'; leiste.setAttribute('aria-label', 'Schritte'); punkte.id = 'us-punkte'; leiste.append(zur, punkte, wst, ueb, erl, wei); body.append(leiste);
   const mehr = neu('div', '', 'Unten geht es weiter ↓'); mehr.id = 'us-mehr'; mehr.hidden = true; body.append(mehr); addEventListener('scroll', () => { if (scrollY > 30) mehr.hidden = true; }, { passive: true });
   const next = () => W.OM.pages[W.OM.pages.findIndex(d => d.id === seite.id) + 1], hoehe = () => innerHeight - $('.fsbar').offsetHeight - leiste.offsetHeight - 24;
   const sicht = e => !e.classList.contains('us-weg') && getComputedStyle(e).display !== 'none';
@@ -98,7 +98,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
     const T = aufgaben(seite), z = stand[seite.id] || {};
     punkte.replaceChildren(...S.map((s, i) => { const t = T.filter(e => s.some(x => x.contains(e)) && (!s.nur || [...s.nur].some(x => x.contains(e)))), b = knopf('', (t.length && t.every(e => geloest.has(e)) ? 'ok ' : '') + ((z.u || []).includes(i) ? 'w' : ''), () => geh(i)); b.append(neu('i')); b.setAttribute('aria-label', `Schritt ${i + 1} von ${S.length}`); if (i === n) b.setAttribute('aria-current', 'step'); return b; }));
     zur.style.visibility = n ? '' : 'hidden'; const letzt = n === S.length - 1, d = next(); wei.textContent = letzt ? 'Nächste Seite' : 'Weiter'; wei.style.display = letzt && !d ? 'none' : '';
-    const st = W.KL1[seite.id]; ueb.style.display = letzt && st ? '' : 'none'; if (st) ueb.href = '/zahlenwald/#ue-' + st;
+    const st = W.KL1[seite.id]; ueb.style.display = letzt && st ? '' : 'none'; if (st) ueb.href = '/zahlenwald/#ue-' + st; wst.textContent = letzt && W.omDazu ? W.omDazu.text(1, seite.id) : ''; wst.style.display = wst.textContent ? '' : 'none'; leiste.classList.toggle('us-voll', !!wst.textContent);
     erl.style.display = letzt && !st && !T.length ? '' : 'none'; erl.disabled = !!z.h; erl.textContent = z.h ? 'Erledigt ✓' : 'Erledigt';
   }
 

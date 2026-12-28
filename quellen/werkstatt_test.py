@@ -32,9 +32,9 @@ async def main():
     for q in (([6,8.2],[10.05,5.1]),([11,8],[8,4.05]),([8.7,8.8],[5.7,4.85])): await zug(*q)
     assert 'Ein Quadrat! 16 + 9 = 25' in await pg.locator('#sagt').inner_text()
     # Übersicht: für jede Klasse, nichts rollt zur Seite
-    for s in ('','reihe.html','knoten.html','gedacht.html','messer.html'):
+    for s in ('','reihe.html','knoten.html','gedacht.html','messer.html','immer.html','eins.html','blick.html','namenlos.html','punkte.html','labyrinth.html','gitter.html','foto.html'):
       for w in (1180,820,390):
         await pg.set_viewport_size({'width':w,'height':800}); await auf(s+'#3'); assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),(s,w)
-    await auf('#1'); assert await pg.locator('#L a:visible').count()==4
+    for k,n in ((1,12),(2,13),(3,14),(4,13)): await auf(f'#{k}'); assert await pg.locator('#L a:visible').count()==n,k
     assert not fehler,fehler; print('Werkstatt in Ordnung'); await b.close()
 asyncio.run(main())

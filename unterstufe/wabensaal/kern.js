@@ -1,0 +1,19 @@
+'use strict';
+/* Speicher, Figuren und Wege zwischen den Ansichten. Zeichnen, Bühne und Tasten kommen aus ../werkstatt/zeichnen.js */
+const app=$('#app');
+/* Lernstand: nur in diesem Browser */
+const SP='om-wabensaal-3-v1';let D={m:'s',t:{},f:{},l:{}};
+try{D={...D,...JSON.parse(localStorage.getItem(SP)||'{}')}}catch(e){}
+const sichern=()=>{try{localStorage.setItem(SP,JSON.stringify(D))}catch(e){}},lehr=()=>D.m=='l';
+
+const elster=(m='')=>`<svg viewBox="0 0 150 130" class="vog" aria-hidden="true"><path d="M48 72L2 112l14 6 46-28z" fill="#17727a"/><path d="M50 66L10 98l8 8 44-22z" fill="#13202e"/><path d="M42 74c2-26 26-38 48-32 20 5 26 28 14 46-10 15-32 18-46 8z" fill="#13202e"/><path d="M62 88c14 10 34 6 43-8 5-9 4-20-3-26-8 16-22 28-40 34z" fill="#fff"/>${m=='ja'?'<path d="M56 62C40 48 34 26 40 6c14 8 28 24 36 44z" fill="#13202e"/><path d="M58 56C50 44 46 32 46 20c8 8 16 18 22 30z" fill="#fff"/>':'<path d="M48 74c6-14 22-20 38-16-4 16-18 28-36 28z" fill="#17727a"/><path d="M52 74c6-9 16-13 27-12-4 9-13 15-25 17z" fill="#fff"/>'}<circle cx="102" cy="36" r="21" fill="#13202e"/><path d="M119 30l28 9-28 9z" fill="#f0813a"/><circle cx="108" cy="${m=='denk'?28:31}" r="7" fill="#fff"/><circle cx="${m=='denk'?109:110}" cy="${m=='denk'?25:31}" r="3.4" fill="#13202e"/>${m=='denk'?'<path d="M99 18l15-5" stroke="#fff" stroke-width="3.5"/>':''}<path d="M74 100v20M88 100v20M68 121h12M82 121h12" stroke="#f0813a" stroke-width="5" stroke-linecap="round"/></svg>`;
+const ferdl=(o)=>`<svg viewBox="0 0 200 190" class="fer" aria-hidden="true"><path d="M28 62L24 10l44 22zM172 62l4-52-44 22z" fill="#5d6873"/><path d="M38 50l-3-26 23 12zM162 50l3-26-23 12z" fill="#f7b9b2"/><path d="M20 92c0-44 34-68 80-68s80 24 80 68c0 40-34 72-80 72S20 132 20 92z" fill="#8d99a5"/><path d="M100 30c-12 14-14 40-12 62h24c2-22 0-48-12-62z" fill="#5d6873"/><path d="M22 84c18-22 56-24 72-4 2 26-20 40-42 36-18-3-30-14-30-32zM178 84c-18-22-56-24-72-4-2 26 20 40 42 36 18-3 30-14 30-32z" fill="#13202e"/><path d="M34 64c14-12 36-12 50-2l-4 8c-14-6-28-6-42 2zM166 64c-14-12-36-12-50-2l4 8c14-6 28-6 42 2z" fill="#fff"/><path d="M62 118c6-22 70-22 76 0 4 26-16 40-38 40s-42-14-38-40z" fill="#fff"/><circle cx="66" cy="90" r="13" fill="#fff"/><circle cx="134" cy="90" r="13" fill="#fff"/><circle cx="${o?66:70}" cy="${o?96:90}" r="6" fill="#13202e"/><circle cx="${o?134:138}" cy="${o?96:90}" r="6" fill="#13202e"/><path d="M86 108h28l-14 14z" fill="#13202e"/><path d="${o?'M88 144q12-12 24 0':'M78 130q26 24 46-4'}" fill="none" stroke="#13202e" stroke-width="5" stroke-linecap="round"/></svg>`;
+
+/* Ansichten und Wege */
+let WEG=[];const beimGehen=f=>WEG.push(f);
+function sicht(k,html){WEG.splice(0).forEach(f=>f());TASTE=null;app.innerHTML=`<div class="view ${k}">${html}</div>`;return app.firstElementChild}
+const hin=h=>{if(location.hash=='#'+h)weg();else location.hash=h};
+const ueber=(html,k='')=>{const d=document.createElement('div');d.className='ueber '+k;d.innerHTML=`<div class="pa blatt" role="dialog" aria-modal="true"><button class="btn ic zu" data-zu aria-label="Schließen">${I.x}</button><div class="roll">${html}</div></div>`;app.append(d);const zu=()=>{d.remove();removeEventListener('keydown',es)},es=e=>{if(e.key=='Escape'){e.preventDefault();zu()}};addEventListener('keydown',es);d.onclick=e=>{if(e.target==d||e.target.closest('[data-zu]'))zu()};$('.zu',d).focus({preventScroll:true});return d};
+const vollbild=()=>{const d=document,el=d.documentElement;try{d.fullscreenElement||d.webkitFullscreenElement?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(el.requestFullscreen||el.webkitRequestFullscreen).call(el)?.catch?.(()=>{})}catch(e){}};
+if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)document.documentElement.classList.add('ohnevoll');
+document.addEventListener('click',e=>{const a=e.target.closest('[data-hin]');if(a){e.preventDefault();hin(a.dataset.hin)}else if(e.target.closest('[data-voll]'))vollbild()});

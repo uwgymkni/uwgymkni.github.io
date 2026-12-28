@@ -8,9 +8,8 @@
   const st = id => SC.find(s => s.k + '.' + s.i === id), lehrer = () => typeof D === 'object' && D.m === 'l';
   /* Animationen melden sich am Ende nicht beim Auftrag. Ohne das bleibt „Leg es um“ nach dem Knopf offen */
   const melde = a => { if (!a || a._hand) return a; const go = a.go; a._hand = 1; a.go = (z, ms, f) => go(z, ms, f || a.commit); return a; }, B0 = buehne;
-  /* Von der Station in die Werkstatt: dasselbe, aber selbst gebaut */
-  const WERK = { 2: { '7.2': ['Selbst verknoten', 'knoten.html#2'], '9.2': ['Mit dem Messer', 'messer.html#2-1'], '9.3': ['Mit dem Messer', 'messer.html#2-2'], '9.4': ['Mit dem Messer', 'messer.html#2-3'] }, 3: { '5.1': ['Selbst verknoten', 'knoten.html#3'], '7.1': ['Mit dem Messer', 'messer.html#3-1'], '7.2': ['Mit dem Messer', 'messer.html#3-2'] }, 4: { '5.1': ['Selbst verknoten', 'knoten.html#4'], '2.1': ['Mit dem Messer', 'messer.html#4-1'] } }[M];
-  const werk = sc => { const w = sc && WERK[sc.k + '.' + sc.i], n = document.querySelector('[data-a="ov:heft"]'); if (!w || !n || n.parentNode.querySelector('.us-werk')) return; const b = document.createElement('button'); b.type = 'button'; b.className = n.className + ' us-werk'; b.textContent = w[0]; b.onclick = () => { location.href = '/unterstufe/werkstatt/' + w[1]; }; n.after(b); };
+  /* Von der Station in die Werkstatt, siehe dazu.js */
+  const werk = sc => { if (sc && window.omDazu) omDazu.knopf(document.querySelector('[data-a="ov:heft"]'), M, sc.k + '.' + sc.i, lehrer()); };
   window.buehne = function (h, sc, o) { setTimeout(werk, 0, sc); return melde(B0(h, sc, o)); };
   /* Beim Erklären in Schritten nur dort, wo das Kind auch den Knopf drücken dürfte */
   const zeigen = a => !a || !(a.stumm || a.deck || a.nur && !a.nur.some(n => String(n).length > 3));

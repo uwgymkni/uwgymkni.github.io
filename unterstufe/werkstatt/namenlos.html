@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Ein Diagramm, an dem nichts dransteht. Angabe für Angabe fällt eine Geschichte weg, 1. bis 4. Klasse.">
+<title>Diagramm ohne Namen · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script><script src="namenlos.js"></script>
+<script>
+/* Adresse: #3-9.2 öffnet das Diagramm zu dieser Station */
+WS.start((k, rest) => {
+  const L = NAMEN[k]; let n = Math.max(0, L.findIndex(a => a.z === rest));
+  const nav = () => `<nav class="pkt" aria-label="Diagramme">${L.map((a, i) => `<button type="button" data-n="${i}" class="${i === n ? 'on' : ''}" aria-label="Diagramm ${i + 1}">${i + 1}</button>`).join('')}</nav>`;
+
+  function zeig() {
+    const D = L[n], G = misch(D.G.map((g, i) => [g[0], g[1], g[2], g[3], i])), weg = [], x0 = 84, y0 = 338, b = 500, h = 292; let mein = -1, stufe = 0, ph = 'tipp';
+    const [a, e, sx] = D.x || [0, 1, 1], [c, d, sy] = D.y || [0, 1, 1], X_ = v => x0 + (v - a) / (e - a) * b, Y_ = v => y0 - (v - c) / (d - c) * h, bis = D.bis || e, ab = D.ab || a;
+    const m = uSicht('namenlos', `${nav()}<div class="svgw"></div><div class="unt"></div>`), un = $('.unt', m); $$('[data-n]', m).forEach(q => q.onclick = () => { n = +q.dataset.n; zeig(); });
+    const da = (s, w) => s['a' + (D.R.indexOf(w) + 1)];
+    const achsen = `M${x0} ${y0 + 14}V22M${x0} 22l-7 13M${x0} 22l7 13M${x0 - 14} ${y0}H626M626 ${y0}l-13-7M626 ${y0}l-13 7`;
+    const zeichne = s => {
+      let o = ''; const al = (w, t) => da(s, w) > 0 ? `<g opacity="${rd(da(s, w), 2)}">${t}</g>` : '', py = s.pt ? D.f(s.x) : 1e9, px = s.pt ? s.x : 1e9;
+      if (D.art === 'k') { const S = D.W.reduce((t, q) => t + q[1], 0), F = ['fb2', 'fy', 'fo2', 'fg2'], M = [300, 190], R = 160; let w = PI / 2, z = ''; D.W.forEach(([t, v], i) => { const u = w - v / S * 2 * PI, p = q => [M[0] + R * Math.cos(q), M[1] - R * Math.sin(q)], [A, B] = [p(w), p(u)], g = (w + u) / 2, r = v / S < .2 ? .68 : .56, T = [M[0] + R * r * Math.cos(g), M[1] - R * r * Math.sin(g)]; o += X.w(`M${M}L${A.map(q => rd(q, 1))}A${R} ${R} 0 ${v / S > .5 ? 1 : 0} 1 ${B.map(q => rd(q, 1))}Z`, F[i] + ' si w4'); z += al('y', X.t(T[0], T[1] + (da(s, 'n') > .5 ? 20 : 8), Z(v / S * 100, 1) + ' %', 22)) + al('n', X.t(T[0], T[1] - 6, t, 24)); w = u; }); return o + z + al('x', X.t(540, 60, D.ny, 26, 'tb')); }
+      /* Gitter und Zahlen, dann die Linie oder die Säulen. Neben dem abgelesenen Wert macht die Achsenzahl Platz */
+      let t = ''; for (let v = c; v <= d + 1e-9; v += sy) t += (v > c ? X.l(x0, Y_(v), x0 + b, Y_(v), 'ne w1') : '') + ((v > c || D.art === 's') && Math.abs(Y_(v) - Y_(py)) > 21 ? X.t(x0 - 12, Y_(v) + 7, Z(v), 20, 'ts', 'end') : ''); o += al('y', t);
+      if (D.art === 's') { const B = b / D.W.length; D.W.forEach(([t, v], i) => { o += X.r(x0 + i * B + 12, Y_(v), B - 24, y0 - Y_(v), 'fb2 si w4') + al('x', X.t(x0 + (i + .5) * B, y0 + 30, t, 21)); }); }
+      else { let p = '', t = ''; for (let i = 0; i <= 120; i++) { const v = ab + (bis - ab) * i / 120; p += (i ? 'L' : 'M') + rd(X_(v), 1) + ' ' + rd(Y_(D.f(v)), 1); } for (let v = a; v <= e + 1e-9; v += sx) t += (v > a ? X.l(X_(v), y0, X_(v), 40, 'ne w1') : '') + (Math.abs(X_(v) - X_(px)) > 34 ? X.t(X_(v), y0 + 30, Z(v), 20, 'ts') : ''); o += al('x', t) + X.w(p, 'f0 sb w6 lc'); }
+      o += X.w(achsen, 'f0 si w4 lc') + al('n', X.t(x0 + 16, 30, D.ny, 22, 'tb', 'start') + (D.nx ? X.t(x0 + b, y0 + 56, D.nx, 22, 'tb', 'end') : ''));
+      if (s.pt > 0) { const v = D.f(s.x); o += X.l(X_(s.x), y0, X_(s.x), Y_(v), 'sr w2 da') + X.l(x0, Y_(v), X_(s.x), Y_(v), 'sr w2 da') + X.t(X_(s.x), y0 + 31, Z(s.x, e < 20 ? 1 : 0), 23, 'tr') + X.t(x0 - 12, Y_(v) + 8, Z(v, d < 100 ? 1 : 0), 22, 'tr', 'end') + X.g(X_(s.x), Y_(v), 'p', 'Punkt auf der Kurve'); }
+      return o;
+    };
+    const st = D.st || (e - a) / 60, setz = (s, v) => { const q = D.P.find(q => Math.abs(q - v) < st * .9); s.x = q == null ? kl(rd(v / st) * st, ab, bis) : q; };
+    const B = buehne($('.svgw', m), { w: 640, h: 400, st: { a1: 0, a2: 0, a3: 0, pt: 0, x: ab }, draw: zeichne, drag(s, q, px) { setz(s, a + (px - x0) / b * (e - a)); }, taste(s, q, dx) { setz(s, s.x + dx * 2 * st); } }); beimGehen(() => B.ende()); B.frei = false;
+
+    const karten = () => { un.innerHTML = `<div class="gesch">${G.map(g => `<button type="button" class="kart ${weg.includes(g[4]) ? 'w' : stufe > 2 && ph === 'fertig' && g[1] === 9 ? 'r' : ''}" data-g="${g[4]}" ${weg.includes(g[4]) ? 'disabled' : ''}><span>${g[0]}</span>${weg.includes(g[4]) ? `<small>${g[2]}</small>` : g[4] === mein ? '<small>dein Tipp</small>' : ''}</button>`).join('')}</div>`; $$('[data-g]', un).forEach(q => q.onclick = () => wahl_(+q.dataset.g)); };
+    const wahl_ = i => {
+      if (ph === 'tipp') { mein = i; return weiter(); } if (ph !== 'raus') return; const g = D.G[i];
+      if (g[1] !== stufe) return sprich(m, `${D.S[stufe - 1]} „${g[0]}“: ${g[3]}`, 'nein');
+      weg.push(i); ph = stufe < 3 ? 'pause' : 'fertig'; karten(); sprich(m, `Weg damit. ${g[2]}`, 'ja', [stufe < 3 ? ['Nächste Angabe', weiter] : ['Diagramm lesen', lesen]]);
+    };
+    const weiter = () => { stufe++; ph = 'raus'; karten(); B.go(Object.fromEntries(['a1', 'a2', 'a3'].slice(0, stufe).map(q => [q, 1])), 800); sprich(m, `${D.S[stufe - 1]} <b>Welche Geschichte geht sich nicht mehr aus?</b> Tipp sie an.`); };
+    let j = 0; const lesen = () => {
+      const A = D.A[j++], gut = t => { B.frei = false; B.meld = null; sprich(m, t || 'Genau.', 'ja', [j < D.A.length ? ['Weiter', lesen] : ['Fertig', ende]]); }; TASTE = null; B.halt(); Object.assign(B.s, { a1: 1, a2: 1, a3: 1 }); B.neu();
+      if (A.d) { Object.assign(B.s, { pt: 1, x: bis === e && !D.ab ? (a + e) / 2 + (e - a) * .2 : bis * .75 }); setz(B.s, B.s.x); B.frei = true; B.neu(); un.innerHTML = ''; sprich(m, A.d); let v = 0; B.meld = () => A.ok(B.s.x) ? gut(A.gut) : ++v > 1 && sprich(m, `${A.d}<span>${A.tipp}</span>`, 'nein'); return; }
+      B.frei = !!D.x; frage(m, un, A, gut);
+    };
+    const ende = () => { const w = (n + 1) % L.length; un.innerHTML = ''; sprich(m, `${D.G[mein][1] === 9 ? '<b>Dein erster Tipp war richtig.</b>' : `Dein erster Tipp war „${D.G[mein][0]}“. Am Anfang war das genauso möglich.`}<span>Ohne Beschriftung kann ein Diagramm fast alles heißen.</span><span>Jetzt du: Zeichne ein Diagramm ohne Namen und denk dir vier Geschichten dazu aus.</span>`, 'ja', [[w ? 'Nächstes Diagramm' : 'Noch einmal von vorne', () => { n = w; zeig(); }]]); };
+    karten(); sprich(m, 'Hier steht nichts dran. <b>Welche Geschichte könnte das Bild erzählen?</b> Rate einmal.');
+  }
+  zeig();
+});
+</script>
+</body>
+</html>

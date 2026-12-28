@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Stimmt das immer, manchmal oder nie? Fälle suchen, Gegenbeispiele finden, begründen, 1. bis 4. Klasse.">
+<title>Immer, manchmal, nie · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script><script src="immer.js"></script>
+<script>
+/* Adresse: #3-5.2 öffnet die Behauptung zu dieser Station, #3-5.2-l gleich mit Abstimmung für die ganze Klasse */
+WS.start((k, rest) => {
+  const [, z, l] = /^(.*?)(-l)?$/.exec(rest || ''), L = IMMER[k], M = ['immer', 'manchmal', 'nie'], S = WS.lies('om-unter-immer'), E = S[k] = S[k] || {};
+  const offen = () => L.findIndex((a, i) => E[i] == null), merk = () => { try { localStorage.setItem('om-unter-immer', JSON.stringify(S)); } catch (e) { } };
+  let klasse = !!l, n = L.findIndex(a => a.z === z); if (n < 0) n = Math.max(0, offen());
+  const nav = () => `<nav class="pkt" aria-label="Behauptungen">${L.map((a, i) => `<button type="button" data-n="${i}" class="${E[i] == null ? '' : 'u' + a.r} ${i === n ? 'on' : ''}" aria-label="Behauptung ${i + 1}">${i + 1}</button>`).join('')}</nav>`;
+  const zurWahl = m => { $$('[data-n]', m).forEach(b => b.onclick = () => { n = +b.dataset.n; zeig(); }); $$('[data-kl]', m).forEach(b => b.onclick = () => { klasse = !!+b.dataset.kl; zeig(); }); };
+  const art = () => `<div class="sw" role="group" aria-label="Wer prüft?"><button type="button" data-kl="0" class="${klasse ? '' : 'on'}">Allein</button><button type="button" data-kl="1" class="${klasse ? 'on' : ''}">Mit der Klasse</button></div>`;
+  /* Handzeichen eintragen. V1: Ergebnis der ersten Abstimmung, r: was stimmt */
+  const stimmen = (h, V, V1, r = -1) => { h.innerHTML = `<div class="stimmen">${M.map((t, i) => `<div class="${i === r ? 'r' : ''}"><b>${t}</b>${V1 ? `<small>vorher ${V1[i]}</small>` : ''}<input type="range" min="0" max="30" value="${V[i]}" aria-label="Stimmen für ${t}"><output>${V[i]}</output></div>`).join('')}</div>`; $$('input', h).forEach((e, i) => e.oninput = () => { V[i] = +e.value; e.nextElementSibling.textContent = V[i]; }); };
+
+  function zeig() {
+    const A = L[n], v = {}, F = [[], []], V1 = [0, 0, 0], V2 = [0, 0, 0]; let erst = -1; A.F.forEach(f => { v[f[0]] = f[5]; });
+    const m = uSicht('immer', `${nav()}<div class="beh"><p>${A.s} <b hidden></b></p></div><div class="svgw"></div><div class="re"></div><div class="regler">${A.F.map(f => `<div><span>${f[1]}</span><button type="button" data-d="-1" aria-label="${f[1]} kleiner">−</button><input type="range" min="${f[2]}" max="${f[3]}" step="${f[4]}" aria-label="${f[1]}"><button type="button" data-d="1" aria-label="${f[1]} größer">+</button><output></output></div>`).join('')}</div><div class="unt"></div>`, art(), `<div class="fae" hidden>${['stimmt', 'stimmt nicht'].map(t => `<div><h2>${t}</h2><ul></ul></div>`).join('')}</div>`);
+    const T = $('.tafel', m), un = $('.unt', m), B = buehne($('.svgw', m), { w: 640, h: 300, st: v, draw: s => A.bild(s) }); beimGehen(() => B.ende()); zurWahl(m); T.classList.add('erst');
+    const neu = () => { B.neu(); $('.re', m).innerHTML = `<span>${A.t(v)}</span>`; $$('.regler>div', m).forEach((r, i) => { const x = v[A.F[i][0]]; $('input', r).value = x; $('output', r).textContent = Z(x); }); };
+    $$('.regler>div', m).forEach((r, i) => { const [f, , a, b, s] = A.F[i], setz = x => { v[f] = rd(kl(x, a, b), 2); neu(); }; $('input', r).oninput = e => setz(+e.target.value); $$('button', r).forEach(q => q.onclick = () => setz(v[f] + q.dataset.d * s)); }); neu();
+    const zahl = () => F[0].length + F[1].length, urteile = c => `<div class="wahl">${M.map((t, i) => `<button type="button" data-u="${i}" ${c}>${t}</button>`).join('')}</div>`;
+
+    const versuch = () => {
+      T.classList.remove('erst'); B.neu(); $('.fae', m).hidden = false;
+      un.innerHTML = `<div class="zeile"><span>Bei diesem Fall</span><button type="button" class="btn" data-f="0">stimmt es</button><button type="button" class="btn" data-f="1">stimmt es nicht</button></div>${klasse ? '' : `<div class="zeile"><span>Die Behauptung stimmt</span>${urteile('disabled')}</div>`}`;
+      $$('[data-f]', un).forEach(b => b.onclick = () => fall(+b.dataset.f)); $$('[data-u]', un).forEach(b => b.onclick = () => urteil(+b.dataset.u));
+      sprich(m, 'Stell verschiedene Fälle ein und ordne sie: Stimmt die Behauptung hier oder nicht?');
+    };
+    const fall = j => {
+      const o = A.ok({ ...v }), s = A.F.map(f => v[f[0]]).join();
+      if (typeof o === 'string') return sprich(m, o, 'nein');
+      if (!o !== !!j) return sprich(m, `Schau noch einmal genau: ${A.t(v)}.`, 'nein');
+      if ([...F[0], ...F[1]].some(q => q[0] === s)) return sprich(m, 'Den Fall hast du schon. Verändere etwas.', 'nein');
+      F[j].unshift([s, A.t(v)]); $$('.fae>div', m).forEach((d, i) => { $('ul', d).innerHTML = F[i].slice(0, 3).map(q => `<li>${q[1]}</li>`).join('') + (F[i].length > 3 ? `<li>und ${F[i].length - 3} weitere</li>` : ''); });
+      const g = zahl(), t = F[j].length > 1 ? 'Gemerkt.' : j ? 'Ein Gegenbeispiel! <b>Immer</b> kann es nicht mehr sein.' : 'Hier stimmt es. <b>Nie</b> kann es nicht mehr sein.';
+      if (g >= 3) $$('[data-u]', un).forEach(b => { b.disabled = false; });
+      sprich(m, t + (g < 3 ? '' : klasse ? '' : g === 3 ? ' Jetzt darfst du urteilen oder weitersuchen, am besten ganz ausgefallene Fälle.' : ''), 'ja', klasse && g >= 3 ? [['Noch einmal abstimmen', noch]] : []);
+    };
+    const urteil = i => {
+      const [j, x] = F.map(q => q.length);
+      if (i === A.r && !(i === 1 && (!j || !x))) return grund();
+      sprich(m, i === A.r ? `„Manchmal“ heißt, es gibt beides. Dir fehlt noch ein Fall, bei dem es ${j ? 'nicht ' : ''}stimmt. ${A.hilf}` : i === 0 ? (x ? 'Du hast schon ein Gegenbeispiel gefunden. Ein einziges genügt, und „immer“ ist erledigt.' : `Bist du sicher? Such einen Fall, bei dem es nicht stimmt. ${A.hilf || ''}`) : i === 2 ? (j ? 'Du hast schon einen Fall, bei dem es stimmt. Dann kann es nicht „nie“ sein.' : `Hast du schon einen gesucht, bei dem es stimmt? ${A.hilf || ''}`) : `Dann such einen Fall, bei dem es ${A.r ? '' : 'nicht '}stimmt. Einer genügt.`, 'nein');
+    };
+    const noch = () => { stimmen(un, V2, V1); sprich(m, 'Und jetzt? Immer, manchmal oder nie?', '', [['Auflösen', () => { stimmen(un, V2, V1, A.r); sprich(m, `Es stimmt <b>${M[A.r]}</b>. ${A.r === 1 && (!F[0].length || !F[1].length) ? 'Ein Fall dafür fehlt euch noch. ' + A.hilf : ''}`, 'ja', [['Warum?', grund]]); }]]); };
+    const grund = () => {
+      const g = A.g, O = misch(g.o.map((t, i) => [t, i])), b = $('.beh b', m); b.hidden = false; b.className = 'u' + A.r; b.textContent = M[A.r]; un.innerHTML = '';
+      const zu = i => { const K = $$('.kart', un); if (i) { K.forEach(q => q.classList.toggle('f', +q.dataset.i === i)); return sprich(m, g.n[i], 'nein'); }
+        K.forEach(q => { q.disabled = true; q.classList.remove('f'); q.classList.add(+q.dataset.i ? 'w' : 'r'); }); E[n] = klasse ? -1 : erst; merk(); $('.pkt', m).outerHTML = nav(); zurWahl(m);
+        const w = offen(); sprich(m, `<span>${g.e}</span>${klasse || erst < 0 ? '' : `<small>Dein erster Eindruck war „${M[erst]}“${erst === A.r ? ', das hat gestimmt' : ''}.</small>`}`, 'ja', [w < 0 ? ['Zum Überblick', ende] : ['Nächste Behauptung', () => { n = w; zeig(); }]]); };
+      sprich(m, `<b>${M[A.r][0].toUpperCase() + M[A.r].slice(1)}.</b> ${g.q}<small>${klasse ? 'Besprecht es zuerst.' : 'Sag es zuerst in eigenen Worten, laut oder leise.'}</small>`, '', [['Antworten ansehen', () => { sprich(m, g.q); un.innerHTML = `<div class="karten">${O.map(([t, i]) => `<button type="button" class="kart" data-i="${i}">${t}</button>`).join('')}</div>`; $$('.kart', un).forEach(q => q.onclick = () => zu(+q.dataset.i)); }]]);
+    };
+    if (klasse) { stimmen(un, V1); sprich(m, 'Erster Eindruck, bevor jemand rechnet: immer, manchmal oder nie? Zählt die Hände.', '', [['Ausprobieren', versuch]]); }
+    else { un.innerHTML = urteile(''); $$('[data-u]', un).forEach(b => b.onclick = () => { erst = +b.dataset.u; versuch(); }); sprich(m, 'Lies die Behauptung. Was sagt dein <b>erster Eindruck</b>?'); }
+  }
+
+  function ende() {
+    const e = Object.entries(E).filter(q => q[1] >= 0), f = e.filter(([i, x]) => L[i] && x !== L[i].r).length;
+    const m = uSicht('immer', `${nav()}<div class="drei">${M.map((t, r) => `<div class="u${r}"><h2>${t}</h2><ul>${L.filter(a => a.r === r).map(a => `<li>${a.s}</li>`).join('')}</ul></div>`).join('')}</div>`, art()); n = -1; $$('.pkt .on', m).forEach(b => b.classList.remove('on')); zurWahl(m);
+    sprich(m, `<b>Alle geprüft.</b> ${e.length ? f ? `Bei ${f} von ${e.length} hat dein erster Eindruck getäuscht.` : 'Dein erster Eindruck hat jedes Mal gestimmt.' : ''}<span>Jetzt du: Schreib eine Behauptung ins Heft, die nur manchmal stimmt. Gib sie weiter und lass Fälle suchen.</span>`, 'ja', [['Von vorne', () => { delete S[k]; merk(); S[k] = {}; Object.keys(E).forEach(i => delete E[i]); S[k] = E; n = 0; zeig(); }]]);
+  }
+  zeig();
+});
+</script>
+</body>
+</html>

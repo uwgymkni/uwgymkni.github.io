@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Von Feld zu Feld bis zur gesuchten Größe: Flächen, Winkel und rechtwinklige Dreiecke, 1. bis 4. Klasse.">
+<title>Labyrinth · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script>
+<script>
+const K = +((location.hash.match(/^#([1-4])/) || [])[1] || 1), ART = [['f'], ['w', 'f'], ['f', 'w'], ['p', 'f', 'w']][K - 1], NAME = { f: 'Flächen', w: 'Winkel', p: 'Dreiecke' };
+let art = ART.includes((location.hash.match(/-([fwp])$/) || [])[1]) ? location.hash.slice(-1) : ART[0];
+window.RAETSEL = { lab: K < 3 ? 2 : 3, vorne: () => ART.length < 2 ? '' : `<div class="sw" role="group" aria-label="Art">${ART.map(a => `<button type="button" data-art="${a}" class="${a === art ? 'on' : ''}">${NAME[a]}</button>`).join('')}</div>` };
+</script>
+<script src="../wabensaal/raetsel.js"></script><script src="labyrinth.js"></script>
+<script>
+const los = () => art === 'f' ? vLab() : vKette(art === 'w' ? 'winkel' : 'pyth');
+document.addEventListener('click', e => { const b = e.target.closest('[data-art]'); if (b) { art = b.dataset.art; history.replaceState(null, '', `#${K}-${art}`); los(); } });
+WS.start(k => { if (k !== K) return location.reload(); los(); });
+</script>
+</body>
+</html>

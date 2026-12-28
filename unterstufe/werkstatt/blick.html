@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Nicht rechnen, nur schauen: Winkel, Figuren, Terme und Graphen auf einen Blick erkennen, 1. bis 4. Klasse.">
+<title>Blickschule · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script><script src="blick.js"></script>
+<script>
+WS.start((k, rest) => {
+  /* Zuerst die Reihe, von der man kommt, dann was schon bekannt ist. Beim nächsten Mal kommen die übrigen dran */
+  const O = [...BLICK[k]].map((r, i) => [r.z === rest ? -20 + i : WS.kennt(k, r.z) ? -10 + i : i, r]).sort((a, b) => a[0] - b[0]).map(x => x[1]); let s = 0;
+  const los = () => { const R = [0, 1, 2, 3].map(i => O[(s + i) % O.length]); s += 4; vBlick(R, `<a class="btn gr" href="./#${k}">Zur Werkstatt</a>`, los); }; los();
+});
+</script>
+</body>
+</html>

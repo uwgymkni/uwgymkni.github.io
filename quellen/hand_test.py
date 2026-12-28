@@ -34,7 +34,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch(); c=await b.new_context(viewport={'width':1180,'height':746}); fehler=[]; c.on('weberror',lambda e:fehler.append(str(e.error)[:200]))
     await c.add_init_script("for(const k of ['om-koloss-2-v2','om-elster-3-v1','om-hotel-4-v1'])try{if(!localStorage[k])localStorage[k]='{\"film\":1}'}catch(e){}"); pg=await c.new_page()
-    async def auf(k,q): await pg.goto('about:blank'); await pg.goto(f'{B}/unterstufe/{k}-lernen/#station-{q}'+('-p' if k>2 else '')); await pg.wait_for_function("typeof bu!=='undefined'&&bu&&bu._hand"); await pg.wait_for_timeout(150)
+    async def auf(k,q): await pg.goto('about:blank'); await pg.goto(f'{B}/unterstufe/{k}-lernen/#station-{q}'+('-p' if k>2 else '')); await pg.wait_for_function("typeof bu!=='undefined'&&bu&&bu._hand&&SC[0].tipp"); await pg.wait_for_timeout(150); await pg.evaluate("()=>{const b=document.querySelector('[data-ohne]');b&&b.click()}")
     n=0
     for k,S in F.items():
       for q,faelle in S.items():

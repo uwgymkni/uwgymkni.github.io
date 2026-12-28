@@ -1,7 +1,7 @@
-/* Lernstand aller acht Module als Datei sichern und wieder einspielen. Lädt die Startseite */
+/* Lernstand aller Module als Datei sichern und wieder einspielen. Lädt die Startseite */
 (() => {
   'use strict';
-  const MEIN = /^om-(1kl-(gesehen|zuletzt|geschafft|schritte|weiter|form)|unter-(auftrag|fehler|gedacht|klasse)|zahlenwald-1-|koloss-2-|nachtschicht-2-|elster-3-|licht-3-|hotel-4-|bergwerk-4-)/, ART = 'Mathematik Unterstufe Lernstand';
+  const MEIN = /^om-(1kl-(gesehen|zuletzt|geschafft|schritte|weiter|form)|unter-(auftrag|fehler|gedacht|klasse|immer|eins)|wabensaal-3-|zahlenwald-1-|koloss-2-|nachtschicht-2-|elster-3-|licht-3-|hotel-4-|bergwerk-4-)/, ART = 'Mathematik Unterstufe Lernstand';
   const packe = () => { const s = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (MEIN.test(k)) s[k] = localStorage.getItem(k); } return s; };
   /* Nur bekannte Einträge mit gültigen Daten und ohne HTML. Eine fremde Datei kann so nichts anderes anrichten, als falsche Sterne zu bringen */
   const lies = t => { try { const x = JSON.parse(t), s = {}; if (x.art !== ART || !x.stand) return null; for (const [k, v] of Object.entries(x.stand)) { if (!MEIN.test(k) || typeof v !== 'string' || v.length > 2e6 || /<\s*[a-z!/]/i.test(v)) continue; if (k !== 'om-unter-klasse') JSON.parse(v); s[k] = v; } return Object.keys(s).length ? { tag: String(x.tag || '').slice(0, 10), s } : null; } catch (e) { return null; } };

@@ -15,7 +15,7 @@
   }
   const sauber = t => t.replace(/\u00ad/g, '').replace(/(^|[\s=·])\?(?=[\s·)]|$)/g, '$1 was ').replace(/(\d)[\u00a0\u202f ](?=\d{3}\b)/g, '$1').replace(/√/g, ' Wurzel aus ').replace(/²/g, ' hoch 2 ').replace(/³/g, ' hoch 3 ').replace(/·/g, ' mal ').replace(/(wie \d+) ?: ?(?=\d)/g, '$1 zu ').replace(/(\d|\)|(?:^|[^a-zäöüß])[a-z]|Achtel|Viertel|Drittel|Halbe)\s*:\s*(?=[\d(−]|[a-z](?![a-zäöüß]))/g, '$1 dividiert durch ').replace(/(\d|\)|[a-z])\/(?=[\d(a-z])/g, '$1 durch ').replace(/−/g, ' minus ').replace(/≈/g, ' ungefähr ').replace(/≤/g, ' kleiner oder gleich ').replace(/≥/g, ' größer oder gleich ').replace(/</g, ' kleiner als ').replace(/>/g, ' größer als ').replace(/=/g, ' ist gleich ').replace(/(\d)\s?°/g, '$1 Grad').replace(/€/g, ' Euro').replace(/%/g, ' Prozent').replace(/\|(-?\S+)\|/g, ' Betrag von $1 ').replace(/[→←✓⌫]/g, ' ').replace(/\s+([.,!?])/g, '$1').replace(/([.!?:])\s*\./g, '$1').replace(/\s+/g, ' ').trim();
   /* Ein offenes Fenster geht vor. Sonst Frage, Auftrag, Antworten */
-  const WO = '.side,.auftr,.two .bl,.kopfz h1,.fuss .auf,.akte,.blatt .q,.inh,.buehne .sagt';
+  const WO = '.side,.auftr,.two .bl,.kopfz h1,.fuss .auf,.us-ra,.akte,.blatt .q,.inh,.buehne .sagt';
   const stelle = () => { const o = [...D.querySelectorAll('.ov,.vor_')].filter(sichtbar).pop(); return o ? [o] : [...D.querySelectorAll(WO)].filter(sichtbar).filter((e, i, A) => !A.some(x => x !== e && x.contains(e))); };
   const roh = () => stelle().map(e => text(e) + ' ').join(''); let an = false;
   function lies(t) { const v = stimme(); if (!v) return; S.cancel(); const u = new SpeechSynthesisUtterance(sauber(t)); u.voice = v; u.lang = v.lang; u.rate = .9; u.onend = u.onerror = () => { an = false; male(); }; an = true; S.speak(u); male(); }

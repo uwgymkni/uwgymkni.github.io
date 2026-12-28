@@ -32,5 +32,9 @@ Die Module liegen in eigenen Repositories (`mathematik_5kl`, `mathematik_6Kl`, `
 - `unterstufe/fehler/`: Fehler des Tages, die Aufgaben stehen in `fehler.js`. `unterstufe/qr.js`: QR-Codes für Aufträge.
 - `sw.js`: hält geöffnete Seiten der Unterstufe fürs Arbeiten ohne WLAN am Gerät. Mit Netz kommt immer zuerst die neueste Fassung.
 - `unterstufe/rate.js`: Fragen „Rate zuerst“. `woerter.js` und `vorlesen.js`: Wörter und Vorlesen in der 2. bis 4. Klasse. `zwei.js`: „Zu zweit“. `laden.js`: Anzeige beim ersten Öffnen. `sichern.js`: Lernstand als Datei.
+- `unterstufe/ratefragen.js` und `raten.js`: Ratefrage vor jeder Lernstation der 2. und 3. Klasse, Abstimmen beim Vorführen (2. bis 4.). `ueben.js`: Früheres mischt sich in die Übungsrunden der 3. und 4. Klasse, „Zeig mir meine Antwort“. `hand.js`: Stationen zum Selbstziehen. Alle ergänzen die Module erst im Browser.
+- `unterstufe/werkstatt/`: eine Seite je Methode, Inhalte in der gleichnamigen `.js`-Datei (`immer`, `eins`, `blick`, `namenlos`, `punkte`, `labyrinth`, `gedacht`, `messer`, `reihe`). Gemeinsam sind `seite.js`, `zeichnen.js`, `tafel.js` und `stil.css`. `unterstufe/dazu.js` verbindet Lernstationen mit diesen Seiten.
+- `unterstufe/wabensaal/`: eigene Einheit zu den Flächen, 3. Klasse, hängt an Saal 7. Labyrinth, Punktgitter und Foto-Aufgabe (`raetsel.js`) verwendet auch die Werkstatt.
+- Tests dazu: `python3 quellen/raten_test.py`, `ueben_test.py`, `hand_test.py`, `werkstatt_test.py` und `methoden_test.py http://127.0.0.1:8791/unterstufe/`. `methoden_test.py` rechnet alle Aufgaben der Werkstatt nach.
 - `unterstufe/lehrkraefte/`: Seite für Lehrkräfte, mit `#durchsicht` auch die Liste zum Abhaken. Ändern sich Zauberwörter im Zahlenwald: `python3 quellen/zauberwoerter.py ../zahlenwald/index.html`
 - Test: alle Repositories unter einer Adresse bereitstellen, dann `python3 quellen/unterstufe_test.py http://127.0.0.1:8791`

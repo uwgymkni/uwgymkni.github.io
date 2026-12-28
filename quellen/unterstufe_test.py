@@ -36,7 +36,9 @@ async def main():
         alles={'e':1,'m':1,'a':1,'v':1,'u':5}
         for dl,du,text,ziel in [({'st':{'1.1':alles}},{'b':{'x':{'k':1,'i':1,'id':'gibtsnicht','d':hd}}},'1 Aufgabe wiederholen',{2:'#rundgang',3:'#fund',4:'#risse'}[k]),({'st':{'1.1':{'e':1}}},{},'Station 1.1 fertig machen','#ueben-1-1' if k==2 else '#station-1-1-m'),({'st':{'1.1':alles}},{},' üben','#uebe-1-1-1' if k==2 else '#ue-1-1-1'),({'st':{'1.1':alles}},{'st':{'1.1':art}},'Neu: ','#station-1-2')]:
             await pg.evaluate('([a,b])=>{localStorage.setItem(a[0],JSON.stringify({film:1,...a[1]}));localStorage.setItem(b[0],JSON.stringify({film:1,...b[1]}))}',[[l,dl],[u,du]]); await pg.goto(H+f'#{k}-tag'); await pg.reload()
-            assert text in await pg.locator('#heute small').inner_text(),(k,text,await pg.locator('#heute small').inner_text()); await pg.locator('#heute').click(); await pg.wait_for_url('**'+ziel); await pg.wait_for_timeout(900); assert await pg.locator('.view').count() and not await pg.locator('.start,.karte').count(),(k,ziel)
+            da=await pg.locator('#heute small').inner_text()
+            if k==4 and text=='Neu: ' and da.startswith('Bauplan'): continue # jeden zweiten Tag ist dort ein Bauplan dran
+            assert text in da,(k,text,da); await pg.locator('#heute').click(); await pg.wait_for_url('**'+ziel); await pg.wait_for_timeout(900); assert await pg.locator('.view').count() and not await pg.locator('.start,.karte').count(),(k,ziel)
         await pg.evaluate('([a,b])=>{localStorage.removeItem(a);localStorage.removeItem(b)}',[l,u])
     # Vollbild am Computer bleibt beim Wechsel ins Modul und zurück an
     await pg.goto(H+'#2-tag'); await pg.reload(); voll=lambda:pg.evaluate('!!document.fullscreenElement'); await pg.locator('#voll').click(); await pg.wait_for_timeout(500); assert await voll(); await tuer(1).click(); r=pg.frame_locator('#rahmen'); await r.locator('.us-r a').nth(1).click(); await pg.wait_for_timeout(2000); assert await voll()

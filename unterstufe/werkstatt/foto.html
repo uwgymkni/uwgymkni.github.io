@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Selbst eine Aufgabe aus einem Foto bauen, jemand anderer löst sie. 1. bis 4. Klasse, das Foto bleibt auf dem Gerät.">
+<title>Foto-Aufgabe · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="1">1.</button><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="zeichnen.js"></script><script src="tafel.js"></script>
+<script>
+const K=+((location.hash.match(/^#([1-4])/)||[])[1]||1);
+window.RAETSEL = { foto: [['r', 'u'], ['r', 'd', 'p'], ['d', 'p'], ['k', 't']][K - 1] };
+</script>
+<script src="../wabensaal/raetsel.js"></script>
+<script>
+WS.start(k => { if (k !== K) return location.reload(); vFoto(); });
+</script>
+</body>
+</html>

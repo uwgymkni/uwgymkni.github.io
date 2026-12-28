@@ -14,6 +14,7 @@ def ueben(zufall,tipp,farbe): return [('Fehlersatz: Diagnose','function pruefe(a
   ('Erklärung nach zwei Fehlern','a=voll(g.f(lv));','a=voll(g.f(lv));'+NOCH%farbe)]
 FLICKEN={
  '2-ueben':[ # hat ab Version 4 eine eigene, genauere Diagnose
+  ('Früheres schon ab Stufe 2 einmischen','if(L<3||i!=2&&i!=4)return t;','if(L<2||i!=2&&i!=4)return t;'),
   ('Spruch: kein „knapp“ ohne Grund','Knapp daneben ist auch daneben. Herrlich!','Daneben ist daneben. Herrlich!'),
   ('Erklärung nach zwei Fehlern','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);','falsch(r[1],vers<2?pick(HILFT):a.tip[0]);if(vers==2)ab();'),
   ('Erklärung nach zwei Fehlern, Knopf','<button class="btn" data-u="t">Tipp</button>','${vers>1&&!o.boss?`<button class="btn" data-a="erkl:${stn0(T[n])}">Erklär es mir</button>`:\'<button class="btn" data-u="t">Tipp</button>\'}')],
