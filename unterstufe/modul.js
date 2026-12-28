@@ -32,8 +32,10 @@
   const PA = u ? svg('<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M18.700 5.300l-1.400 1.400M6.700 17.300l-1.400 1.400"/>') : svg('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>');
   const neu = html => { const t = D.createElement('template'); t.innerHTML = html; return t.content.firstElementChild; };
   const css = D.createElement('style');
-  /* Ziffern: Stehen sie in einer Zeile, dann von 1 bis 9 wie beim Üben. Griffe am Handy: anderthalbmal so groß */
+  /* Tafeln zum Rollen: Der gezeichnete Schatten ragt sonst vier Pixel hinaus, und alles lässt sich ein Stück verschieben.
+     Ziffern: Stehen sie in einer Zeile, dann von 1 bis 9 wie beim Üben. Griffe am Handy: anderthalbmal so groß */
   css.textContent = `@media(max-width:860px),(orientation:portrait){.tast [data-u=z1]{order:-10}.tast [data-u=z2]{order:-9}.tast [data-u=z3]{order:-8}.tast [data-u=z4]{order:-7}.tast [data-u=z5]{order:-6}.tast [data-u=z6]{order:-5}.tast [data-u=z7]{order:-4}.tast [data-u=z8]{order:-3}.tast [data-u=z9]{order:-2}.tast [data-u=z0]{order:-1}}.pz i.da{background:currentColor;opacity:.55}.us-alt{margin-top:10px;padding:6px 12px;border-left:5px solid currentColor;opacity:.8}.us-alt .ar{font-size:.8em}@media(max-width:560px){.us-gr{transform-box:fill-box;transform-origin:center;transform:scale(1.5)}}
+:is(.auftr,.side,.seite,.pan,.pan2):is(.ink,.pa)::after{inset:0;transform:none}
 .us-r{all:initial;position:absolute!important;z-index:40;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));display:flex;gap:8px;pointer-events:auto}
 .us-r a,.us-i a,.us-rail a{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 15px 0 12px;border-radius:14px;background:#fff;color:#17222E;font:600 17px/1.2 system-ui,sans-serif;white-space:nowrap}
 .us-r a:focus-visible,.us-i a:focus-visible,.us-rail a:focus-visible{outline:3px solid #17222E;outline-offset:3px}
