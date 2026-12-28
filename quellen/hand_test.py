@@ -47,7 +47,7 @@ async def main():
           ok=await pg.evaluate("t=>{const s=bu.s;return[!!eval(t),JSON.stringify(s)]}",soll); assert ok[0],(k,q,vor,soll,ok[1]); n+=1; assert not fehler,(k,q,fehler)
     # Der Knopf schließt den Auftrag jetzt auch ab, sobald die Bewegung zu Ende ist
     for k,q in ((2,'6-1'),(4,'2-1')):
-      await auf(k,q); await pg.locator('.bar [data-b]').last.click(); await pg.wait_for_timeout(3600); t=await pg.locator('.auf').inner_text(); assert ('✓' in t) if k==2 else ('Auftrag 2 von 3' in t),(k,t)
+      await auf(k,q); await pg.locator('.bar [data-b]').last.click(); await pg.wait_for_timeout(3600); t=await pg.locator('.auf').inner_text(); assert ('✓' in t) if k==2 else ('Nächster Auftrag' in t),(k,t)
     # „Noch eine!“: geschafft, zweite Lösung erkannt, dieselbe zählt nicht doppelt, Weiter führt zum nächsten Auftrag
     await auf(3,'7-2'); 
     await auf(2,'9-2'); await pg.evaluate("bu.s.v=3;bu.redraw();bu.commit()"); await pg.wait_for_timeout(80); assert 'Findest du eine' in await pg.locator('.us-noch').inner_text()

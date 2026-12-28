@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Eigene falsche Antworten als Bild, ein paar Tage später noch einmal angeschaut.">
+<title>Mein Fehleralbum · Mathematik Unterstufe</title>
+<link rel="icon" href="../symbol.png"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="stil.css">
+<style>
+#foto{padding:20px 22px 14px;border-radius:6px;background:#fff;box-shadow:0 16px 34px rgba(23,34,46,.16);transform:rotate(-.6deg)}#foto p{font-weight:600;font-size:clamp(20px,2.1vw,25px);line-height:1.3}#foto svg{display:block;width:100%;height:auto;margin-top:10px;font-family:Gabarito,system-ui}#foto small{display:block;margin-top:6px;font-size:17px}
+.wu{display:inline-grid;white-space:nowrap}.wu>*{grid-area:1/1}.wu>i{font-style:normal;line-height:1.13;padding:0 .1em 0 .56em;align-self:baseline}#foto .wu>svg,.wu>svg{width:0;min-width:100%;height:0;min-height:100%;overflow:hidden;margin:0}.wu path{fill:none;stroke:currentColor;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.wu.ho>i{padding:.16em .12em .05em .62em}.wu.ho path{stroke-width:3.1}.wu>sup{align-self:start;justify-self:start;font-size:.5em;line-height:1}
+main:not(.zwei){display:grid;align-content:center}
+#re p{margin-bottom:14px}#re .reihe input{width:190px;min-height:56px;border:3px solid var(--t);border-radius:18px;padding:6px 16px;background:#fff;color:inherit;font:600 26px/1 Gabarito,system-ui}#sagt{min-height:1.4em;margin-top:14px;font-weight:600}#leer{max-width:32em}
+</style>
+</head>
+<body>
+<header><a id="zur">Werkstatt</a><div class="seg" role="group" aria-label="Klasse"><button type="button" data-k="2">2.</button><button type="button" data-k="3">3.</button><button type="button" data-k="4">4.</button></div></header>
+<main></main>
+<script src="seite.js"></script><script src="../stationen.js"></script>
+<script>
+WS.start(k => {
+  'use strict';
+  if (k === 1) return location.replace('#2');
+  const { $, el, lies } = WS, S = 'om-unter-album', M = $('main'), d = new Date(), heute = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), D = lies(S), alle = () => D[k] || [], reif = () => alle().filter(x => x.d < heute).sort((a, b) => a.d - b.d);
+  const merk = () => { try { localStorage.setItem(S, JSON.stringify(D)); } catch (e) { } }, kn = (t, f, c = '') => { const b = el('button', t, 'kn ' + c); b.onclick = f; return b; }, ueb = x => `../${k}-ueben/#${k === 2 ? 'uebe' : 'ue'}-${x.s.replace('.', '-')}-1`;
+  /* 3/4 und 0,75 gelten beide */
+  const zahl = t => { const m = t.replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.').match(/^(-?\d+(?:\.\d+)?)(?:[:/](\d+))?$/); return m ? m[1] / (m[2] || 1) : NaN; };
+  let spaet = 0;
+  function zeig() {
+    const L = reif(), x = L[spaet % (L.length || 1)], n = alle().length, gut = (D.gut || {})[k] || 0; M.className = x ? 'zwei' : '';
+    if (!x) { M.innerHTML = `<div id="leer"><h1>Mein Fehleralbum</h1><p class="gr">${n ? `${n === 1 ? 'Ein Bild liegt' : n + ' Bilder liegen'} schon da, aber heute sind sie noch zu frisch. Komm morgen wieder. Dann siehst du mit anderen Augen, was los war.` : 'Hier ist noch nichts. Wenn beim Üben etwas nicht stimmt, tippe auf „Zeig mir meine Antwort“. Das Bild kommt dann hierher, und am nächsten Tag schaust du es noch einmal an.'}</p>${gut ? `<p class="gr" style="margin-top:14px">${gut === 1 ? 'Einen Fehler' : gut + ' Fehler'} hast du schon aufgeklärt.</p>` : ''}<div class="reihe"><a class="kn haupt" href="../${k}-ueben/#karte">Zum Üben</a></div></div>`; return; }
+    const v = heute - x.d; M.innerHTML = `<section><div id="foto"><p>${x.q}</p><svg viewBox="0 0 1000 500" role="img" aria-label="Bild zu deiner damaligen Antwort">${x.b}</svg><small>${v === 1 ? 'Gestern' : `Vor ${v} Tagen`} war das deine Antwort. ${(STATIONEN[k] || {})[x.s] ? `Aus „${STATIONEN[k][x.s]}“.` : ''}</small></div></section><section id="re" aria-live="polite"></section>`;
+    const R = $('#re'), h = el('h1', 'Was war hier los?'), w = el('div', null, 'reihe'); h.tabIndex = -1; h.style.outline = 'none';
+    w.append(kn('Ich weiß es', () => loes(x, 1), 'haupt'), kn('Hilf mir', () => loes(x, 0))); if (L.length > 1) w.append(kn('Ein anderes Bild', () => { spaet++; zeig(); }));
+    R.append(h, el('p', 'Schau dir das Bild genau an. Sag laut oder schreib auf, was du damals gedacht hast und warum es nicht stimmt.', 'gr'), w); h.focus({ preventScroll: true });
+  }
+  function loes(x, wusste) {
+    const R = $('#re'), s = el('p'); s.id = 'sagt'; R.replaceChildren(el('h1', wusste ? 'Vergleiche' : 'So war es'), el('p', x.t, 'gr'));
+    const fertig = t => { D[k] = alle().filter(y => y !== x); D.gut = { ...(D.gut || {}), [k]: ((D.gut || {})[k] || 0) + 1 }; merk(); const n = reif().length; M.className = ''; M.innerHTML = '<div id="leer"><h1 tabindex="-1" style="outline:none">Aufgeklärt</h1></div>'; const Q = $('#leer'); Q.append(el('p', `${t} Das Bild kommt aus dem Album.`, 'gr')); const w = el('div', null, 'reihe'), z = el('a', 'Noch so eine üben', 'kn'); z.href = ueb(x); w.append(n ? kn(n === 1 ? 'Noch ein Bild' : `Noch ${n} Bilder`, zeig, 'haupt') : kn('Fertig für heute', zeig, 'haupt'), z); Q.append(w); Q.firstChild.focus({ preventScroll: true }); };
+    if (x.r == null) { const w = el('div', null, 'reihe'), z = el('a', 'Noch so eine üben', 'kn'); z.href = ueb(x); w.append(kn('Jetzt ist es klar', () => fertig('Gut.'), 'haupt'), z); return R.append(w); }
+    const soll = Array.isArray(x.r) ? x.r[0] / x.r[1] : x.r, f = el('form', null, 'reihe'), i = el('input'), b = el('button', 'Prüfen', 'kn haupt'); let n = 0; i.inputMode = Array.isArray(x.r) || soll < 0 ? 'text' : 'decimal'; i.autocomplete = 'off'; i.setAttribute('aria-label', Array.isArray(x.r) ? 'Richtige Antwort als Bruch, zum Beispiel 3/4' : 'Richtige Antwort'); if (Array.isArray(x.r)) i.placeholder = '3/4'; b.type = 'submit';
+    f.append(i, ...(x.e ? [el('span', x.e, 'gr')] : []), b); f.onsubmit = e => { e.preventDefault(); const v = zahl(i.value); if (!Number.isFinite(v)) { s.textContent = 'Schreib eine Zahl hinein.'; return; } if (Math.abs(v - soll) <= (x.z || 0) + 1e-6 * Math.max(1, Math.abs(soll))) return fertig('Stimmt.'); n++; s.textContent = n < 2 ? 'Noch nicht. Rechne es im Heft Schritt für Schritt.' : 'Das sitzt noch nicht. Schau dir die Station noch einmal an, das Bild bleibt im Album.'; if (n === 2) { const z = el('a', 'Zur Übung', 'kn'); z.href = ueb(x); f.append(z); } i.select(); };
+    R.append(el('p', '<b>Und wie ist es richtig?</b>'), f, s); i.focus({ preventScroll: true });
+  }
+  zeig();
+});
+</script>
+</body>
+</html>

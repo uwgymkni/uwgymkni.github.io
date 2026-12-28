@@ -5,7 +5,7 @@
    Prüfung: quellen/raten_test.py */
 const RATEFRAGEN = {
   2: {
-    '1.1': ['Aus 12 Platten soll ein volles Rechteck werden. Wie viele verschiedene gibt es, wenn gedrehte nicht extra zählen?', ['2', '3', '6'], 1, { n: 12, b: 5, f: [] }, { b: 4, f: [1, 2, 3, 4, 6, 12] }, '1 · 12, 2 · 6 und 3 · 4. Teiler treten immer paarweise auf.'],
+    '1.1': ['Aus 12 Platten soll ein volles Rechteck werden. Wie viele verschiedene gibt es, wenn gedrehte nicht extra zählen?', ['2', '3', '6'], 1, { n: 12, b: 5, f: [] }, { b: 4, f: [1, 2, 3, 4, 6, 12] }, 'Drei: 1 · 12, 2 · 6 und 3 · 4. Unten leuchten sechs Teiler, weil zu jedem Rechteck zwei gehören, einer für jede Seite.'],
     '1.2': ['7 teilt 16 nicht, und 7 teilt 12 nicht. Kann 7 trotzdem 16 + 12 teilen?', ['Nein, das geht nie.', 'Ja, das kann passieren.', 'Ja, das ist immer so.'], 1, { t: 7, a: 16, b: 12, z: 0 }, { z: 1 }, 'Hier bleiben 2 und 5 übrig, und das ist genau eine volle Reihe. 28 geht durch 7.'],
     '1.3': ['Woran erkennt man ohne Rechnung, ob eine Zahl durch 9 teilbar ist?', ['an der letzten Ziffer', 'an den letzten zwei Ziffern', 'an der Summe aller Ziffern'], 2, { d: [4, 7, 1, 6], r: 2, fix: 0 }, { r: 9 }, '4 + 7 + 1 + 6 = 18. Diese Summe ist durch 9 teilbar, also ist es auch 4716.'],
     '1.4': ['60 wird zerlegt. Einmal beginnt man mit 6 · 10, einmal mit 4 · 15. Was steht am Schluss da?', ['beide Male dieselben Primzahlen', 'jedes Mal andere Primzahlen', 'beim zweiten Mal mehr Primzahlen'], 0, { n: 60, b: { v: 60, k: [{ v: 6 }, { v: 10 }] }, sel: null, erst: [] }, { b: { v: 60, k: [{ v: 6, k: [{ v: 2 }, { v: 3 }] }, { v: 10, k: [{ v: 2 }, { v: 5 }] }] } }, 'Immer 2 · 2 · 3 · 5. Die Primfaktoren sind der Fingerabdruck einer Zahl.'],
@@ -24,7 +24,7 @@ const RATEFRAGEN = {
     '4.3': ['Zwei parallele Geraden werden von einer dritten gekreuzt. Du kennst einen der acht Winkel. Wie viele kennst du damit?', ['nur diesen einen', 'vier', 'alle acht'], 2, { w: 60, t: [0], ze: 0 }, { t: [0, 2, 4, 6], ze: 1 }, 'Vier sind gleich groß wie der bekannte, die anderen vier ergänzen ihn auf 180°.'],
     '5.1': ['‹1/2› + ‹1/3›: Was kommt heraus?', ['‹2/5›', '‹5/6›', '‹2/6›'], 1, { a: 1, b: 2, c: 1, d: 3, o: 0, N: 1, l: 0 }, { N: 6, l: 1 }, 'Mit Sechsteln passt es zusammen: ‹3/6› + ‹2/6› = ‹5/6›. ‹2/5› wäre sogar weniger als ‹1/2› allein.'],
     '5.2': ['Wie viel ist die Hälfte von ‹3/4›?', ['‹3/8›', '‹3/2›', '‹1/4›'], 0, { a: 1, b: 1, c: 3, d: 4 }, { a: 1, b: 2 }, 'Quer geschnitten sind es 8 gleiche Teile, 3 davon gehören dazu.'],
-    '5.3': ['3 : ‹1/2›: Was kommt heraus?', ['1 ‹1/2›', '3 ‹1/2›', '6'], 2, { D: [3, 1], m: [1, 2], k: 0 }, { k: 6 }, 'Die Frage heißt: Wie oft passt ein halber Liter in 3 Liter? Sechsmal.'],
+    '5.3': ['1 : ‹1/2›: Was kommt heraus?', ['‹1/2›', '1', '2'], 2, { D: [1, 1], m: [1, 2], k: 0 }, { k: 2 }, 'Die Frage heißt: Wie oft passt ein halber Liter in 1 Liter? Zweimal. Durch etwas Kleines dividiert wird es mehr.'],
     '5.4': ['‹3/4› : (‹1/2› + ‹1/4›) − ‹1/3›: Was ist zuerst dran?', ['die Division', 'die Klammer', 'das Minus'], 1, { n: 2, T: [[[3, 4], ':', '(', [1, 2], '+', [1, 4], ')', '−', [1, 3]]] }, { T: [[[3, 4], ':', '(', [1, 2], '+', [1, 4], ')', '−', [1, 3]], [[3, 4], ':', [3, 4], '−', [1, 3]]] }, 'Klammer vor Punkt vor Strich. In der Klammer kommt ‹3/4› heraus.'],
     '6.1': ['Du reißt die drei Ecken eines Dreiecks ab und legst sie aneinander. Was entsteht?', ['ein ganzer Kreis', 'eine gerade Linie', 'Das hängt vom Dreieck ab.'], 1, { A: [240, 420], B: [690, 420], C: [390, 150], e: 0 }, { e: 1 }, 'Zusammen sind es immer 180°, bei jedem Dreieck.'],
     '6.2': ['Geht sich mit Stäben von 4, 4 und 9 cm ein Dreieck aus?', ['Ja, ein ganz flaches.', 'Nein.', 'Ja, ein gleichschenkliges.'], 1, { a: 4, b: 4, c: 9, l: 0 }, { l: 1 }, '4 + 4 = 8. Das ist kürzer als 9, die Enden erreichen einander nicht.'],
@@ -85,7 +85,7 @@ const RATEFRAGEN = {
     '9.3': ['4 Helfer brauchen 6 Stunden. Wie lange brauchen 8 Helfer?', ['12 Stunden', '3 Stunden', '2 Stunden'], 1, 0],
     '9.4': ['Wenn x größer wird, wird y kleiner. Ist das schon indirekt proportional?', ['Ja, immer.', 'Nur, wenn x · y immer gleich bleibt.', 'Nur, wenn y jedes Mal um gleich viel kleiner wird.'], 1, 1, 'In dieser Tabelle wird es jedes Mal um gleich viel weniger. Das ist linear. Bei indirekt bleibt das Produkt gleich.'],
     '10.1': ['36 € sind 15 % von einem Betrag. Wie groß ist er ungefähr?', ['5 €', '40 €', '240 €'], 2, 2],
-    '10.2': ['200 €, zuerst + 20 %, dann − 20 %. Was kommt heraus?', ['wieder 200 €', 'weniger als 200 €', 'mehr als 200 €'], 1, 0],
+    '10.2': ['200 €, zuerst + 20 %, dann − 20 %. Was kommt heraus?', ['wieder 200 €', 'weniger als 200 €', 'mehr als 200 €'], 1, 0, '192 €. Die zweiten 20 % werden von 240 € weggerechnet, das sind 48 € und nicht 40 €.'],
     '10.3': ['2000 € bringen im Jahr 60 € Zinsen. Wie viel davon bleibt nach der Steuer?', ['60 €', '45 €', '35 €'], 1, 1],
     '10.4': ['Geld wächst jedes Jahr um 5 %, die Zinsen bleiben liegen. Wann ist es doppelt so viel?', ['nach etwa 10 Jahren', 'nach etwa 15 Jahren', 'nach 20 Jahren'], 1, 1],
     '11.1': ['Sieben Kinder vergleichen ihr Taschengeld. Eines bekommt plötzlich 17 € statt 10 €. Was ändert sich?', ['nur der Mittelwert', 'nur der Median', 'beide'], 0, 1],
@@ -96,17 +96,17 @@ const RATEFRAGEN = {
     '12.3': ['Zehn Würfe, kein einziger Fünfer. Ist der Würfel gezinkt?', ['Ja, ziemlich sicher.', 'Nein, er ist in Ordnung.', 'Das kann man noch nicht sagen.'], 2, 0],
     '13.1': ['Wie viele Kanten hat ein sechsseitiges Prisma?', ['12', '18', '24'], 1, 0],
     '13.2': ['Die Schachtel wird doppelt so hoch. Braucht man doppelt so viel Papier?', ['Ja.', 'Nein, weniger als doppelt so viel.', 'Nein, viermal so viel.'], 1, 2],
-    '13.3': ['Ein Goldbarren wie im Film: 20 cm lang, 10 cm breit, 10 cm hoch. Wie schwer ist er?', ['rund 4 kg', 'rund 10 kg', 'rund 39 kg'], 2, 2],
+    '13.3': ['Ein Goldbarren wie im Film: 20 cm lang, 10 cm breit, 10 cm hoch. Wie schwer ist er?', ['rund 4 kg', 'rund 10 kg', 'rund 39 kg'], 2, 2, 'Der Barren hat 2000 cm³, und 1 cm³ Gold wiegt 19,3 g: 38 600 g sind rund 39 kg. Der kleine Körper im Bild hat nur 72 cm³ und wöge in Gold schon fast 1,4 kg.'],
     '13.4': ['Wie oft muss man die volle Pyramide umfüllen, bis das Prisma voll ist?', ['2-mal', '3-mal', '4-mal'], 1, 0]
   }
 };
 
 /* Was im Bild die Antwort verraten würde, bleibt bis zur Auflösung zugedeckt: [x, y, Breite, Höhe] in den Koordinaten der Bühne */
 const RATEDECKEL = {
-  2: { '11.4': [[630, 66, 240, 420]] },
+  2: { '1.1': [[130, 460, 380, 48]], '11.4': [[630, 66, 240, 420]] },
   3: {
     '1.1': [[268, 140, 142, 58]], '1.3': [[84, 384, 834, 82]], '4.2': [[376, 416, 250, 66]], '4.3': [[280, 326, 560, 112]], '5.1': [[156, 431, 490, 44]], '5.3': [[28, 18, 200, 46], [28, 168, 452, 60], [28, 274, 452, 60]],
     '6.2': [[656, 164, 218, 46]], '6.3': [[180, 336, 640, 110]], '7.1': [[228, 400, 544, 78]], '8.1': [[410, 82, 142, 122], [398, 404, 166, 52], [282, 180, 112, 140], [732, 180, 112, 140], [812, 50, 158, 104]],
-    '9.3': [[284, 62, 340, 344], [690, 62, 282, 98], [688, 372, 284, 92]], '10.3': [[70, 274, 720, 196]], '11.2': [[896, 50, 86, 300]], '11.3': [[672, 62, 304, 368]]
+    '9.3': [[284, 62, 340, 344], [690, 62, 282, 98], [688, 372, 284, 92]], '10.2': [[262, 40, 724, 368], [190, 424, 620, 44]], '10.3': [[70, 274, 720, 196]], '11.2': [[896, 50, 86, 300]], '11.3': [[672, 62, 304, 368]], '13.3': [[654, 24, 332, 412]]
   }
 };

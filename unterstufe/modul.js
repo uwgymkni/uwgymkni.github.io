@@ -6,6 +6,8 @@
 (() => {
   const D = document, W = [['/rechnen/', '/zahlenwald/'], ...[2, 3, 4].map(k => [`/unterstufe/${k}-lernen/`, `/unterstufe/${k}-ueben/`])];
   const k = W.findIndex(p => p.some(x => location.pathname.startsWith(x))); if (k < 0) return;
+  /* Wer direkt in ein Modul einsteigt, findet danach auf der Startseite dieselbe Klasse */
+  try { localStorage.setItem('om-unter-klasse', k + 1); } catch (e) { }
   /* Im Rahmen der Startseite (Vollbild am Computer) gilt deren Vollbild auch hier */
   let R = null; if (window.top !== window) { try { if (window.top.omHeim) R = window.top; } catch (e) { } if (!R) return; }
   const u = location.pathname.startsWith(W[k][1]) ? 1 : 0, heim = `/unterstufe/#${k + 1}-${u ? 'nacht' : 'tag'}`, partner = W[k][1 - u], pName = u ? 'Zum Lernen' : 'Zum Üben';
@@ -70,7 +72,7 @@ a.us-w{color:inherit;text-decoration:none}[data-us-app] [data-a="voll"]{display:
   let warte = 0; new MutationObserver(() => { warte = warte || requestAnimationFrame(setz); }).observe(D.body, { childList: true, subtree: true }); setz();
   const lad = (n, f) => { const x = D.createElement('script'); x.src = '/unterstufe/' + n; x.onload = f || null; D.head.append(x); };
   let zwei = false; try { zwei = localStorage.getItem('om-unter-zwei') === '1' && localStorage.getItem('om-unter-ansicht') !== 'l'; } catch (e) { }
-  if (k) lad('woerter.js', () => lad('vorlesen.js')); lad('dazu.js', () => { setz(); if (k && !u) lad('hand.js', () => k < 3 ? lad('ratefragen.js', () => lad('raten.js')) : lad('raten.js')); }); if (k > 1 && u) lad('ueben.js'); if (zwei) lad('zwei.js');
+  if (k) lad('woerter.js', () => lad('vorlesen.js')); lad('dazu.js', () => { setz(); if (k && !u) lad('hand.js', () => k < 3 ? lad('ratefragen.js', () => lad('raten.js')) : lad('raten.js')); }); if (k && u) { lad('album.js'); if (k > 1) lad('ueben.js'); } if (zwei) lad('zwei.js');
   /* Ins andere Modul: erst laden, dann öffnen */
   lad('laden.js'); D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href]'); if (!a || a.target || e.defaultPrevented || e.metaKey || e.ctrlKey || !window.omLade || a.pathname === location.pathname || !W.some(p => p.includes(a.pathname))) return; e.preventDefault(); const z = a.href; omLade(z, a.pathname === partner ? pName.replace('Zum ', 'Der Teil zum ') : '').then(ok => { if (ok) location.href = z; }); });
   if (!k) {

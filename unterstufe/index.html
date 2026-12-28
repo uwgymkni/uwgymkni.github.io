@@ -55,7 +55,7 @@ dialog{width:min(460px,calc(100% - 36px));border:0;padding:24px 26px 14px;border
 #ad{width:min(1180px,calc(100% - 28px));max-height:calc(100dvh - 24px);overflow:auto}.az{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px}#ad .seg{display:inline-flex;margin-top:12px;background:#E8EDF1}#ad .seg button{text-decoration:none;min-height:44px}#ad .seg [aria-pressed=true]{background:#17222E}#ak,#as{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#ad #ak button,#ad #as button{min-height:44px;padding:0 14px;border-radius:14px;background:#E8EDF1;font-size:16px;font-weight:600;text-decoration:none;text-align:left}#ad #ak [aria-pressed=true],#ad #as [aria-pressed=true]{background:#17222E;color:#fff}#as{max-height:42vh;overflow:auto;align-content:flex-start}
 #aq{display:flex;flex-direction:column;align-items:center;text-align:center}#aq svg{width:min(100%,44vh);max-width:380px;border-radius:16px;margin-top:10px}#aq b{font-size:clamp(28px,3.6vw,48px);line-height:1.1;letter-spacing:.02em}#aq p{font-size:16px}
 @media (max-width:760px){.az{grid-template-columns:1fr}}
-dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;background:none;padding:0;min-height:48px;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
+#gt{display:grid;gap:4px;margin-top:12px}#gt b{margin-top:8px;font-size:18px}#gt i{display:block;height:8px;margin:3px 0 4px;border-radius:4px;background:linear-gradient(90deg,#1F8A5B var(--q),#E2E7EB var(--q))}dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;background:none;padding:0;min-height:48px;font-size:18px;font-weight:700;text-decoration:underline;text-underline-offset:5px}
 @media (max-width:699px){#heim{display:none}}
 @media (max-width:559px){#w{min-height:720px}header{font-size:13px;gap:8px}header>div:first-child{white-space:normal}.seg button{padding:0 8px;font-size:13px}footer{font-size:13px;gap:8px;justify-content:space-between}}
 #w>*{transition:opacity .3s}#w.fahrt>:not(#land):not(#sterne){opacity:0}
@@ -80,7 +80,7 @@ dialog p{margin:10px 0 0;font-size:18px;line-height:1.4}dialog button{border:0;b
   </section>
   <footer><a href="/impressum/">Impressum, Datenschutz</a><button type="button" id="merk">Mein Lernstand</button><button type="button" id="heim" hidden>Home-Bildschirm</button><a href="/">Ab der 5. Klasse</a></footer>
 </div>
-<dialog id="gl" aria-labelledby="mt"><h2 id="mt">Dein Lernstand</h2>
+<dialog id="gl" aria-labelledby="mt"><h2 id="mt">Dein Lernstand</h2><div id="gt"></div>
   <p>Die Seite merkt sich, was du schon geschafft hast. Übst du etwas zwei Wochen nicht, wird sein Licht schwächer. Das steht nur auf diesem Gerät. Deine Lehrerin oder dein Lehrer sieht es nicht. Du brauchst keinen Namen und kein Passwort.</p>
   <section><h3>Lernstand mitnehmen</h3><p>Safari kann alles vergessen, wenn du eine Woche nicht hier warst. Beim Symbol am Home-Bildschirm passiert das nicht. Sicher ist sicher: Speichere deinen Stand als Datei, zum Beispiel in OneDrive.</p>
     <div class="kn"><button type="button" id="gs">Lernstand sichern</button><label>Lernstand laden<input type="file" id="gd" accept=".txt,text/plain"></label></div><p id="gx" aria-live="polite"></p></section>
@@ -106,9 +106,9 @@ const lies = k => { try { return JSON.parse(LS.get(k)) || {}; } catch (e) { retu
    Ändert sich die Zahl der Murkse, Lampen, Flöze oder Sterne in einem Modul, hier nachziehen. oben: wie weit das Bauwerk im Bild hinaufreicht */
 const nS = k => Object.keys(STATIONEN[k]).length, allein = { voll: zahl(x => x.a), blass: zahl(x => x.e || x.m || x.v || x.a), f: zahl(x => x.a), e: 'Stationen', m: 1 };
 /* 1. Klasse: kräftig erst, wenn auch die Station im Zahlenwald einen Stern hat. Seiten ohne Station zählen, sobald sie geschafft sind */
-const sitzt = () => { const G = lies('om-1kl-geschafft'), Z = lies('om-zahlenwald-1-v1').st || {}, K = window.KL1 || {}; return G.filter ? G.filter(id => !K[id] || (Z[K[id]] || {}).stars > 0).length : 0; };
+const geschafft = () => { const G = lies('om-1kl-geschafft'); return G.length || 0; }, sitzt = () => { const G = lies('om-1kl-geschafft'), Z = lies('om-zahlenwald-1-v1').st || {}, K = window.KL1 || {}; return G.filter ? G.filter(id => !K[id] || (Z[K[id]] || {}).stars > 0).length : 0; };
 const T = [
-  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: lies('om-1kl-zuletzt')[2] || 170, e: 'Seiten', f: d => d.length || 0, blass: d => d.length || 0, voll: sitzt }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
+  { name: '1. Klasse', b: 'wald', oben: .2, luft: [190, 222, 240], l: { t: 'Mathematik 1. Klasse', z: '/rechnen/', s: 'om-1kl-gesehen', n: lies('om-1kl-zuletzt')[2] || 170, e: 'Seiten', f: geschafft, blass: d => d.length || 0, voll: sitzt }, u: { t: 'Zahlenwald', z: '/zahlenwald/', s: 'om-zahlenwald-1-v1', n: 339, e: 'Sternen', f: d => st(d).reduce((a, x) => a + (x.stars || 0), 0) } },
   { name: '2. Klasse', b: 'koloss', oben: .09, luft: [205, 200, 228], l: { t: 'Der Koloss von Ungefähr', z: '2-lernen/', s: 'om-koloss-2-v2', n: nS(2), e: 'Stationen', f: zahl(x => x.e), blass: zahl(x => x.e), voll: zahl(x => x.e && x.u >= 4), m: 1 }, u: { t: 'Nachtschicht im Koloss', z: '2-ueben/', s: 'om-nachtschicht-2-v1', n: 55, e: 'Murksen', f: zahl(x => x.s), w: '#rundgang' } },
   { name: '3. Klasse', b: 'museum', oben: .02, luft: [178, 222, 224], l: { t: 'Der umgekehrte Einbruch', z: '3-lernen/', s: 'om-elster-3-v1', n: nS(3), ...allein }, u: { t: 'Mehr Licht!', z: '3-ueben/', s: 'om-licht-3-v1', n: 180, e: 'Lampen', f: licht, a: '#lehr', w: '#fund' } },
   { name: '4. Klasse', b: 'stadt4', oben: .29, luft: [246, 216, 150], l: { t: 'Würfelstadt', z: '4-lernen/', s: 'om-hotel-4-v1', n: nS(4), ...allein }, u: { t: 'Glück auf!', z: '4-ueben/', s: 'om-bergwerk-4-v1', n: 165, e: 'Flözen', f: licht, a: '#lehr', w: '#risse' } }
@@ -138,11 +138,12 @@ function dran(n) {
   if (!n) {
     const z = lies('om-1kl-zuletzt'), w = lies('om-1kl-weiter'), G = lies('om-1kl-geschafft'), insel = { g: 'geo', p: 'bru', z: 'dez', m: 'bahn', s: 'hafen', x: 'kristall', f: 'mosaik', q: 'klotz' }[(w.st || '')[0]];
     if (Object.keys(g.st || {}).length && g.day !== tagText) return ['Tagesrunde im Zahlenwald', u.z];
-    if (!w.id) return z[0] ? [`Weiter bei „${z[1]}“`, l.z + '#' + z[0]] : ['Mit der ersten Seite anfangen', l.z];
+    if (!w.id) return z[0] ? [`Weiter bei „${z[1]}“`, l.z + '#' + z[0]] : g.probe || Object.keys(g.st || {}).length ? ['Weiterüben im Zahlenwald', u.z] : ['Mit der ersten Seite anfangen', l.z];
     if (!(G.includes && G.includes(w.id))) return [`Weiter bei „${z[1]}“`, l.z + '#' + w.id];
     if (w.st && !(g.st || {})[w.st] && (!insel || (g[insel + 'Open'] || []).length)) return [`„${z[1]}“ üben`, u.z + '#ue-' + w.st];
     return w.next ? [`Neu: „${w.next[1]}“`, l.z + '#' + w.next[0]] : ['Probeschularbeit versuchen', u.z + '#probe'];
   }
+  const al = (lies('om-unter-album')[n + 1] || []).filter(x => x.d < heute).length; if (al > 2) return [`Fehleralbum: ${al} Bilder`, `werkstatt/album.html#${n + 1}`];
   if (u.faellig) return [u.faellig === 1 ? '1 Aufgabe wiederholen' : u.faellig + ' Aufgaben wiederholen', u.z + u.w];
   const N = STATIONEN[n + 1], S = d.st || {}, U = g.st || {}, ids = Object.keys(N), fertig = x => x && (n === 1 ? x.e && x.u >= 4 : x.a), weg = id => id.replace('.', '-'), geuebt = x => x && (x.s || (x.l || []).some(Boolean));
   const an = ids.find(id => S[id] && !fertig(S[id]) && (S[id].e || S[id].m || S[id].v)), ueb = ids.find(id => fertig(S[id]) && !geuebt(U[id])), neu = ids.find(id => !fertig(S[id]));
@@ -209,7 +210,9 @@ function fahr(z) { cancelAnimationFrame(raf); const a = v, d = ruhig ? 1 : 200 +
 $('#bahn input').oninput = e => { cancelAnimationFrame(raf); clearTimeout(zeit); v = e.target.value / 100; farbe(); zeit = setTimeout(() => fahr(v > .5 ? 1 : 0), 500); };
 document.querySelectorAll('header .seg button').forEach(b => b.onclick = () => { L = b.dataset.l === 'l'; Z2 = b.dataset.l === 'z'; LS.set('om-unter-ansicht', L ? 'l' : 's'); LS.set('om-unter-zwei', Z2 ? '1' : '0'); lage(); if (Z2) sag('Ein Kind rechnet, das andere prüft und sagt, warum es stimmt. Danach wird getauscht.'); });
 const sag = t => { document.querySelectorAll('.sag').forEach(e => e.remove()); const e = document.createElement('p'); e.className = 'sag'; e.setAttribute('role', 'status'); e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 7000); };
-const [D, H, C, A] = document.querySelectorAll('dialog'); $('#merk').onclick = () => { $('#gx').textContent = ''; geraet(); D.showModal(); hol('omSichern', 'sichern.js'); };
+const [D, H, C, A] = document.querySelectorAll('dialog'); $('#merk').onclick = () => { $('#gx').textContent = ''; standbild(); geraet(); D.showModal(); hol('omSichern', 'sichern.js'); };
+/* Der Lernstand in Zahlen: jede Klasse, in der schon etwas da ist, sonst die gewählte */
+const standbild = () => { const K = T.filter((t, n) => n === i || t.l.d || t.u.d || t.l.b); $('#gt').innerHTML = K.map(t => `<b>${t.name}</b>${[['Lernen', t.l], ['Üben', t.u]].map(([n, x]) => `<div><span>${n}: ${x.d} von ${x.n} ${x.e}</span><i style="--q:${x.d / x.n * 100}%"></i></div>`).join('')}`).join(''); };
 /* Was liegt schon am Gerät? Der Rest der gewählten Klasse lässt sich für daheim oder den Bus laden */
 async function geraet() {
   const t = T[i], M = [t.l, t.u], P = M.map(x => new URL(x.z, location.href).pathname), da = await Promise.all(P.map(omDa)), b = $('#gh'), sw = navigator.serviceWorker && navigator.serviceWorker.controller; $('#gw').textContent = !sw ? 'Dieser Browser hebt noch nichts auf. Lade die Seite einmal neu.' : da.every(Boolean) ? `Alles für die ${t.name} ist auf diesem Gerät. Die Filme im Zahlenwald brauchen Internet.` : `Was du einmal offen hattest, geht auch ohne Internet. Für die ${t.name} fehlt noch: ${M.filter((x, j) => !da[j]).map(x => x.t).join(' und ')}.`;
@@ -248,7 +251,9 @@ karte.addEventListener('click', e => {
 });
 const steh = () => { w.classList.remove('fahrt'); land.getAnimations().forEach(x => x.cancel()); };
 window.omHeim = h => { try { sessionStorage.removeItem('om-rahmen'); } catch (e) { } const f = $('#rahmen'); if (f) f.remove(); w.inert = false; history.replaceState(null, '', h); steh(); lade(); fahrt(false, () => { }); };
-const lade = () => { T.forEach(t => { stand(t.l); stand(t.u); }); adresse(); lage(); };
+const lade = () => { T.forEach(t => { stand(t.l); stand(t.u); }); adresse(); lage();
+  /* Vor dem ersten Lernen ist alles bunt, danach blass. Das wird genau einmal erklärt */
+  if (!L && $('#kopf p').hidden && T.some(t => t.l.b > 0 && t.l.q < t.l.b) && !LS.get('om-unter-blass')) { LS.set('om-unter-blass', '1'); sag('Blass heißt: Das hast du angefangen. Kräftig wird es, wenn du es allein kannst. In der Nacht leuchtet, was du geübt hast.'); } };
 addEventListener('resize', lage); addEventListener('hashchange', lade); addEventListener('pageshow', e => { if (e.persisted) { steh(); lade(); } });
 /* Auftrag über QR-Code: #code=3U-2.1-2.3 */
 const qrc = () => { const m = location.hash.match(/^#code=(.+)$/); if (!m) return false; history.replaceState(null, '', location.pathname); liste().then(() => { const a = deute(decodeURIComponent(m[1])); if (!a) return; nimm(a); if (pad && !app) sag(`Arbeitest du sonst mit dem Symbol? Dann öffne es, tippe auf „Code“ und gib ${a.c.replace(/-/g, ' ')} ein.`); }); return true; };

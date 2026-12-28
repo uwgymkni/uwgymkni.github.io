@@ -33,7 +33,7 @@ WS.start((k, rest) => {
 
     const versuch = () => {
       T.classList.remove('erst'); B.neu(); $('.fae', m).hidden = false;
-      un.innerHTML = `<div class="zeile"><span>Bei diesem Fall</span><button type="button" class="btn" data-f="0">stimmt es</button><button type="button" class="btn" data-f="1">stimmt es nicht</button></div>${klasse ? '' : `<div class="zeile"><span>Die Behauptung stimmt</span>${urteile('disabled')}</div>`}`;
+      un.innerHTML = `<div class="zeile"><span>Bei diesem Fall</span><button type="button" class="btn" data-f="0">stimmt es</button><button type="button" class="btn" data-f="1">stimmt es nicht</button></div>${klasse ? '' : `<div class="zeile"><span class="ab3">Dein Urteil, ab drei Fällen</span>${urteile('disabled')}</div>`}`;
       $$('[data-f]', un).forEach(b => b.onclick = () => fall(+b.dataset.f)); $$('[data-u]', un).forEach(b => b.onclick = () => urteil(+b.dataset.u));
       sprich(m, 'Stell verschiedene Fälle ein und ordne sie: Stimmt die Behauptung hier oder nicht?');
     };
@@ -44,7 +44,7 @@ WS.start((k, rest) => {
       if ([...F[0], ...F[1]].some(q => q[0] === s)) return sprich(m, 'Den Fall hast du schon. Verändere etwas.', 'nein');
       F[j].unshift([s, A.t(v)]); $$('.fae>div', m).forEach((d, i) => { $('ul', d).innerHTML = F[i].slice(0, 3).map(q => `<li>${q[1]}</li>`).join('') + (F[i].length > 3 ? `<li>und ${F[i].length - 3} weitere</li>` : ''); });
       const g = zahl(), t = F[j].length > 1 ? 'Gemerkt.' : j ? 'Ein Gegenbeispiel! <b>Immer</b> kann es nicht mehr sein.' : 'Hier stimmt es. <b>Nie</b> kann es nicht mehr sein.';
-      if (g >= 3) $$('[data-u]', un).forEach(b => { b.disabled = false; });
+      if (g >= 3) { $$('[data-u]', un).forEach(b => { b.disabled = false; }); const e = $('.ab3', un); if (e) e.textContent = 'Die Behauptung stimmt'; } else { const e = $('.ab3', un); if (e) e.textContent = `Dein Urteil, noch ${3 - g} ${g === 2 ? 'Fall' : 'Fälle'}`; }
       sprich(m, t + (g < 3 ? '' : klasse ? '' : g === 3 ? ' Jetzt darfst du urteilen oder weitersuchen, am besten ganz ausgefallene Fälle.' : ''), 'ja', klasse && g >= 3 ? [['Noch einmal abstimmen', noch]] : []);
     };
     const urteil = i => {
@@ -58,7 +58,7 @@ WS.start((k, rest) => {
       const zu = i => { const K = $$('.kart', un); if (i) { K.forEach(q => q.classList.toggle('f', +q.dataset.i === i)); return sprich(m, g.n[i], 'nein'); }
         K.forEach(q => { q.disabled = true; q.classList.remove('f'); q.classList.add(+q.dataset.i ? 'w' : 'r'); }); E[n] = klasse ? -1 : erst; merk(); $('.pkt', m).outerHTML = nav(); zurWahl(m);
         const w = offen(); sprich(m, `<span>${g.e}</span>${klasse || erst < 0 ? '' : `<small>Dein erster Eindruck war „${M[erst]}“${erst === A.r ? ', das hat gestimmt' : ''}.</small>`}`, 'ja', [w < 0 ? ['Zum Überblick', ende] : ['Nächste Behauptung', () => { n = w; zeig(); }]]); };
-      sprich(m, `<b>${M[A.r][0].toUpperCase() + M[A.r].slice(1)}.</b> ${g.q}<small>${klasse ? 'Besprecht es zuerst.' : 'Sag es zuerst in eigenen Worten, laut oder leise.'}</small>`, '', [['Antworten ansehen', () => { sprich(m, g.q); un.innerHTML = `<div class="karten">${O.map(([t, i]) => `<button type="button" class="kart" data-i="${i}">${t}</button>`).join('')}</div>`; $$('.kart', un).forEach(q => q.onclick = () => zu(+q.dataset.i)); }]]);
+      sprich(m, `<b>${M[A.r][0].toUpperCase() + M[A.r].slice(1)}.</b> <span>${g.q}</span><small>${klasse ? 'Besprecht es zuerst.' : 'Sag es zuerst in eigenen Worten, laut oder leise.'}</small>`, '', [['Antworten ansehen', () => { sprich(m, g.q); un.innerHTML = `<div class="karten">${O.map(([t, i]) => `<button type="button" class="kart" data-i="${i}">${t}</button>`).join('')}</div>`; $$('.kart', un).forEach(q => q.onclick = () => zu(+q.dataset.i)); }]]);
     };
     if (klasse) { stimmen(un, V1); sprich(m, 'Erster Eindruck, bevor jemand rechnet: immer, manchmal oder nie? Zählt die Hände.', '', [['Ausprobieren', versuch]]); }
     else { un.innerHTML = urteile(''); $$('[data-u]', un).forEach(b => b.onclick = () => { erst = +b.dataset.u; versuch(); }); sprich(m, 'Lies die Behauptung. Was sagt dein <b>erster Eindruck</b>?'); }

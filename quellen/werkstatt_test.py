@@ -35,6 +35,6 @@ async def main():
     for s in ('','reihe.html','knoten.html','gedacht.html','messer.html','immer.html','eins.html','blick.html','namenlos.html','punkte.html','labyrinth.html','gitter.html','foto.html'):
       for w in (1180,820,390):
         await pg.set_viewport_size({'width':w,'height':800}); await auf(s+'#3'); assert await pg.evaluate("document.documentElement.scrollWidth<=innerWidth"),(s,w)
-    for k,n in ((1,12),(2,13),(3,14),(4,13)): await auf(f'#{k}'); assert await pg.locator('#L a:visible').count()==n,k
+    for k,n in ((1,12),(2,14),(3,15),(4,14)): await auf(f'#{k}'); assert await pg.locator('#L a:visible').count()==n,k
     assert not fehler,fehler; print('Werkstatt in Ordnung'); await b.close()
 asyncio.run(main())

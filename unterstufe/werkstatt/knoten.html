@@ -28,6 +28,11 @@ WS.start((k, rest) => {
   const seite = (a, c) => { const x = !a ? '' : (a < 0 ? '−' : '') + (Math.abs(a) === 1 ? '' : Math.abs(a)) + 'x'; return !x ? String(c).replace('-', '−') : c ? `${x} ${c < 0 ? '−' : '+'} ${Math.abs(c)}` : x; }, gl = s => `<div class="g"><span>${seite(s[0], s[1])}</span><span>=</span><span>${seite(s[2], s[3])}</span></div>`, letzt = () => L[L.length - 1].s;
   const T = { '+': (s, n) => [s[0], s[1] + n, s[2], s[3] + n], '−': (s, n) => [s[0], s[1] - n, s[2], s[3] - n], '·': (s, n) => s.map(v => v * n), ':': (s, n) => s.every(v => v % n === 0) ? s.map(v => v / n) : null, '+x': s => [s[0] + 1, s[1], s[2] + 1, s[3]], '−x': s => [s[0] - 1, s[1], s[2] - 1, s[3]] };
   const zeilen = (A, neu) => A.map((z, i) => `<div class="z ${neu && i === A.length - 1 ? 'neu' : ''}">${gl(z.s)}<i>${A[i + 1] ? '| ' + A[i + 1].o : ''}</i></div>`).join(''), geloest = s => s[0] === 1 && !s[1] && !s[2] || s[2] === 1 && !s[3] && !s[0];
+  /* Kurz tippen: ein Schritt. Halten: läuft weiter, auch wenn der Knopf neu gezeichnet wird */
+  const halte = (b, d, zu) => {
+    const s = () => { zahl = Math.max(1, Math.min(zu ? 10 : 30, zahl + d)); zeig($('#sagt').textContent); };
+    b.onclick = e => { if (!e.detail) s(); }; b.onpointerdown = () => { s(); let u = setTimeout(function w() { s(); u = setTimeout(w, 90); }, 420); const aus = () => { clearTimeout(u); removeEventListener('pointerup', aus); removeEventListener('pointercancel', aus); }; addEventListener('pointerup', aus); addEventListener('pointercancel', aus); };
+  };
   const kn = (t, f, c = '') => { const b = el('button', t, 'kn ' + c); b.onclick = f; return b; };
   function zeig(t = '', neu) {
     const zu = phase === 'zu', H = $('#heft'); $('#buehne').hidden = phase === 'ende'; $('#ende').hidden = phase !== 'ende';
@@ -35,7 +40,7 @@ WS.start((k, rest) => {
     $('#ein').textContent = zu ? 'Die Lösung kennst du schon. Mach die Gleichung schwieriger. Jeder Knopf wirkt auf beide Seiten, darum bleibt die Lösung gleich.' : phase === 'da' ? 'Das andere Kind sieht nur die letzte Zeile. Schaff es, sie wieder aufzulösen!' : phase === 'ende' ? 'Links wurde verknotet, rechts gelöst. Lies den rechten Weg von unten nach oben und vergleiche.' : 'Irgendwann war das nur „x ist eine Zahl“. Welcher Knoten wurde zuletzt gemacht? Den löst du zuerst.';
     if (phase === 'ende') return; H.innerHTML = `<h2>${zu ? 'So einfach fängt es an:' : 'Diese Gleichung hast du bekommen:'}</h2>` + zeilen(L, neu); $('#sagt').textContent = t;
     if (phase === 'da') { $('#ops').replaceChildren(); $('#mehr').replaceChildren(kn('Ich bin dran', () => { phase = 'auf'; zeig(); }, 'haupt')); return; }
-    const st = el('span', '', 'stp'), a = el('button', '−'), b = el('b', zahl), c = el('button', '+'); a.setAttribute('aria-label', 'Zahl kleiner'); c.setAttribute('aria-label', 'Zahl größer'); a.onclick = () => { zahl = Math.max(1, zahl - 1); zeig($('#sagt').textContent); }; c.onclick = () => { zahl = Math.min(zu ? 10 : 30, zahl + 1); zeig($('#sagt').textContent); }; st.append(el('span', 'Zahl'), a, b, c);
+    const st = el('span', '', 'stp'), a = el('button', '−'), b = el('b', zahl), c = el('button', '+'); a.setAttribute('aria-label', 'Zahl kleiner'); c.setAttribute('aria-label', 'Zahl größer'); halte(a, -1, zu); halte(c, 1, zu); st.append(el('span', 'Zahl'), a, b, c);
     const O = zu ? ['+', '−', '·'] : ['+', '−', '·', ':']; $('#ops').replaceChildren(st, ...O.map(o => kn(`${o} ${zahl}`, () => tu(o))), ...(k > 2 ? [kn('+ x', () => tu('+x')), kn('− x', () => tu('−x'))] : []));
     $('#mehr').replaceChildren(...(L.length > 1 ? [kn('Schritt zurück', () => { L.pop(); zeig(); })] : []), ...(zu ? [L.length > 1 ? kn('Weitergeben', () => { bau = L; L = [{ s: letzt() }]; zahl = 1; phase = 'da'; zeig(); }, 'haupt') : kn('Andere Zahl', start)] : L.length > 5 ? [kn('Zeig mir den Knoten', () => ende(false))] : []));
   }

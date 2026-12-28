@@ -38,6 +38,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #17222E;outline-offset:3p
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), K = 'om-unter-fehler', LUFT = ['#BEDEF0', '#CDC8E4', '#B2DEE0', '#F6D896'];
+const aus = /\/werkstatt\//.test(document.referrer); if (aus) $('#zur').textContent = 'Werkstatt';
 let S = {}; try { S = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { }
 const d = new Date(), heute = Math.floor((d - d.getTimezoneOffset() * 6e4) / 864e5), el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; if (t === 'button') e.type = 'button'; return e; };
 const misch = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -53,11 +54,11 @@ function passend() {
 }
 adr();
 function start() {
-  document.body.style.setProperty('--l', LUFT[k - 1]); $('#zur').href = `../#${k}-tag`; document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.setAttribute('aria-label', b.dataset.k + '. Klasse'); });
+  document.body.style.setProperty('--l', LUFT[k - 1]); $('#zur').href = aus ? `../werkstatt/#${k}` : `../#${k}-tag`; document.querySelectorAll('[data-k]').forEach(b => { b.setAttribute('aria-pressed', String(+b.dataset.k === k)); b.setAttribute('aria-label', b.dataset.k + '. Klasse'); });
   const F = window.FEHLER[k], N = F.L.length, P = fix ? [fix - 1] : passend(), i = P[(heute + extra) % P.length], [auf, Z, falsch, gut, un, danach, grund, ungrund] = F.L[i]; let vers = 0;
   $('h1').textContent = fix ? 'Fehler der Stunde' : extra ? 'Noch ein Fehler' : 'Fehler des Tages'; $('#auf').textContent = auf;
   const H = $('#heft'), R = $('#rechts'); H.replaceChildren(...Z.map((z, j) => { const b = el('button', z); b.onclick = () => zeile(j, b); return b; }));
-  R.replaceChildren(el('h2', `${F.wer} hat so gerechnet. In welcher Zeile steckt der Fehler?`)); const sag = el('p', 'Tippe sie im Heft an.'); sag.id = 'sag'; R.append(sag);
+  R.replaceChildren(el('h2', `${F.wer} hat so gerechnet. In welcher Zeile steckt der Fehler?`)); const sag = el('p', 'Tipp hier auf die falsche Zeile.'); sag.id = 'sag'; R.append(sag);
   function zeile(j, b) {
     if (j === falsch) return repar();
     vers++; sag.textContent = j < falsch ? 'Diese Zeile stimmt noch. Schau weiter unten.' : 'Hier rechnet er nur mit dem Fehler weiter. Der Fehler selbst steht weiter oben.'; if (vers > 1) sag.textContent += ' Rechne die Aufgabe einmal selbst und vergleiche Zeile für Zeile.';
@@ -71,7 +72,7 @@ function start() {
   }
   function fertig() {
     const L = S[k] = S[k] || []; if (!L.includes(i)) L.push(i); if (!extra) S.tag = { ...(S.tag || {}), [k]: heute }; S.z = { ...(S.z || {}), [k + '-' + (i + 1)]: heute }; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { }
-    const m = el('button', 'Noch ein Fehler', 'haupt'), z = el('a', 'Alle Klassen', 'k'), h = el('h2', grund); m.onclick = () => { if (fix) { fix = 0; history.replaceState(null, '', '#' + k); } extra++; start(); scrollTo(0, 0); }; m.hidden = P.length < 2 && !fix; m.style.display = m.hidden ? 'none' : ''; z.href = `../#${k}-tag`;
+    const m = el('button', 'Noch ein Fehler', 'haupt'), z = el('a', aus ? 'Zur Werkstatt' : 'Alle Klassen', 'k'), h = el('h2', grund); m.onclick = () => { if (fix) { fix = 0; history.replaceState(null, '', '#' + k); } extra++; start(); scrollTo(0, 0); }; m.hidden = P.length < 2 && !fix; m.style.display = m.hidden ? 'none' : ''; z.href = aus ? `../werkstatt/#${k}` : `../#${k}-tag`;
     R.replaceChildren(h, el('p', `Du hast in dieser Klasse ${L.length} von ${N} Rechnungen repariert.${fix ? '' : P.length < N ? ' Neue kommen dazu, sobald du mehr Stationen kennst.' : ' Morgen wartet die nächste.'}`), m, z); R.children[1].style.margin = '0 0 16px'; (m.hidden ? z : m).focus({ preventScroll: true });
   }
 }

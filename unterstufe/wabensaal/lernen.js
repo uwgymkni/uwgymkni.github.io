@@ -79,7 +79,7 @@ ST.push({t:'Der schiefe Rahmen',kurz:'Gleiche Latten, gleich viel Platz?',lf:'Vi
   const sl='M682 386C742 402 772 330 842 344S914 372 950 372';o+=X.w(sl,'f0 si','stroke-width="19" stroke-linecap="round"')+X.w(sl,'f0','stroke="#e8edf0" stroke-width="13" stroke-linecap="round"')+X.w(sl,'f0',`stroke="#eda01c" stroke-width="8" stroke-linecap="round" stroke-dasharray="30 12" stroke-dashoffset="${rd(-weg*7,1)}" opacity="${weg>.4?1:.25}"`);
   const g0=Y0+8,hh=weg*5.800;o+=X.r(944,84,130,g0-84,'fw','rx="12" opacity=".55"');if(hh>.5)o+=X.r(948,g0-hh,122,hh,'','rx="7" fill="#f2a922"')+X.r(948,g0-hh,122,Math.min(8,hh),'','rx="4" fill="#ffd468"');
   for(let i=1;i<=5;i++)o+=X.l(1050,g0-i*58,1072,g0-i*58,'si w2')+X.t(1042,g0-i*58+7,i*10,19,'ts','end');
-  o+=X.r(944,84,130,g0-84,'si','rx="12" fill="url(#glas)" stroke-width="4"')+X.t(1009,40,'ausgepresst',21,'ts')+X.t(1009,70,fest(weg)+' dm²',26);
+  o+=X.r(944,84,130,g0-84,'si','rx="12" fill="url(#glas)" stroke-width="4"')+X.t(1009,innerWidth<700?28:40,'ausgepresst',21,'ts')+X.t(1009,72,fest(weg)+' dm²',26);
   const f=s.w*PI/180;o+=R.o+X.t(472,Y0+58,'10 dm',23)+X.t(262,Y0+58,Math.round(s.w)+'°',24,'ta')+X.t((R.P[0]+R.E[0])/2-48*Math.sin(f),(R.P[1]+R.E[1])/2-34*Math.cos(f)+8,'5 dm',23);
   const dx=210*Math.cos(f),xm=s.zh<.5?472+dx/2:s.w>90?(262+dx/2+262+420+dx-151)/2:(262+dx+151+682+dx/2)/2;if(R.dy>70)o+=X.z(xm,Y0-R.dy/2+(s.w<30||s.w>150?18:9),fest(R.A)+' dm²',30);else o+=X.z(472,Y0-R.dy-44,fest(R.A)+' dm²',30);
   if(s.zm)[['Umfang','30 dm'],['Winkel',Math.round(s.w)+'°'],['Höhe',Z(honig(s.w)/10,1)+' dm'],['Fläche',fest(honig(s.w))+' dm²']].forEach(([n,w],i)=>o+=X.t(110+i*215,40,n,21,'ts')+X.t(110+i*215,74,w,30));
@@ -262,7 +262,7 @@ ST.push({t:'Die Punktemaschine',kurz:'Warum es bei Flächen 100 sein müssen',lf
  st:()=>({c:0,d:0,fu:0,auto:1,sp:0,m:0,g1:0,g2:0}),
  draw(s){const u=14,b=140,pr=(i)=>[572+(i%3)*166,226+Math.floor(i/3)*178],pl=i=>[44+(i%3)*152,226+Math.floor(i/3)*178];let o='';
   o+=X.r(22,54,478,372,'','fill="#ffffffc0"')+X.r(550,54,528,372,'','fill="#ffffffc0"')+X.t(38,42,'große Quadrate: dm²',25,'ta','start')+X.t(566,42,'kleine Quadrate: cm²',25,'ta','start');
-  o+=X.w('M546 240H508M508 240l13-10M508 240l13 10','f0 si w4 lc')+X.z(526,218,'100',21);
+  o+=X.w('M546 240H508M508 240l13-10M508 240l13 10','f0 si w4 lc')+X.z(526,218,s.raet?'?':'100',21);
   const n=Math.floor(s.c+1e-6),bl=Math.max(1,Math.ceil(n/100));for(let i=0;i<Math.min(bl,6);i++){const m=kl(n-i*100,0,100);let[x,y]=pr(i);const f=s.fu;if(f>0){const z=i==0?pl(Math.min(s.d,5)):pr(i-1);x+=(z[0]-x)*f;y+=(z[1]-y)*f}
    if(m<100)o+=X.r(x,y-b,b,b,'f0 ss w2 da');o+=zelle(x,y,m,u,i==0?1-f*.96:1);if(m==100)o+=X.r(x,y-b,b,b,'f0 si w2')}
   for(let i=0;i<s.d;i++){const[x,y]=pl(i);o+=`<g data-t="d" tabindex="0" role="button" aria-label="1 dm² zerlegen">${X.r(x,y-b,b,b,'si w2','fill="#f2a63a"')}${X.t(x+b/2,y-b/2+9,'1 dm²',25)}</g>`}
@@ -272,16 +272,16 @@ ST.push({t:'Die Punktemaschine',kurz:'Warum es bei Flächen 100 sein müssen',lf
   return o},
  tap(s,n,B){if(n!='d'||s.fu||!s.d||s.c+100>600)return;s.d--;s.c+=100;s.fu=1;s.auto=0;s.sp++;B.go({fu:0},650).then(()=>B.meld&&B.meld())},
  ui:s=>`<button class="btn" data-u="1">+1</button><button class="btn" data-u="10">+10</button><button class="btn" data-u="100">+100</button>${s.c>=100&&!s.auto?'<button class="btn gelb" data-u="zu">Zusammenlegen</button>':''}<button class="btn hell" data-u="0">${I.neu} Leeren</button>`,
- async tun(u,B,L){const s=B.s;if(s.lauf)return;s.lauf=1;if(u=='0')Object.assign(s,{c:0,d:0,fu:0,auto:1});else{if(u=='zu')s.auto=1;else if(s.d*100+s.c+ +u<=600)await B.go({c:Math.round(s.c)+ +u},u=='1'?60:u=='10'?260:520);while(s.auto&&s.c>=99.990&&s.d<6){await warte(200);await B.go({fu:1},720);s.fu=0;s.d++;s.c=Math.round(s.c)-100}}s.lauf=0;B.neu();L.ui();B.meld&&B.meld()},
+ async tun(u,B,L){const s=B.s;if(s.lauf)return;s.lauf=1;s.zehn=u=='0'?0:(s.zehn||0)+(u=='10'?1:u=='1'?.1:0);if(u=='0')Object.assign(s,{c:0,d:0,fu:0,auto:1});else{if(u=='zu')s.auto=1;else if(s.d*100+s.c+ +u<=600)await B.go({c:Math.round(s.c)+ +u},u=='1'?60:u=='10'?260:520);while(s.auto&&s.c>=99.990&&s.d<6){await warte(200);await B.go({fu:1},720);s.fu=0;s.d++;s.c=Math.round(s.c)-100}}s.lauf=0;B.neu();L.ui();B.meld&&B.meld()},
  kern:'Zehn in einer Reihe, zehn Reihen: Bei Flächen springt die Maschine erst bei 100 um.',
- schritte(l){const leer=B=>{B.halt();Object.assign(B.s,ST[4].st())},R={typ:'rate',q:'Wie viele Quadratzentimeter passen in einen Quadratdezimeter?',o:['10','100','1000'],r:1,vor:leer,nach:['10 cm sind 1 dm, das stimmt für Längen. Zehn Quadrate ergeben aber erst eine Reihe.','Genau. Zehn Reihen zu je zehn.','1000 wären es bei Würfeln: 10 · 10 · 10. Bei Quadraten sind es 10 · 10.']};
+ schritte(l){const leer=B=>{B.halt();Object.assign(B.s,ST[4].st(),{raet:0})},R={typ:'rate',q:'Wie viele Quadratzentimeter passen in einen Quadratdezimeter?',o:['10','100','1000'],r:1,vor:B=>{leer(B);B.s.raet=1;B.neu()},nach:['10 cm sind 1 dm, das stimmt für Längen. Zehn Quadrate ergeben aber erst eine Reihe.','Genau. Zehn Reihen zu je zehn.','1000 wären es bei Würfeln: 10 · 10 · 10. Bei Quadraten sind es 10 · 10.']};
   return l?[R,
    {typ:'frage',vor:leer,q:'Ich lege zehn. Ist der Quadratdezimeter voll?',a:'Nein, erst eine Reihe. Es braucht zehn davon.',go:async(B,L)=>{await L.S.tun('10',B,L);await warte(1200);await B.go({c:90},1600);await warte(500);await L.S.tun('10',B,L)}},
    {typ:'frage',vor:leer,q:'505 cm² liegen da. Sind das 5,5 dm² oder 5,05 dm²?',a:'5,05 dm². Fünf einzelne sind noch lange keine halbe Platte.',go:async(B,L)=>{B.s.komma=1;for(let i=0;i<5;i++)await L.S.tun('100',B,L);await B.go({c:5},400);L.B.neu()}},
    {typ:'frage',q:'Und wie viele cm² hat ein ganzer Quadratmeter?',a:'100 mal 100, also 10\u2009000.',go:async B=>{await B.go({m:1},600);await warte(500);await B.go({g1:1},1100);await warte(900);await B.go({g2:1},1700)}},
    {typ:'aufl',vor:leer}]
   :[R,
-   {typ:'auftrag',vor:leer,t:'Leg kleine Quadrate in das leere große. <b>Wann springt es um?</b>',ok:s=>s.d>=1,gut:'Bei 100. Zehn Stück waren erst die unterste Reihe.'},
+   {typ:'auftrag',vor:leer,t:'Leg <b>Zehnerreihen</b> in das leere große Quadrat und zähl mit. <b>Wann springt es um?</b>',ok:s=>s.d>=1&&(s.zehn>=10||s.d>1),gut:'Bei 100. Zehn Stück waren erst die unterste Reihe.'},
    {typ:'auftrag',vor:leer,t:'Leg so viele cm² hin, dass die Maschine <b>3 dm² und 40 cm²</b> zeigt.',tipp:'Drei volle Platten und noch vier Zehnerreihen.',loes:async(B,L)=>{while(B.s.lauf)await warte(60);leer(B);for(const u of['100','100','100','10','10','10','10'])await L.S.tun(u,B,L)},ok:s=>s.d==3&&Math.round(s.c)==40,gut:'340 cm². Drei Hunderter und 40 einzelne.'},
    {typ:'auftrag',t:'Und jetzt rückwärts: <b>Tipp auf eine dm²-Platte.</b>',ok:s=>s.sp>0,gut:'Sie zerfällt wieder in 100 kleine Quadrate. Größer oder kleiner ist dadurch nichts geworden.'},
    {typ:'wahl',vor(B){leer(B);Object.assign(B.s,{d:5,c:5})},q:'Auf der Bühne liegen 505 cm². Wie viele dm² sind das?',o:['5,5 dm²','5,05 dm²','50,5 dm²'],r:1,nach:['5,5 dm² wären fünf Platten und noch eine halbe. Hier liegen nur fünf kleine Quadrate dabei.','','So viele Platten liegen da nicht. Zähl nach.'],go:async B=>{B.s.komma=1;B.neu()},gut:'5,05 dm². Die Null hält den Platz für die Zehnerreihen frei.'},

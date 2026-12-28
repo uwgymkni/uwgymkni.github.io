@@ -18,7 +18,7 @@ async def main():
     # 1. Klasse merkt sich angesehene Seiten, der Rückweg stimmt
     await tuer(0).click(); await pg.wait_for_selector('.us-rail'); L=await pg.evaluate("[...document.querySelectorAll('.rail a.st')].map(a=>a.getAttribute('href'))"); assert len(L)>=170,len(L)
     for h in L[:3]: await pg.evaluate('h=>{location.hash=h}',h); await pg.wait_for_timeout(250)
-    assert len(await lies('om-1kl-gesehen'))==3; await pg.evaluate("document.querySelector('.us-rail a').click()"); await pg.wait_for_url('**/unterstufe/#1-tag'); assert f'3 von {len(L)}' in await tuer(0).inner_text(); await pg.locator('#heute').click(); await pg.wait_for_url('**/rechnen/'+L[2]); await pg.go_back()
+    assert len(await lies('om-1kl-gesehen'))==3; await pg.evaluate("document.querySelector('.us-rail a').click()"); await pg.wait_for_url('**/unterstufe/#1-tag'); assert f'0 von {len(L)}' in await tuer(0).inner_text(); await pg.locator('#heute').click(); await pg.wait_for_url('**/rechnen/'+L[2]); await pg.go_back()
     # Zählung wie im Modul: Stand setzen, Modul und Startseite vergleichen
     o=lambda n,k,x:{f'{a}.{i}':x for a in range(1,k+1) for i in range(1,n+1)}
     for k,seite,key,d,soll in [(2,'2-lernen','om-koloss-2-v2',{'st':o(2,3,{'e':1})},6),(2,'2-ueben','om-nachtschicht-2-v1',{'st':o(2,3,{'s':1}),'kp':{'1':1}},6),(3,'3-ueben','om-licht-3-v1',{'st':o(2,3,{'l':[1,1,0]})},12),(4,'4-ueben','om-bergwerk-4-v1',{'st':o(2,3,{'l':[1,0,0]})},6)]:

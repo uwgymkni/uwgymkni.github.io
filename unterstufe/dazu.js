@@ -3,7 +3,7 @@
    Ob es jede Adresse gibt, prüft quellen/methoden_test.py */
 (() => {
   'use strict';
-  const NAME = { immer: 'Immer, manchmal, nie', eins: 'Eins ändert sich', blick: 'Blickschule', namenlos: 'Diagramm ohne Namen', punkte: 'Punktemaschine', labyrinth: 'Labyrinth', gitter: 'Punktgitter', foto: 'Foto-Aufgabe', knoten: 'Selbst verknoten', messer: 'Mit dem Messer', wabe: 'Der Wabensaal' };
+  const NAME = { immer: 'Immer, manchmal, nie', eins: 'Eins ändert sich', blick: 'Blickschule', namenlos: 'Diagramm ohne Namen', punkte: 'Punktemaschine', labyrinth: 'Labyrinth', gitter: 'Punktgitter', foto: 'Foto-Aufgabe', knoten: 'Selbst verknoten', messer: 'Schneiden und Legen', wabe: 'Warum gleich groß?' };
   const DAZU = window.DAZU = {
     1: { 'rz-a1': 'immer', 'rz-b1': 'eins', 'rz-k4': 'eins', 'geo-p1': 'blick', 'geo-k1': 'immer blick', 'br-d1': 'blick messer:', 'br-d2': 'eins', 'br-d6': 'immer', 'dz-d2': 'punkte blick', 'rd-r5': 'immer eins', 'rd-r9': 'eins', 'st-s2': 'namenlos', 'va-v1': 'immer', 'fi-j1': 'gitter:', 'fi-j3': 'immer blick', 'fi-j4': 'punkte', 'fi-j5': 'immer eins labyrinth: foto:', 'ko-k4': 'blick', 'ko-k6': 'punkte' },
     2: { '1.3': 'immer punkte', '1.6': 'immer eins', '2.1': 'immer', '2.2': 'eins', '3.2': 'immer', '3.3': 'blick', '4.3': 'blick labyrinth:w', '5.3': 'eins', '6.1': 'immer', '6.2': 'immer', '7.2': 'knoten: eins', '8.2': 'namenlos', '8.3': 'blick', '9.1': 'blick gitter:', '9.2': 'messer:1', '9.3': 'messer:2 immer eins blick', '9.4': 'messer:3 foto:', '10.1': 'eins blick', '10.3': 'immer', '11.1': 'immer', '11.3': 'namenlos' },

@@ -37,7 +37,7 @@ WS.start((k, rest) => {
     function fertig() {
       $('#sagt b').innerHTML = v(q.w(...p2), q); D = WS.lies(S); const L = new Set(D[k] || []); L.add(n); D[k] = [...L]; try { localStorage.setItem(S, JSON.stringify(D)); } catch (e) { }
       const h = el('h2', 'Du weißt jetzt, wie er denkt. Hilf ihm mit einem Satz.'), t = el('p', 'Sag ihn laut oder schreib ihn auf. Schau erst dann nach.'), a = el('button', 'Nachschauen'), w = el('button', 'Nächster Gedanke', 'haupt'), s = el('p', ''); s.id = 'tipp';
-      a.onclick = () => { a.remove(); s.innerHTML = `${q.s} Richtig wäre <b>${v(q.r(...p2), q)}</b>.`; }; w.onclick = () => { if (zahl === null) { zahl = heute; history.replaceState(null, '', '#' + k); } zahl++; neu(); scrollTo(0, 0); }; re.replaceChildren(h, t, a, w, s, el('p', `<br>Du hast in dieser Klasse ${L.size} von ${G.L.length} Gedanken gefunden.`)); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true });
+      a.onclick = () => { a.remove(); s.innerHTML = `${q.s} Richtig wäre <b>${v(q.r(...p2), q)}</b>.`; }; w.onclick = () => { if (zahl === null) { zahl = heute; history.replaceState(null, '', '#' + k); } zahl++; neu(); scrollTo(0, 0); }; re.replaceChildren(h, t, a, w, s, el('p', `<br>Du hast in dieser Klasse ${L.size} von ${G.L.length} Gedanken gefunden.${pass().length < G.L.length ? ` Zu dem, was du schon gelernt hast, gibt es ${pass().length}. Mit jeder neuen Station kommen welche dazu.` : ''}`)); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true });
     }
   }
   neu();

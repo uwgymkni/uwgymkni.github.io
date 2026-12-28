@@ -24,9 +24,9 @@ async def main():
         await hin(g,q); await g.wait_for_timeout(30); assert not await g.locator('[data-tp]').count(),('fragt zweimal',q)
       # Am Schluss steht der eigene Tipp noch einmal da
       q='1-1'; await hin(g,q); await g.evaluate("()=>bu.sc.miss.forEach(m=>{m[1]=()=>true})")
-      for _ in range(8):
+      for _ in range(16):
         if await g.locator('.us-rb').count(): break
-        await g.evaluate("()=>bu.commit()"); await g.wait_for_timeout(1400 if m==2 else 60)
+        await g.evaluate("()=>{const b=document.querySelector('[data-wt]');b?b.click():bu.commit()}"); await g.wait_for_timeout(1400 if m==2 else 60)
       falsch=R['1.1'][1][(R['1.1'][2]+1)%3].rstrip('.'); assert falsch in (await g.locator('.us-rb').inner_text()).replace('\u00a0',' '),(m,await g.locator('.us-rb').inner_text())
       await c.close()
     # Vorführen: abstimmen, reden lassen, noch einmal, auflösen

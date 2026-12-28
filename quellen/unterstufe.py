@@ -31,6 +31,8 @@ FLICKEN={
   ('Pythagoras: Hypotenuse',"figD(Z(a*v),Z(b*v),'?')","figD(Z(a*v),Z(b*v),'?',a,b)"),('Pythagoras: Kathete',"figD(q?a:'?',q?'?':b,c)","figD(q?a:'?',q?'?':b,c,a,b)")],
  '4-lernen':[('8.4: Antwort steht beim Raten nicht im Bild','out:s=>`<span class="gf" style="margin-left:26%">${T(lin(s.k,s.d))}</span>`,\n vor:[[\'Wie sieht man der Formel an, dass die Kerze','out:(s,A)=>`<span class="gf" style="margin-left:26%">${A&&A.deck?\'y = ?\':T(lin(s.k,s.d))}</span>`,\n vor:[[\'Wie sieht man der Formel an, dass die Kerze'),
   ('4.3: Zerlegung bleibt beim Raten verdeckt',"'4.3':{w:['i'],s:()","'4.3':{w:['i'],d:[[140,285,740,330]],s:()")]}
+from durchgang import MEHR   # Befunde vom 28.12.2026
+for k,v in MEHR.items(): FLICKEN.setdefault(k,[]).extend(v)
 ziel,quelle=sys.argv[1:3]
 assert re.fullmatch(r'[2-4]-(lernen|ueben)',ziel),'Ziel: 2-lernen, 2-ueben, 3-lernen, 3-ueben, 4-lernen oder 4-ueben'
 s=open(quelle,encoding='utf8').read().replace(ZEILE,'')

@@ -48,7 +48,7 @@ WS.start((k, rest) => {
     const auf = () => {
       if (nr >= M.A.length) return ende(); A = M.A[nr++]; setz(A.st); un.innerHTML = ''; TASTE = null; sperr(false);
       if (A.d) return sprich(m, A.d, '', [['Tipp', () => sprich(m, `${A ? A.d : ''}<span>${A ? A.tipp : ''}</span>`)]]);
-      if (!/legen/.test(A.q)) sperr(true); frage(m, un, A, g => { A = null; sprich(m, g, 'ja', [[nr < M.A.length ? 'Weiter' : 'Fertig', auf]]); });
+      if (!/legen/.test(A.q)) sperr(true); frage(m, un, A, g => { A = null; sperr(false); sprich(m, g, 'ja', [[nr < M.A.length ? 'Weiter' : 'Fertig', auf]]); });
     };
     const ende = () => { A = null; frei = true; un.innerHTML = ''; setz(); sperr(false); const w = (j + 1) % L.length; sprich(m, '<b>Geschafft.</b> Die Maschine gehört jetzt dir. Leg, was du willst.', 'ja', [w ? ['Nächste Maschine', () => { j = w; zeig(); }] : ['Noch einmal von vorne', () => { j = 0; zeig(); }]]); };
     auf();
