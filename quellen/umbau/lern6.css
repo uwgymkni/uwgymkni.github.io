@@ -1,0 +1,60 @@
+/* 6. Klasse, Lernkapitel (28.12.2026, p6g.py): sichtbare Reglergriffe, runde Kreise bei einer Antwort, Rundgang weicht aus */
+.scn input[type=range]::-webkit-slider-thumb,.stage input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border:3px solid var(--st-bg);border-radius:50%;background:var(--st-solid);box-shadow:0 0 0 2px var(--st-solid),0 3px 10px rgba(0,0,0,.4)}
+.scn input[type=range]::-moz-range-thumb,.stage input[type=range]::-moz-range-thumb{width:24px;height:24px;border:3px solid var(--st-bg);border-radius:50%;background:var(--st-solid);box-shadow:0 0 0 2px var(--st-solid),0 3px 10px rgba(0,0,0,.4)}
+.scn input[type=range]::-moz-range-track{height:6px;border-radius:4px;background:color-mix(in srgb,var(--st-ink) 24%,transparent)}
+.scn input[type=range]::-moz-range-progress{height:6px;border-radius:4px;background:var(--st-cyan)}
+.scn input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 2px var(--st-solid),0 0 0 7px color-mix(in srgb,var(--st-cyan) 55%,transparent)}
+.exc.eins .chk .bx{border-radius:50%}
+.exc.eins .chk[aria-pressed="true"] .bx::after{left:50%;top:50%;width:8px;height:8px;border:0;border-radius:50%;background:var(--panel);transform:translate(-50%,-50%)}
+.predict.in-scn.mitq>.q{display:block;margin:0 0 12px;font:500 1.04rem/1.4 var(--ui);color:var(--st-ink)}
+.tu-bar.oben{bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))}
+/* Schritte ohne Auftrag: „Erklär mir das“ lag unter den Schrittpunkten */
+body.stu .page.scenic .sp.scene:not(:has(>.az)){padding-top:58px}
+/* Textkästen stehen neben dem Bild und verdecken keine Punkte mehr */
+.fov.fneb{position:static;max-width:none;pointer-events:auto;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--st-fill)}
+.stage.dark .fov.fneb{background:var(--st-fill);border-color:var(--st-hair);box-shadow:none;color:var(--st-ink)}
+.fov.fneb:empty{display:none}
+@media (max-width:900px),(orientation:portrait){
+  .scn .vwrap.v3wrap{display:flex;flex-direction:column}
+  .scn .vwrap.v3wrap>svg{order:2;flex:1 1 auto;min-height:260px}
+  .scn .vwrap.v3wrap>.fov{position:static;max-width:none;margin:5px 0;box-shadow:none}
+  .scn .vwrap.v3wrap>.fov.tl,.scn .vwrap.v3wrap>.fov.tr{order:1}.scn .vwrap.v3wrap>.fov.bl,.scn .vwrap.v3wrap>.fov.br{order:3}
+  .scn .vwrap.v3wrap>.v3hint{display:none}
+}
+/* Engere Fassung, bevor eine Szene höher wird als der Bildschirm */
+.scn.auto.eng{row-gap:8px;padding-top:16px;padding-bottom:12px}
+.scn.auto.eng .scn-q{font-size:calc(1.5rem * var(--st-q-scale))}
+.scn.auto.eng .scn-s{margin-top:3px;font-size:1rem}
+.scn.auto.eng .scn-main{gap:8px}
+.scn.auto.eng .scn-main.split{row-gap:7px}
+.scn.auto.eng .exc{padding:10px 12px;margin:0}
+.scn.auto.eng .exc .q{margin:0 0 6px}
+.scn.auto.eng .chk{padding-top:7px;padding-bottom:7px;margin:4px 0}
+.scn.auto.eng .lcd{padding:4px 12px}
+.scn.auto.eng .lcd>*{padding-top:5px;padding-bottom:5px}
+.scn.auto.eng .fov.fneb{padding:8px 12px}
+.scn.auto.eng .fsub{font-size:.88rem;line-height:1.38}
+.scn.auto.eng .btn{min-height:44px}
+.scn.auto.eng .toolbar{gap:8px}
+.scn.auto.eng .scn-main.split .scn-tb{padding-top:7px}
+.scn.auto.eng .scn-main .scn-stage>.toolbar{padding-top:7px}
+.scn.auto.eng .rng input[type=range],.scn.auto.eng input[type=range]{height:36px}
+.scn.auto.eng .scn-top{min-height:40px}
+.scn.auto.eng>.xplain.in-scn{top:10px}
+.scn.auto.eng .scn-tb .rng{flex:1 1 100%}
+.scn.auto.eng .exc .fb:empty{display:none}
+.scn.auto.eng .opts:not(.duo2)>.gopt svg,.scn.auto.eng .sorter .mini svg{max-height:96px}
+.scn.auto.tall .vwrap.v3wrap>svg{height:min(56vh,calc(var(--sh) - 120px))!important;max-height:none}
+.scn.auto .vgrid2>.stage svg.plot,.scn.auto .vgrid2>.stage svg.v3{max-height:calc(var(--sh) - 100px)}
+/* Zuerst tippen, dann schauen: Werte und Knöpfe, die die Antwort zeigen, kommen erst nach dem Tipp. Danach bleibt nur die eigene und die richtige Antwort stehen */
+body.stu:not(.touring) .scn-main.haspr:has(.predict.mitq .res[hidden]) :is(.fneb,.scn-tb),body.stu:not(.touring) .scn-main.haspr:has(.predict.mitq .res[hidden])>:is(.scn-side:not(.predict),.block){display:none}
+.predict.in-scn:has(.res:not([hidden])) .opt:not([aria-pressed="true"]):not(.ok){display:none}
+/* Schild „ziehen“ auch auf heller Bühne lesbar */
+.scn .ghint rect{fill:var(--st-solid)!important}.scn .plot .ghint text,.scn .ghint text{fill:var(--st-bg)!important}.scn .ghint path{stroke:var(--st-bg)!important}
+/* Regie: schmale Leiste in der Fußzeile, der offene Hinweis steht darüber */
+.rg6{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;max-width:calc(100vw - 24px);font:500 15px/1.4 var(--ui);color:var(--ink)}
+.rg6>div{display:flex;align-items:center;gap:4px;width:max-content;margin:0 auto;padding:4px 4px 4px 14px;border-radius:26px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 8px 26px -12px rgba(0,0,0,.5)}.rg6 b{margin-right:6px}
+.rg6 button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);font:650 16px/1 var(--ui);cursor:pointer}.rg6 button[aria-expanded=true]{background:var(--ink);color:var(--panel)}.rg6 .x{font-size:24px;font-weight:400;color:var(--ink-2)}
+.rg6-t{width:min(430px,calc(100vw - 24px));margin:0 auto 8px;padding:12px 16px;border-radius:14px;background:var(--panel);border:1.5px solid var(--line);box-shadow:0 14px 40px -14px rgba(0,0,0,.55)}
+@media (max-width:900px){.rg6{bottom:calc(96px + env(safe-area-inset-bottom,0px))}}
+@media print{.rg6{display:none}}
