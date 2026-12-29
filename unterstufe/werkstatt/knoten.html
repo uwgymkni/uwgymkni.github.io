@@ -9,10 +9,10 @@
 <style>
 .zwei{align-items:start}#heft{padding:var(--k) 26px;min-height:calc(var(--k)*8)}#heft h2{font-size:18px;font-weight:600;margin:0;line-height:var(--k)}
 .z{display:grid;grid-template-columns:minmax(0,1fr) 3.1em;align-items:center;gap:8px;min-height:calc(var(--k)*1.5);font-size:clamp(22px,2.6vw,30px);font-weight:600}.z i{font-style:normal;font-size:.72em;color:#176B43;white-space:nowrap}.z:last-of-type{font-weight:700}.z.neu{animation:rein .35s both cubic-bezier(.2,.9,.25,1)}@keyframes rein{from{opacity:0;transform:translateY(-8px)}}
-.g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.35em}.g span:first-child{text-align:right}
+.g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:.35em}.g span{white-space:nowrap}.g span:first-child{text-align:right}
 #ops{display:flex;flex-wrap:wrap;gap:10px}#ops .kn{min-width:86px}#sagt{min-height:56px;margin-top:16px;font-weight:600}
 #wege{display:grid;grid-template-columns:1fr 1fr;gap:14px}#wege .heft{padding:20px 16px}#wege .z{min-height:46px;font-size:clamp(17px,2vw,24px)}
-@media (max-width:780px){#wege .z{font-size:17px;gap:6px}#wege .heft{padding:14px 10px}}
+@media (max-width:780px){#wege .z{font-size:17px;gap:6px}#wege{grid-template-columns:1fr}#wege .heft{padding:14px 10px}}
 @media (prefers-reduced-motion:reduce){.z.neu{animation:none}}
 </style>
 </head>
@@ -42,7 +42,7 @@ WS.start((k, rest) => {
     if (phase === 'da') { $('#ops').replaceChildren(); $('#mehr').replaceChildren(kn('Ich bin dran', () => { phase = 'auf'; zeig(); }, 'haupt')); return; }
     const st = el('span', '', 'stp'), a = el('button', '−'), b = el('b', zahl), c = el('button', '+'); a.setAttribute('aria-label', 'Zahl kleiner'); c.setAttribute('aria-label', 'Zahl größer'); halte(a, -1, zu); halte(c, 1, zu); st.append(el('span', 'Zahl'), a, b, c);
     const O = zu ? ['+', '−', '·'] : ['+', '−', '·', ':']; $('#ops').replaceChildren(st, ...O.map(o => kn(`${o} ${zahl}`, () => tu(o))), ...(k > 2 ? [kn('+ x', () => tu('+x')), kn('− x', () => tu('−x'))] : []));
-    $('#mehr').replaceChildren(...(L.length > 1 ? [kn('Schritt zurück', () => { L.pop(); zeig(); })] : []), ...(zu ? [L.length > 1 ? kn('Weitergeben', () => { bau = L; L = [{ s: letzt() }]; zahl = 1; phase = 'da'; zeig(); }, 'haupt') : kn('Andere Zahl', start)] : L.length > 5 ? [kn('Zeig mir den Knoten', () => ende(false))] : []));
+    $('#mehr').replaceChildren(...(L.length > 1 ? [kn('Schritt zurück', () => { L.pop(); zeig(); })] : []), ...(zu ? [L.length > 1 && geloest(letzt()) ? el('span', 'So ist es schon gelöst. Mach noch einen Knoten.') : L.length > 1 ? kn('Weitergeben', () => { bau = L; L = [{ s: letzt() }]; zahl = 1; phase = 'da'; zeig(); }, 'haupt') : kn('Andere Zahl', start)] : L.length > 5 ? [kn('Zeig mir den Knoten', () => ende(false))] : []));
   }
   function tu(o) {
     const zu = phase === 'zu', n = T[o](letzt(), zahl), x = o.length > 1, name = x ? o[0] + ' x' : `${o} ${zahl}`;

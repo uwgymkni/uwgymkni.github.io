@@ -31,13 +31,13 @@ window.MESSER = (() => {
   /* Aufgaben. art k: b Bleche (6 mal 4 Kästchen) für n Kinder. art r: Rechteck, q: Quadrat */
   const AUF = [
     { k: 1, art: 'k', b: 1, n: 4, min: 2, t: 'Ein Blech Kuchen für vier Kinder', w: 'Teilt gerecht. Müssen alle Stücke gleich aussehen?', tip: 'Schneide zuerst in die Hälfte. Jede Hälfte dann noch einmal.' },
-    { k: 1, art: 'k', b: 3, n: 4, min: 3, t: 'Drei Bleche für vier Kinder', w: 'Jedes Kind soll gleich viel bekommen.', tip: 'Zwei Bleche halbieren. Dann hat jedes Kind schon die Hälfte. Und das dritte?' },
+    { k: 1, art: 'k', b: 3, n: 4, min: 2, t: 'Drei Bleche für vier Kinder', w: 'Jedes Kind soll gleich viel bekommen.', tip: 'Zwei Bleche halbieren. Dann hat jedes Kind schon die Hälfte. Und das dritte?' },
     { k: 1, art: 'k', b: 2, n: 3, min: 2, t: 'Zwei Bleche für drei Kinder', w: 'Wie viel vom Blech bekommt jedes?', tip: 'Ein Kind bekommt weniger als ein ganzes Blech. Schneide von jedem Blech gleich viel weg.' },
     { k: 2, art: 'r', P: [[2, 7], [9, 7], [12, 2], [5, 2]], t: 'Parallelogramm', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Schneide von einer oberen Ecke gerade hinunter und schieb das Dreieck auf die andere Seite.' },
     { k: 2, art: 'r', P: [[2, 8], [12, 8], [6, 2]], t: 'Dreieck', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Schneide auf halber Höhe quer durch. Das kleine Dreieck oben noch einmal teilen.' },
     { k: 2, art: 'r', P: [[2, 7], [12, 7], [9, 3], [4, 3]], t: 'Trapez', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Schneide links und rechts von der Mitte der schrägen Seite gerade hinunter. Dreh die kleinen Dreiecke nach oben.' },
     { k: 2, art: 'r', P: [[2, 5], [5, 2], [11, 5], [5, 8]], t: 'Deltoid', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Schneide entlang der langen Diagonale. Dann hast du zwei Dreiecke.' },
-    { k: 2, art: 'k', b: 5, n: 6, min: 5, t: 'Fünf Bleche für sechs Kinder', w: 'Mit wie wenigen Schnitten geht es?', tip: 'Schneide von jedem Blech ein Sechstel ab. Wer bekommt die fünf Sechstel?' },
+    { k: 2, art: 'k', b: 5, n: 6, min: 3, t: 'Fünf Bleche für sechs Kinder', w: 'Mit wie wenigen Schnitten geht es?', tip: 'Schneide von jedem Blech ein Sechstel ab. Wer bekommt die fünf Sechstel?' },
     { k: 3, art: 'r', P: [[2, 5], [7, 2], [12, 5], [7, 8]], t: 'Raute', w: 'Mach ein Rechteck daraus. Es gibt mehrere Wege.', tip: 'Schneide entlang beider Diagonalen. Vier gleiche Dreiecke.' },
     { k: 3, art: 'r', P: [[2, 8], [8, 8], [8, 5], [5, 2], [2, 5]], t: 'Haus mit Giebel', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Schneide zuerst das Dach ab. Aus dem Dach wird ein flaches Rechteck, so breit wie das Haus.' },
     { k: 3, art: 'r', P: [[2, 7], [13, 7], [8, 3], [5, 3]], t: 'Schiefes Trapez', w: 'Mach ein Rechteck daraus. Kein Stück darf übrig bleiben.', tip: 'Nimm bei beiden schrägen Seiten die Mitte und schneide gerade hinunter.' },

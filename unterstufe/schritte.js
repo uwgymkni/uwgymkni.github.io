@@ -14,7 +14,7 @@
 .us-weg{display:none!important}
 #us-leiste{display:none;position:fixed;left:0;right:0;bottom:0;z-index:50;align-items:center;gap:10px;padding:8px max(14px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:var(--panel);border-top:1px solid var(--line);color:var(--ink)}
 body.us-s #us-leiste{display:flex}
-#us-leiste .btn,.us-form{min-height:50px;justify-content:center;margin:0}#us-leiste .prim{min-width:130px}#us-leiste a.btn{text-decoration:none}
+#us-leiste>:first-child{margin-right:auto!important}#us-leiste .btn,.us-form{min-height:50px;justify-content:center;margin:0}#us-leiste .prim{min-width:130px}#us-leiste a.btn{text-decoration:none}
 #us-punkte{flex:1;display:flex;justify-content:center;gap:2px;min-width:0}#us-punkte button{border:0;background:none;padding:0;min-width:24px;flex:0 1 40px;height:44px;display:grid;place-items:center;cursor:pointer}
 #us-punkte i{width:14px;height:14px;border-radius:7px;background:none;border:2.5px solid var(--ink-2);transition:width .2s}#us-punkte .w i{background:var(--ink-2)}#us-punkte .ok i{background:#1F8A5B;border-color:#1F8A5B}#us-punkte [aria-current=step] i{width:26px;border-color:var(--ink)}
 body.us-s main{padding-bottom:80px!important}body.us-s .page>.pager,body.us-s .us-e,body.us-s #recht-link,body.us-s .sheet.lehrer,body.us-s #fsOff,body.us-s #fsOn{display:none!important}
@@ -28,7 +28,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
 #us-mehr{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom));z-index:49;padding:8px 18px;border-radius:20px;background:var(--ink);color:var(--panel);font:600 16px var(--ff);pointer-events:none}#us-mehr[hidden],body:not(.us-s) #us-mehr,body.us-t #us-mehr{display:none}
 #us-tasten{display:none;position:fixed;left:0;right:0;bottom:0;z-index:70;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--panel);border-top:1px solid var(--line);touch-action:manipulation}body.us-t #us-tasten{display:flex}
 #us-tasten button{flex:0 1 66px;min-width:44px;height:52px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:600 23px var(--ff);-webkit-user-select:none;user-select:none}#us-tasten .fertig{flex-basis:110px;background:#1F8A5B;border-color:#1F8A5B;color:#fff;font-size:19px}
-@media (max-width:620px){#us-leiste.us-voll{flex-wrap:wrap}#us-leiste.us-voll #us-punkte{display:none}#us-leiste.us-voll .btn{flex:1 1 auto;white-space:nowrap}#us-tasten button{flex-basis:46px}#us-leiste .btn{padding:0 12px}#us-leiste .prim{min-width:0}#us-punkte button{min-width:14px}.us-form{font-size:15px}}
+@media (max-width:620px){#us-leiste.us-voll{flex-wrap:wrap}#us-leiste.us-voll #us-punkte{display:none}#us-leiste.us-voll .btn{flex:1 1 auto;white-space:nowrap}#us-tasten button{flex-basis:46px}#us-leiste .btn{padding:0 12px}#us-leiste .prim{min-width:0}#us-punkte button{min-width:14px}.us-form{font-size:15px}.fsbar .us-form{display:none!important}}
 @media print{#us-leiste,#us-tasten{display:none!important}}` }));
 
   /* ---------- Schritte ---------- */
@@ -37,7 +37,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
   const mehr = neu('div', '', 'Unten geht es weiter ↓'); mehr.id = 'us-mehr'; mehr.hidden = true; body.append(mehr); addEventListener('scroll', () => { if (scrollY > 30) mehr.hidden = true; }, { passive: true }); /* Wer schon arbeitet, braucht den Hinweis nicht mehr. Er lag sonst auf der Rückmeldung */ body.addEventListener('pointerdown', e => { if (!e.target.closest('#us-leiste')) mehr.hidden = true; }, true);
   const next = () => W.OM.pages[W.OM.pages.findIndex(d => d.id === seite.id) + 1], hoehe = () => innerHeight - $('.fsbar').offsetHeight - leiste.offsetHeight - 24;
   const sicht = e => !e.classList.contains('us-weg') && getComputedStyle(e).display !== 'none';
-  const alles = p => { p.classList.remove('us-quer', 'us-eng', 'us-seite'); p.style.zoom = p.style.maxWidth = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = e.style.marginInline = ''; delete e.dataset.usB; }); $$('.us-weg', p).forEach(e => e.classList.remove('us-weg')); };
+  const alles = p => { p.classList.remove('us-quer', 'us-eng', 'us-seite'); p.style.zoom = p.style.maxWidth = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = e.style.marginInline = e.style.width = ''; delete e.dataset.usB; }); $$('.us-weg', p).forEach(e => e.classList.remove('us-weg')); };
   /* Bilder zum Anfassen: Safari rechnet den Finger in verkleinerten Seiten falsch um, und 1:1 stimmt dann nicht. Hier wird nur das Bild schmäler, nie die Seite */
   const KLEIN = .9, greif = p => $$('svg', p).filter(e => e.getClientRects().length && (e._gr = e._gr || e.matches('.sheet') || [e, ...$$('*', e)].some(x => { const c = getComputedStyle(x); return c.touchAction === 'none' || /grab|move|resize|crosshair/.test(c.cursor); })));
   const hoch = p => { const a = $$(':scope>*', p).filter(sicht); return a.length ? a.at(-1).getBoundingClientRect().bottom - a[0].getBoundingClientRect().top : 0; };
@@ -47,8 +47,9 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
     for (const e of p.children) {
       if (e.matches('.kicker,.pager,h1,.lead,.us-rate,.us-nach,.sheet.lehrer,script')) continue;
       if (e.matches('.rk-nav')) { reihe = [...kopf, e]; kopf = []; G.push(reihe); continue; }
-      if (reihe && e.matches('.panel,.rk-weiter')) { reihe.push(e); if (e.matches('.rk-weiter')) reihe = null; continue; }
+      if (reihe && (e.matches('.panel,.rk-weiter') || !e.className)) { reihe.push(e); if (e.matches('.rk-weiter')) reihe = null; continue; }
       if (!sicht(e)) { (G.at(-1) || kopf).push(e); continue; }
+      if (e.matches('.seg')) { kopf.push(e); continue; } /* Umschalter bleiben bei dem, was sie umschalten */
       const h = e.offsetHeight; if (h < 70 && !e.matches('.sheet') && !e.querySelector('button,input')) { kopf.push(e); continue; }
       if (h < 80 && G.length && e.matches('.sheet')) { G.at(-1).push(e); continue; }
       const l = G.at(-1); if (l && !kopf.length && l.every(x => x.matches('.merk')) && e.matches('.merk') && l.reduce((a, x) => a + x.offsetHeight + 12, h) < H) { l.push(e); continue; }
@@ -67,7 +68,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
     let i = K.findIndex(e => e.offsetHeight > 110 || e.querySelector('button,input')); if (i < 0) return null;
     const k = K.slice(0, i); h0 += k.reduce((a, e) => a + e.offsetHeight + 12, 0); const T = [[]]; let h = h0;
     if (!K.slice(i).every(e => e.matches('.panel,.stage,.rf,.tafel,.merk,.tips,.block,.rk-nav,.rk-weiter,.fb,p') || e.offsetHeight < 110 || e.closest('.wsp') || e.querySelector('.tafel,.rf,.fb'))) return null;
-    for (const e of K.slice(i)) { const x = e.offsetHeight + 12, f = /^H\d$/.test(e.tagName) && e.nextElementSibling; if (T.at(-1).length && (f ? h + x + f.offsetHeight > max : h + x > max && x > 110 && !/^H\d$/.test((T.at(-1).at(-1) || {}).tagName))) { T.push([]); h = h0; } T.at(-1).push(e); h += x; }
+    for (const e of K.slice(i)) { const x = e.offsetHeight + 12, f = /^H\d$/.test(e.tagName) && e.nextElementSibling; if (T.at(-1).length && !T.at(-1).every(t => t.matches('.seg')) && (f ? h + x + f.offsetHeight > max : h + x > max && x > 110 && !/^H\d$/.test((T.at(-1).at(-1) || {}).tagName))) { T.push([]); h = h0; } T.at(-1).push(e); h += x; }
     return T.length > 1 ? Object.assign(T.map(t => new Set([...k, ...t])), { wo }) : null;
   }
   /* Reicht das nicht, werden am breiten Schirm zuerst Überschrift und Abstände enger, dann rücken die Knöpfe neben das Bild */
@@ -78,7 +79,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
     p.classList.remove('us-seite'); p.style.maxWidth = b; p.style.zoom = z; B.forEach(([e, w]) => { e.style.maxWidth = w; }); return u;
   }
   function passt1() {
-    const p = seite, H = hoehe(); let best = [1e9, 1100]; p.classList.remove('us-quer', 'us-eng', 'us-seite'); p.style.zoom = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = ''; });
+    const p = seite, H = hoehe(); let best = [1e9, 1100]; p.classList.remove('us-quer', 'us-eng', 'us-seite'); p.style.zoom = p.style.marginTop = ''; $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = e.style.width = ''; });
     const M = [1100, 940, 800, 680].filter(m => m < innerWidth + 100); for (const m of M.length ? M : [innerWidth]) { p.style.maxWidth = m + 'px'; const h = hoch(p); if (h < best[0] - 8) best = [h, m]; if (h <= H) break; }
     p.style.maxWidth = best[1] + 'px'; if (best[0] <= H) { p.style.marginTop = Math.min(48, (H - best[0]) / 3) + 'px'; return 0; }
     const G = greif(p); if (!G.length) { p.style.zoom = Math.max(KLEIN, H / best[0] - .005); return best[0] * KLEIN - H; }
@@ -90,7 +91,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
       if (blatt() > 8) { p.classList.add('us-eng'); $$('[data-us-b]', p).forEach(e => { e.style.maxWidth = ''; }); blatt(); }
       return hoch(p) - H; }
     const B = [...new Set(G.map(e => e.closest('.sheetwrap') || e))].filter(e => !e.matches('.real')).map(e => [e, e.offsetWidth || e.getBoundingClientRect().width]);
-    for (const q of [.92, .85, .78, .7, .62, .55]) { B.forEach(([e, w]) => { e.dataset.usB = ''; e.style.maxWidth = Math.max(300, w * q) + 'px'; e.style.marginInline = 'auto'; }); if (hoch(p) <= H) break; }
+    for (const q of innerWidth < innerHeight ? [.92, .85, .78, .7] : [.92, .85, .78, .7, .62, .55]) { B.forEach(([e, w]) => { e.dataset.usB = ''; e.style.maxWidth = Math.max(300, w * q) + 'px'; e.style.marginInline = 'auto'; if (e.matches('.sheetwrap')) e.style.width = '100%'; }); if (hoch(p) <= H) break; }
     return hoch(p) - H;
   }
   function geh(i, still) {
@@ -114,6 +115,7 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
       const t = zu(st) ? training() : -1, i = t < 0 ? 0 : t; ueb.textContent = !zu(st) ? 'Jetzt genau das üben' : t < 0 ? 'Üben (mit Zauberwort)' : 'Noch eine Runde Training'; if (t >= 0 && i !== n) { ueb.href = '#' + seite.id; ueb.onclick = e => { e.preventDefault(); geh(i); }; } else { ueb.href = '/zahlenwald/#ue-' + st; ueb.onclick = null; if (t >= 0) ueb.textContent = 'Üben (mit Zauberwort)'; }
     } wst.textContent = letzt && W.omDazu ? W.omDazu.text(1, seite.id) : ''; wst.style.display = wst.textContent ? '' : 'none'; leiste.classList.toggle('us-voll', !!wst.textContent);
     erl.style.display = letzt && !st && !T.length ? '' : 'none'; erl.disabled = !!z.h; erl.textContent = z.h ? 'Erledigt ✓' : 'Erledigt';
+    punkte.style.display = ''; if (punkte.scrollWidth > punkte.clientWidth + 2) punkte.style.display = 'none'; /* sonst lägen die Punkte auf „Zurück“ */
   }
 
   /* ---------- Was ist geschafft? Alle Schritte gesehen und mindestens die Hälfte der Aufgaben gelöst. Kräftig wird die Seite auf der Startseite erst, wenn auch die Station im Zahlenwald einen Stern hat.
@@ -187,8 +189,9 @@ body.us-s .tafel:not([data-fest]) .us-loes,body.us-s .tafel[data-fest] .us-v{dis
     let a = e.selectionStart ?? e.value.length, b = e.selectionEnd ?? a; if (k === '⌫') { if (a === b) a = Math.max(0, a - 1); k = ''; } if (e.maxLength > 0 && e.value.length - (b - a) + k.length > e.maxLength) return;
     e.setRangeText(k, a, b, 'end'); e.dispatchEvent(new InputEvent('input', { bubbles: true, data: k || null, inputType: k ? 'insertText' : 'deleteContentBackward' }));
   }
-  /* Umschalten zwischen „Am Bildschirm“ und „1:1“ ändert die Größe des Blatts */
-  D.addEventListener('click', e => { if (form === 's' && seite && e.target.closest('.page .seg')) setTimeout(() => { passt(); mehr.hidden = hoch(seite) <= hoehe() + 30; }, 60); });
+  /* Umschalten zwischen „Am Bildschirm“ und „1:1“ ändert die Größe des Blatts. Blendet ein Umschalter ganze Teile der Seite ein (nz-s4), werden die Schritte neu eingeteilt */
+  let teil = ''; const teilt = () => seite ? [...seite.children].map(e => +e.classList.contains('hide')).join('') : ''; D.addEventListener('click', e => { if (e.target.closest('.page .seg')) teil = teilt(); }, true);
+  D.addEventListener('click', e => { if (form === 's' && seite && e.target.closest('.page .seg')) setTimeout(() => { const g = e.target.closest('.seg'); if (teil !== teilt()) { S = teile(seite); return geh(Math.max(0, S.findIndex(s => s.some(x => x.contains(g)))), true); } passt(); mehr.hidden = hoch(seite) <= hoehe() + 30; }, 60); });
   D.addEventListener('focusin', e => { if (!grob || !e.target.matches) return; if (e.target.matches('input.in')) felder(e.target.parentNode); tasten(e.target._im ? e.target : null); });
   D.addEventListener('focusout', () => setTimeout(() => { if (feld && D.activeElement !== feld) tasten(null); }, 0));
 

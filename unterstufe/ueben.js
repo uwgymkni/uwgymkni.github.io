@@ -8,6 +8,9 @@
   if (typeof runde !== 'function' || typeof TY !== 'object' || typeof PO !== 'object' || typeof GEN !== 'object') return;
   const M = +location.pathname.match(/([34])-ueben/)[1], id = g => g.k + '.' + g.i;
 
+  /* Rechenkette, wie in hand.js: Das Zeichen „hoch“ lag genau auf der Hochzahl. Jetzt ist die Hochzahl selbst der gelbe Knopf */
+  if (typeof KE === 'object') { const z0 = KE.zeile; KE.zeile = (L, y, x, akt) => { let nach = ''; return z0(L, y, x, akt).replace(/<g data-t="z:(\d+)"><circle cx="([\d.]+)" cy="([\d.]+)"[^>]*\/><text[^>]*>hoch<\/text><\/g>/g, (t, i, a, b) => { nach += X.tp('z', i, `<circle cx="${+a + 10}" cy="${+b + 6}" r="25" fill="#fff0"/>`); return X.c(+a + 10, +b + 6, 18, 'fy'); }) + nach; }; }
+
   /* ===== 1. Früheres einmischen ===== */
   const lampen = s => (D.st[id(s)] || { l: [] }).l.filter(Boolean).length, art = {};
   /* Am besten Aufgaben, bei denen man den Weg selbst wählen muss: eintippen, dann ankreuzen */

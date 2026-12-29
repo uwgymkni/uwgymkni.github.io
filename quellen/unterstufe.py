@@ -33,6 +33,8 @@ FLICKEN={
   ('4.3: Zerlegung bleibt beim Raten verdeckt',"'4.3':{w:['i'],s:()","'4.3':{w:['i'],d:[[140,285,740,330]],s:()")]}
 from durchgang import MEHR   # Befunde vom 28.12.2026
 for k,v in MEHR.items(): FLICKEN.setdefault(k,[]).extend(v)
+import kontrolle   # Funde der Kontrolle vom 29.12.2026
+for k,v in kontrolle.MEHR.items(): FLICKEN.setdefault(k,[]).extend(v)
 ziel,quelle=sys.argv[1:3]
 assert re.fullmatch(r'[2-4]-(lernen|ueben)',ziel),'Ziel: 2-lernen, 2-ueben, 3-lernen, 3-ueben, 4-lernen oder 4-ueben'
 s=open(quelle,encoding='utf8').read().replace(ZEILE,'')

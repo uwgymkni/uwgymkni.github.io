@@ -50,8 +50,8 @@ async def main():
       await auf(k,q); await pg.locator('.bar [data-b]').last.click(); await pg.wait_for_timeout(3600); t=await pg.locator('.auf').inner_text(); assert ('✓' in t) if k==2 else ('Nächster Auftrag' in t),(k,t)
     # „Noch eine!“: geschafft, zweite Lösung erkannt, dieselbe zählt nicht doppelt, Weiter führt zum nächsten Auftrag
     await auf(3,'7-2'); 
-    await auf(2,'9-2'); await pg.evaluate("bu.s.v=3;bu.redraw();bu.commit()"); await pg.wait_for_timeout(80); assert 'Findest du eine' in await pg.locator('.us-noch').inner_text()
-    await pg.evaluate("bu.commit()"); await pg.wait_for_timeout(80); assert 'Findest du eine' in await pg.locator('.us-noch').inner_text(); await pg.evaluate("bu.s.v=4;bu.redraw();bu.commit()"); await pg.wait_for_timeout(80); assert 'Noch eine!' in await pg.locator('.us-noch').inner_text()
+    await auf(2,'9-2'); await pg.evaluate("bu.s.v=3;bu.redraw();bu.commit()"); await pg.wait_for_timeout(80); assert 'Findest du noch eine' in await pg.locator('.us-noch').inner_text()
+    await pg.evaluate("bu.commit()"); await pg.wait_for_timeout(80); assert 'Findest du noch eine' in await pg.locator('.us-noch').inner_text(); await pg.evaluate("bu.s.v=4;bu.redraw();bu.commit()"); await pg.wait_for_timeout(80); assert 'Noch eine!' in await pg.locator('.us-noch').inner_text()
     await pg.locator('.us-noch .btn').click(); await pg.wait_for_timeout(1600); assert '✓' in await pg.locator('.auf').inner_text() and await pg.locator('.us-noch').count()==0
     # Im ganzen Modul: Jeder Auftrag aus der Liste gibt es, und Lehrkräfte werden nicht gefragt
     for k,q,j in ((3,'7-1','bu.s.f="d",bu.s.a=8,bu.s.h=6,bu.s.z=1'),(4,'9-2',None)):

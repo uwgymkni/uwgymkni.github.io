@@ -61,14 +61,14 @@ function start() {
   R.replaceChildren(el('h2', `${F.wer} hat so gerechnet. In welcher Zeile steckt der Fehler?`)); const sag = el('p', 'Tipp hier auf die falsche Zeile.'); sag.id = 'sag'; R.append(sag);
   function zeile(j, b) {
     if (j === falsch) return repar();
-    vers++; sag.textContent = j < falsch ? 'Diese Zeile stimmt noch. Schau weiter unten.' : 'Hier rechnet er nur mit dem Fehler weiter. Der Fehler selbst steht weiter oben.'; if (vers > 1) sag.textContent += ' Rechne die Aufgabe einmal selbst und vergleiche Zeile für Zeile.';
+    vers++; sag.textContent = j < falsch ? 'Diese Zeile stimmt noch. Schau weiter unten.' : danach.includes(Z[j]) ? 'Diese Zeile stimmt. Der Fehler steckt weiter oben.' : 'Hier rechnet er nur mit dem Fehler weiter. Der Fehler selbst steht weiter oben.'; if (vers > 1) sag.textContent += ' Rechne die Aufgabe einmal selbst und vergleiche Zeile für Zeile.';
   }
   function wahl(frage, richtig, andere, nein, dann) {
     const h = el('h2', frage), s = el('p', ''); s.id = 'sag'; R.replaceChildren(h, ...misch([richtig, ...andere]).map(x => { const b = el('button', x); b.onclick = () => { if (x === richtig) return dann(); b.disabled = true; b.className = 'f'; s.textContent = nein; }; return b; }), s); h.tabIndex = -1; h.style.outline = 'none'; h.focus({ preventScroll: true });
   }
   function repar() {
     [...H.children].forEach((b, j) => { const p = el('p', b.textContent, j === falsch ? 'weg' : ''); b.replaceWith(p); if (j > falsch) p.className = 'weg'; });
-    wahl('Gefunden! Wie gehört diese Zeile richtig?', gut, un, 'Das passt auch nicht. Rechne die Zeile davor noch einmal nach.', () => { const P = [...H.children]; P.slice(falsch + 1).forEach(p => p.remove()); P[falsch].after(el('p', gut, 'neu zu'), ...danach.map(x => el('p', x, 'neu zu'))); [...H.querySelectorAll('.zu')].forEach((p, j) => { p.style.animationDelay = j * .25 + 's'; }); wahl('Repariert! Und was ist hier passiert?', grund, [ungrund], 'Schau noch einmal auf die durchgestrichene Zeile.', fertig); });
+    wahl('Gefunden! Wie gehört diese Zeile richtig?', gut, un, falsch ? 'Das passt auch nicht. Rechne die Zeile davor noch einmal nach.' : 'Das passt auch nicht. Lies die Angabe noch einmal genau.', () => { const P = [...H.children]; P.slice(falsch + 1).forEach(p => p.remove()); P[falsch].after(el('p', gut, 'neu zu'), ...danach.map(x => el('p', x, 'neu zu'))); [...H.querySelectorAll('.zu')].forEach((p, j) => { p.style.animationDelay = j * .25 + 's'; }); wahl('Repariert! Und was ist hier passiert?', grund, [ungrund], 'Schau noch einmal auf die durchgestrichene Zeile.', fertig); });
   }
   function fertig() {
     const L = S[k] = S[k] || []; if (!L.includes(i)) L.push(i); if (!extra) S.tag = { ...(S.tag || {}), [k]: heute }; S.z = { ...(S.z || {}), [k + '-' + (i + 1)]: heute }; try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) { }

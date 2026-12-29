@@ -64,12 +64,12 @@ function buehne(host,o){
 /* Zifferntasten: eine Reihe unter dem Feld, dazu die echte Tastatur */
 let TASTE=null;
 function tasten(host,{ein,ok,komma=1,minus=0,bruch=0,okT='Prüfen',max=6}){
- const K=[...'1234567890',...(komma?[',']:[]),...(minus?['−']:[]),...(bruch?['/']:[])];let w='';
+ const K=[...'1234567890',...(komma?[',']:[]),...(minus?['−']:[]),...(bruch?['/']:[])];let w='',neu=0;
  host.innerHTML=`<div class="tasten">${K.map(k=>`<button class="btn" data-k="${k}">${k}</button>`).join('')}<button class="btn" data-k="<" aria-label="Löschen">${I.loesch}</button></div>`;
- const dr=k=>{if(k=='<')w=w.slice(0,-1);else if(k=='−')w=w[0]=='−'?w.slice(1):'−'+w;else if(k==','&&(w.includes(',')||!w)||k=='/'&&(w.includes('/')||!w))return;else if(w.replace(/[−,\/]/g,'').length<max)w=(w=='0'&&k!=','?'':w)+k;ein(w)};
+ const dr=k=>{if(neu){neu=0;if(k!='<')w=''}if(k=='<')w=w.slice(0,-1);else if(k=='−')w=w[0]=='−'?w.slice(1):'−'+w;else if(k==','&&(w.includes(',')||!w)||k=='/'&&(w.includes('/')||!w))return;else if(w.replace(/[−,\/]/g,'').length<max)w=(w=='0'&&k!=','?'':w)+k;ein(w)};
  const kl_=e=>{const b=e.target.closest('[data-k]');b&&dr(b.dataset.k)};host.onclick=kl_;
  TASTE=e=>{if(e.metaKey||e.ctrlKey)return;const k=e.key=='.'?',':e.key=='-'?'−':e.key=='Backspace'?'<':e.key;if(e.key=='Enter'){ok&&ok();e.preventDefault()}else if(K.includes(k)||k=='<'){dr(k);e.preventDefault()}};
- return{taste:TASTE,wert:()=>{if(!w)return null;const[a,b]=w.replace('−','-').replace(/,/g,'.').split('/');return b==null?+a:b?a/b:NaN},leer(){w='';ein(w)},setz(v){w=v;ein(w)}}}
+ return{taste:TASTE,falsch(){neu=1}/* die nächste Ziffer beginnt neu */,wert:()=>{if(!w)return null;const[a,b]=w.replace('−','-').replace(/,/g,'.').split('/');return b==null?+a:b?a/b:NaN},leer(){w='';ein(w)},setz(v){w=v;ein(w)}}}
 addEventListener('keydown',e=>{if(TASTE&&!e.defaultPrevented&&!e.target.closest?.('input'))TASTE(e)});
 
 /* Wer etwas sagt: v ist die Ansicht mit .spr, m ist ja oder nein, kn sind Knöpfe [Text, was tun] */
