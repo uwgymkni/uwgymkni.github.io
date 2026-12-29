@@ -122,3 +122,7 @@ Reihenfolge jetzt: 5. … p5e, p5f, p5g · 6. … p6f, p6g, p6h · 7. … p7e, p
 **`p5g.py`, `p6h.py`, `p7g.py` (29.12.2026).** Korrekturen aus der Kontrolle mit zwanzig Testern. Aufruf wie bisher mit dem Pfad der Datei; `p6h.py` ändert auch `klasse6.html` daneben. Merkregeln daraus: HTML-Bausteine nie als reinen Text einsetzen (`textContent`, `h(…, string)`); bei Ankreuzaufgaben mit Zufallszahlen prüfen, ob zwei Antworten gleich werden; ein Doppeltipp auf „Prüfen“ zählt nur einmal; richtig gerundete Werte gelten; „%“ in der Eingabe nur umrechnen, wenn nicht ohnehin nach Prozent gefragt ist.
 
 **`schutz.py` (29.12.2026), immer als letztes.** Manche Safari-Erweiterungen ersetzen `append` und Verwandte durch Fassungen, die an reinem Text scheitern (`element.nodeName.toLowerCase`). „Heute“, „Labor“ und die 8. Klasse blieben damit leer. `schutz.py DATEI …` setzt `quellen/schutz.js` als erstes Skript in den Kopf (5., 6., 7. Klasse, Maturatrainer) und reicht es an die inneren Rahmen weiter. Startseite, Heute, Labor und Welt bekommen es über `quellen/build.py`, die 8. Klasse über ihr eigenes `quellen/build.py`.
+
+## 6. Klasse: Fehler aus der Analyse (29.12.2026)
+
+`p6i.py` läuft nach `p6h.py` und ändert `mathematik6.html`: Zahl neben dem Regler bei den Autofahrten, Koffein Schritt 4 mit der echten Kurve, „Flug abspielen“ oben beim Bild, Anrede per Du. Danach `schutz.py`.
