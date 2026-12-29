@@ -1,0 +1,24 @@
+/* Startseite der 6. Klasse als Stadtplakat (29.12.2026): heller Plan mit weißen Häuserblöcken, dicke Linien, Legende in den Farben der Kapitel */
+:root,body.day{--nacht:#14213D;--rot:#D9291C;--bg:#DDE6EC;--blk:#FFFFFF;--win:#FF8A1F;--river:#3C9BE0;--riv2:#FFFFFF;--rtx:#FFFFFF;
+  --ink:#14213D;--ink2:#24324F;--ink3:#3A4763;--surf:#FFFFFF;--surf2:#EEF2F6;--hair:rgba(20,33,61,.2);--acc:#D9291C;--onacc:#FFFFFF;--onacc2:#FFFFFF;
+  --lF:#FFC72C;--lP:#FF8A3D;--lL:#58B4EA;--lE:#8CCB3F;--lT:#27B3B8;--lG:#93ABCB;--lV:#F27BA8;--lR:#9A84EC;--lZ:#7FB8A0;
+  --ring:#14213D;--hubf:#14213D;--hubt:#FFFFFF;--ui:Jost,Futura,"Century Gothic",system-ui,sans-serif;--disp:var(--ui);color-scheme:light}
+h1{font-weight:700;letter-spacing:-.02em;font-size:2.42rem!important;white-space:nowrap}
+.sub{font-weight:500;color:var(--nacht)}
+.bk{rx:0}.wn{display:none}
+.r1{stroke-width:42}.r2{stroke-width:34}.rl{font-weight:600;letter-spacing:0}
+.ln .cas{stroke:var(--nacht);stroke-width:15}.ln .vis{stroke-width:9.5}.ln.teil .vis{stroke-opacity:1}.ln.teil .cas{stroke:var(--nacht)}.ln .bah{stroke:#fff;stroke-width:4}
+.ln:hover .vis,.ln:focus-visible .vis,.ln.hi .vis{stroke-width:9.5}.ln:hover .cas,.ln.hi .cas{stroke-width:20}
+.ln .end{fill:#fff;stroke:var(--nacht);stroke-width:4;r:9.5px}.ln .st{fill:#fff;stroke:var(--nacht);stroke-width:3;r:5.5px}
+.lbl{font-size:15px;font-weight:700;stroke:var(--bg);stroke-width:7px}.pt{font-size:15px;font-weight:600}.pill{rx:4px;fill:#fff;stroke:var(--nacht);stroke-width:2}
+.ring{stroke-width:3.5;stroke-dasharray:.1 9}.hub{rx:4px;stroke:#fff;stroke-width:4}.ht{font-size:18px}
+.legend{border-top:0;gap:5px;padding-top:0}
+.lg,.lg:hover{border-radius:6px;background:var(--fe,#fff);color:var(--nacht);padding:.3rem .5rem .3rem .85rem;min-height:2.9rem}.lg:hover{box-shadow:0 0 0 3px var(--nacht)}
+.lg>i{display:none}.lg b{font-size:1.1rem;font-weight:700}.lg small{color:var(--nacht);font-size:.86rem;font-weight:500}
+.lg .cta{background:var(--nacht);color:#fff;border-radius:4px;padding:.42rem .7rem;font-size:.95rem}
+.lg .lpb{background:rgba(255,255,255,.7)}.lg .lpb i{background:var(--nacht)}.lg .lpt{color:var(--nacht);font-size:.86rem}
+.lg[data-go=fun]{--fe:#FFC72C}.lg[data-go=poly]{--fe:#FF9F5C}.lg[data-go=log]{--fe:#9AD0F0}.lg[data-go=exp]{--fe:#A9D66C}.lg[data-go=trig]{--fe:#62C7CB}.lg[data-go=mod]{--fe:#B4C6DB}.lg[data-go=vek]{--fe:#F7A8C4}.lg[data-go=vek3]{--fe:#BBACF4}.lg[data-go=stat]{--fe:#BFD8CC}
+.card{border:0;border-radius:6px}.card b{font-size:1.22rem}.card .k,.card .d{font-size:.95rem;color:var(--ink2)}
+.card.hot .k,.card.hot .d,body:not(.stu) .lhot .k,body:not(.stu) .lhot .d{color:#fff}
+.tgl,.tix,.cont,.seg,.hfk{border-radius:6px}.seg button{border-radius:4px}.cont{border:0}.ann,.mtx{color:var(--ink2);font-size:1rem}
+dialog{border-radius:8px;box-shadow:0 0 0 4px var(--nacht)}dialog::backdrop{background:rgba(20,33,61,.6)}

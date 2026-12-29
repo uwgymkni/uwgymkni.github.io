@@ -1,0 +1,175 @@
+/* 6. Klasse als Stadtplakat (29.12.2026): flache Farbfelder je Linie, Schrift auf Schildern, der Stadtplan ist das Koordinatennetz.
+   Wird von p6j.py nach allen anderen Stilen in jedes Lernkapitel gesetzt. --feld kommt je Linie aus chrome6. */
+:root,:root[data-theme="dark"],body.beamer{
+  --nacht:#14213D;--rot:#D9291C;--plan:color-mix(in srgb,var(--feld) 34%,#fff);--ui:Jost,Futura,"Century Gothic",system-ui,sans-serif;
+  --st-bg:var(--feld);--st-glow-a:transparent;--st-glow-b:transparent;--st-ink:#14213D;--st-ink-2:#24324F;--st-ink-3:#3A4763;--st-sub:#24324F;
+  --st-gold:#8A4B00;--st-pink:#B0124F;--st-cyan:#0F56B8;--st-ok:#0B6B43;--st-no:#B3200F;--st-solid:#14213D;--st-on-solid:#fff;
+  --st-fill:#fff;--st-fill-2:#fff;--st-hair:rgba(20,33,61,.16);--st-edge:#fff;--st-edge-hi:#14213D;--st-glass:#fff;
+  --st-ok-bg:#CDEBDB;--st-no-bg:#FFD9D2;--st-res-bg:#fff;--st-res-ink:#14213D;
+  --st-mark-c:#FFD75E;--st-mark-a:#FFC2DA;--st-mark-c-ink:#14213D;--st-mark-a-ink:#14213D;--st-paper:#fff;--st-paper-ink:#14213D;--st-paper-2:#3A4763;
+  --st-frame:transparent;--st-grain:0;--st-cap-shadow:none;--st-lift:none;--st-plot-fs:16.5px;--st-plot-fs-sm:15px;--st-plot-halo:4px;--st-cap-fs:1.2rem;--st-mute-a:.3;--st-alpha-k:1.5;
+  --sc-bg:#fff;--sc-panel:#fff;--sc-panel-2:#EEF1F5;--sc-c-ink:#14213D;--sc-c-ink-2:#33415E;--sc-c-ink-3:#4A5773;--sc-line:#B8C0CE;--sc-line-2:#D9DEE6;--sc-halo:#fff;
+  --sc-rise:#0B7A4C;--sc-fall:#C8281C;--sc-left:#2F48DA;--sc-right:#D9540B;--sc-dx:#1264D1;--sc-dy:#D01F68;--sc-gold:#B36B00;--sc-dim:#24324F;
+  --sc-c1:#1264D1;--sc-c2:#D01F68;--sc-c3:#A86200;--sc-c4:#2F48DA;--sc-c5:#0B7A4C;--sc-c6:#C8281C}
+body.beamer{--st-q-scale:1.18;--st-cap-fs:1.42rem;--st-plot-fs:20px;--st-plot-fs-sm:18px;--st-canvas-fs:1.2}
+body:has(.page.scenic.on),body:has(#pg-start.on){background:var(--feld)}
+
+/* ---------- Seite: das Farbfeld reicht von Rand zu Rand ---------- */
+.page.scenic,body.beamer .page.scenic{max-width:none;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.scn,.scn.auto{background:none;border-radius:0;box-shadow:none;font-family:var(--ui)}
+.scn::after{display:none}
+.scn.auto{padding:4px 0 6px;row-gap:12px}
+.scn-top{left:0;right:0;top:4px;max-width:none}.scn-bot{left:0;right:0;bottom:6px}
+.scn-q,.scn.auto.eng .scn-q{font:700 calc(clamp(1.6rem,3.05vw,2.35rem) * var(--st-q-scale))/1.06 var(--ui);letter-spacing:-.012em;color:var(--nacht);max-width:none}
+.scn.auto.eng .scn-q{font-size:calc(clamp(1.5rem,2.6vw,1.95rem) * var(--st-q-scale))}
+.scn-s,.scn.auto.eng .scn-s{font:500 1.2rem/1.32 var(--ui);color:var(--nacht);margin-top:8px;max-width:58em}
+.scn-cap,.scn .say{font-family:var(--ui);line-height:1.32;max-width:46em}
+body.stu .scn .scn-top{padding-right:190px!important}
+.scn>.xplain.in-scn,.scn.auto.eng>.xplain.in-scn{right:0;top:2px;border:0;border-radius:6px;background:#fff;height:46px;font-size:1.06rem;box-shadow:none;backdrop-filter:none}
+.scn>.xplain.in-scn .xi{border-radius:4px;background:var(--rot)}
+
+/* ---------- Auftrag, Schritte, Fußzeile: Schilder ---------- */
+.az .goal,.az .goal.ok{background:var(--nacht);border:0;border-radius:6px;color:#fff;padding:5px 6px 5px 14px;min-height:46px}
+.az .goal.ok{background:#0B6B43}
+.az .goal .gi,.az .goal.ok .gi{color:#FFC72C}.az .goal.ok .gi{color:#fff}
+.az .goal .gt p,.az .goal.ok .gt p,.az .goal .gt>p{color:#fff;font:600 1.16rem/1.24 var(--ui)}
+.az .goal .tipb{background:#fff;color:var(--nacht);border:0;border-radius:4px;font:600 1.02rem/1 var(--ui)}
+.az .goal .tipl{color:#fff}.az .goal .tipl *{color:inherit}
+.az .zua{background:var(--rot);color:#fff;border-radius:6px;font:600 1.1rem/1 var(--ui);min-height:46px;padding:0 20px}
+.page.scenic .trail li+li::before{display:none}
+.page.scenic .tn i,body.stu .page.scenic .tn i{width:44px;height:44px;border:0;border-radius:6px;background:#fff;color:var(--nacht);font:700 1.16rem/1 var(--ui);box-shadow:none;transform:none}
+.page.scenic .tn.cur i,body.stu .page.scenic .tn.cur i{background:var(--nacht);color:#fff}
+.page.scenic .tn.done i,body.stu .page.scenic .tn.done i{background:#0B6B43;color:#fff}.page.scenic .tn.done i::after{border-color:#fff}
+.page.scenic .tn.cur.done i,body.stu .page.scenic .tn.cur.done i{box-shadow:0 0 0 3px var(--nacht)}
+.page.scenic .stepnav{background:var(--feld);border-top:0;box-shadow:none;margin-left:-24px;margin-right:-24px;padding-left:24px;padding-right:24px;backdrop-filter:none}
+.page.scenic .stepnav .nb{background:#fff;color:var(--nacht);border:0;border-radius:6px;box-shadow:none;font-family:var(--ui)}
+.page.scenic .stepnav .nb small{color:#3A4763;font:500 .92rem/1.15 var(--ui)}.page.scenic .stepnav .nb span{font:600 1.06rem/1.15 var(--ui)}
+.page.scenic .stepnav .nb.next.go,.page.scenic .stepnav .nb.next.rdy,.page.scenic .stepnav .nb.primary{background:var(--nacht);color:#fff}
+.stepnav .atabs{gap:6px}.atabs button{background:rgba(255,255,255,.55);color:var(--nacht);border:0;border-radius:6px;font:600 1.04rem/1 var(--ui);min-height:46px}
+.atabs button[aria-pressed=true]{background:var(--nacht);color:#fff}
+.atabs button.neu::after{background:var(--rot)}.atabs button.gut::after{color:inherit}
+.nurb{font:600 1rem/1 var(--ui);color:var(--nacht)}
+body.stu .sp.scene>.werk{border:0;border-radius:6px}
+.werk .msz,.werk .exc{font-family:var(--serif)}
+.toast{background:var(--nacht);color:#fff;border:0;border-radius:6px;font:500 1.06rem/1.35 var(--ui)}
+
+/* ---------- Bild groß, Bedienung schmal daneben ---------- */
+.scn.auto .scn-main.split{grid-template-columns:minmax(0,1fr) clamp(262px,27.5%,350px);column-gap:20px}
+.scn.auto .scn-main.split.haspr{grid-template-columns:minmax(0,1fr) clamp(280px,30%,370px)}
+.scn .toolbar,.scn.auto .scn-main.split .scn-tb,.scn.auto .scn-main.split .scn-side.toolbar,.scn-main .scn-stage>.toolbar{border-top:0}
+.scn-main .scn-stage,.scn .stage,.scn .stage.dark{background:none!important;border:0!important;box-shadow:none!important;color:var(--nacht);border-radius:0;--ink:#14213D}
+.plot .plan{fill:var(--plan)}
+.scn .plot .gr,.werk .plot .gr{stroke:#fff}
+.scn .plot .ax{stroke:var(--nacht);stroke-width:2.6}
+.scn .plot text{fill:var(--sc-dim);font-family:var(--ui);font-weight:600;stroke:none}.scn .plot:has(.plan) text{stroke:var(--plan)}
+.scn .plot text.mi,.scn .plot text.lb.mi{font-family:var(--serif);font-weight:600}
+
+/* ---------- Bauteile ---------- */
+.scn .btn,.scn.auto .btn{border:0;border-radius:6px;background:#fff;color:var(--nacht);font:600 1.1rem/1.1 var(--ui);min-height:50px;padding:0 20px;box-shadow:none}
+.scn .btn.primary,.scn-btn{background:var(--rot);color:#fff;border-radius:6px;font:600 1.16rem/1 var(--ui);box-shadow:none}
+.scn .btn:disabled,.scn .btn[disabled],.scn-btn:disabled{opacity:1;background:rgba(255,255,255,.55);color:#4A5773;box-shadow:none}
+.scn .seg{border:0;border-radius:6px;background:#fff;padding:3px}
+.scn .seg button{border-radius:4px;font:600 1.02rem/1.1 var(--ui);color:var(--nacht)}
+.scn .seg button[aria-pressed="true"]{background:var(--nacht);color:#fff}
+.scn .rng{font:600 1.06rem/1.1 var(--ui)}
+.scn input[type=range]::-webkit-slider-runnable-track,.stage input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--nacht) 0 var(--p,50%),#fff var(--p,50%))!important}
+.scn input[type=range]::-moz-range-track{height:8px;background:#fff}.scn input[type=range]::-moz-range-progress{height:8px;background:var(--nacht)}
+.scn input[type=range]::-webkit-slider-thumb,.stage input[type=range]::-webkit-slider-thumb{width:34px;height:34px;margin-top:-13px;border:4px solid #fff;background:var(--nacht);box-shadow:none}
+.scn input[type=range]::-moz-range-thumb{width:28px;height:28px;border:4px solid #fff;background:var(--nacht);box-shadow:none}
+.scn .lcd{background:#fff;border:0;border-radius:6px;font-family:var(--ui)}
+.scn .lcd .k,.scn .lcd .cp{color:var(--sc-c-ink-2);font-size:1.02rem}
+.predict.in-scn .opt,.scn .opt,.scn-pick{border:0;border-radius:6px;background:#fff;color:var(--nacht);font:600 1.12rem/1.2 var(--ui);backdrop-filter:none}
+.predict.in-scn .opt[aria-pressed="true"],.scn .opt[aria-pressed="true"],.scn-pick.on{background:var(--nacht);color:#fff}
+.predict.in-scn .opt.ok{background:#0B6B43;color:#fff}.predict.in-scn .opt.no{background:#fff;color:#B3200F;box-shadow:inset 0 0 0 3px #B3200F}
+.predict.in-scn .ansrow .btn{border-radius:6px}
+.predict.in-scn .res{border-radius:6px;font:500 1.06rem/1.38 var(--ui)}
+.predict.in-scn.mitq>.q{font:500 1.16rem/1.34 var(--ui)}
+.scn .fov,.scn .fov.fneb,.scn .stage.dark .fov,.scn .stage.dark .fov.fneb{background:#fff;border:0;border-radius:6px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--nacht)}
+.scn .fov .btn,.scn .exc .btn:not(.primary),.scn .sorter .btn{box-shadow:inset 0 0 0 1.5px #B8C0CE}
+.scn .fsub,.scn .stage.dark .fsub{color:var(--sc-c-ink-2);font-size:1.02rem}
+.scn .exc,.scn-main>.exc,.scn .sorter,.scn .pairs,.scn .tcard{background:#fff;border:0;border-radius:6px}
+.scn .scard,.scn .chip,.scn .pitem{border-radius:4px;border-color:#B8C0CE;background:#fff;color:var(--nacht)}
+.scn .zone{border-radius:4px}
+.scn .rvl{border:0;border-radius:6px;background:#fff;color:var(--nacht);min-height:46px;font:600 1.02rem/1 var(--ui)}
+.scn .rvl i{background:#B8C0CE}.scn .rvl[aria-pressed="true"] i{background:var(--nacht)}
+.scn .sidex>summary{border:0;border-radius:6px;background:rgba(255,255,255,.6);color:var(--nacht);font:600 1.02rem/1 var(--ui)}
+.scn .prose{color:var(--nacht)}
+.scn .qcards.btog{border-bottom:0;gap:6px}
+.scn .btog .qc{border-radius:6px;background:rgba(255,255,255,.55);color:var(--nacht);min-height:50px;padding:7px 15px}
+.scn .btog .qc:hover{background:#fff}.scn .btog .qc::after{display:none}
+.scn .btog .qc.on{background:var(--nacht);color:#fff}.scn .btog .qc.on .qs,.scn .btog .qc.on .qt{color:#fff}
+.scn .btog .qc .qs{color:var(--sc-c-ink-2);font-size:.95rem}
+.scn .stage.dark .kx{color:var(--left)}.scn .stage.dark .ky{color:var(--right)}.scn .stage.dark .ca{color:var(--dx)}.scn .stage.dark .cb{color:var(--dy)}.scn .stage.dark .cs{color:var(--gold)}
+.scn input.num{border:2px solid var(--nacht);border-radius:4px;background:#fff}
+.stage.dark .rvl{background:#fff;color:var(--nacht)}
+.gz{border-radius:6px;border:0;background:#fff}.gcard{border-radius:6px;box-shadow:0 0 0 3px var(--nacht)}
+.scn-chart{border:0;border-radius:6px;background:#fff;backdrop-filter:none}
+.kw-r{border:0;border-radius:6px}.kw-r[aria-pressed=true]{box-shadow:0 0 0 3px var(--k)}.wt-n{border:0;border-radius:6px}
+.wette .scn-bot,.kw .scn-bot{left:auto}.kw .scn-top{right:calc(var(--tb) + 20px)}.kw-tafel{top:4px;right:0}.kw.allein .kw-tafel{top:58px}
+@media (max-width:900px),(orientation:portrait){.page.scenic,body.beamer .page.scenic{padding-left:14px;padding-right:14px}.page.scenic .stepnav{margin-left:-14px;margin-right:-14px;padding-left:14px;padding-right:14px}}
+
+/* ---------- Titelseite des Kapitels ---------- */
+.hero{background:none;border-radius:0;color:var(--nacht);box-shadow:none}.hero::before{display:none}
+.hero h1,.hero h1 em{font-family:var(--ui);font-weight:700;color:var(--nacht);letter-spacing:-.02em}
+.hero .hk,.hero .hl,.hero .hr,.hero .hr b,.hero .hr .hr-h{color:var(--nacht);text-shadow:none}.hero .hl{font:500 1.24rem/1.4 var(--ui)}
+.hero .hk{font:600 1rem/1 var(--ui)}
+.hero .hr b .pu{color:#0B6B43}.hero .hr b .pd,.hero .hr b .pa{color:#B0124F}.hero .hr b .pg,.hero .hr b .pc{color:#8A4B00}
+
+.scn .ghint text,.scn .plot .ghint text{stroke:none;font:700 14px var(--ui)}
+.scn .scn-main .scn-side.scn-cap{font:500 1.16rem/1.34 var(--ui);max-width:none;padding:0}
+.scn-main:has(>.scn-cap.scn-side){--x:0}
+.lcd{background:#fff;color:#14213D;box-shadow:none}.lcd .row{border-top-color:#D9DEE6}.lcd .c1{color:var(--sc-c1)}.lcd .c2{color:var(--sc-c2)}.lcd .c3{color:var(--sc-c3)}
+.xstage{background:#EEF1F5;color:#14213D}.xstage .btn{background:#fff;border-color:#B8C0CE;color:#14213D}.xstage .rng span,.xstage .rng output{color:#14213D}
+.v3wrap{background:none!important}
+.v3wrap>svg .v3t{stroke:var(--feld)}
+
+/* ---------- Stadtbilder ---------- */
+.stadt .hs{fill:color-mix(in srgb,var(--feld) 72%,#6B3F00)}.stadt .ht{fill:color-mix(in srgb,var(--feld) 80%,#C24A00)}
+.scn .plot .lenk .lenkt{stroke:none;font:700 17px var(--ui)}.scn .plot .fahne .fahnt{stroke:none;fill:#fff;font:700 15px var(--ui)}
+.scn .plot:has(.stadt) text{stroke-width:5px}
+/* Bremsweg bei Tag: flache Straße statt Scheinwerfer */
+.kw .flut,.kw .flut2,.kw .fe,.kw .stern,.kw .mast,.kw .lampe,.kw [fill^="url("]{display:none}
+.kw .h1{fill:rgba(255,255,255,.55)!important}.kw .h2{fill:#4E9A74!important}.kw .asph{fill:var(--nacht)!important}
+.kw .rand,.kw .leit{stroke:#fff!important}.kw .tick{stroke:var(--nacht)!important}.kw .zahl{fill:var(--nacht)!important;stroke:none!important}
+.scn .pond text.pond-d{font:700 38px var(--ui)}.scn .pond text.pond-p{font:600 22px var(--ui)}
+/* Farbige Beschriftung im Bild: gleiche Farbe, dunkler, damit sie auf jedem Feld lesbar bleibt */
+.scn svg text[style*="--gold"],.scn svg text[fill="#B36B00"],.scn svg text[style*="#B36B00"],.scn svg text[style*="rgb(179, 107, 0)"]{fill:#7A4300!important}
+.scn svg text[style*="--dy"],.scn svg text[fill="#D01F68"],.scn svg text[style*="#D01F68"],.scn svg text[style*="rgb(208, 31, 104)"]{fill:#A30D4A!important}
+.scn svg text[style*="--right"],.scn svg text[fill="#D9540B"],.scn svg text[style*="#D9540B"],.scn svg text[style*="rgb(217, 84, 11)"]{fill:#9A3600!important}
+.scn svg text[style*="--dx"],.scn svg text[fill="#1264D1"],.scn svg text[style*="#1264D1"],.scn svg text[style*="rgb(18, 100, 209)"]{fill:#0B4BA3!important}
+.scn svg text[style*="--rise"],.scn svg text[fill="#0B7A4C"],.scn svg text[style*="#0B7A4C"],.scn svg text[style*="rgb(11, 122, 76)"]{fill:#07563A!important}
+.scn svg text[style*="--left"],.scn svg text[fill="#2F48DA"],.scn svg text[style*="#2F48DA"],.scn svg text[style*="rgb(47, 72, 218)"]{fill:#2538B4!important}
+.scn svg text[style*="--fall"],.scn svg text[fill="#C8281C"],.scn svg text[style*="#C8281C"],.scn svg text[style*="rgb(200, 40, 28)"]{fill:#A31C10!important}
+.scn svg .ghint text,.scn .plot:has(.plan) .ghint text{fill:#fff!important;stroke:none}.scn svg .ghint rect{fill:var(--nacht)}.scn svg .ghint path{stroke:#fff}
+.scn svg .v3tk{fill:#33415E!important}
+body.nar:not(.menu) .rail{box-shadow:none}
+/* Farbige Zahlen im Satz: auf dem Feld dunkler */
+.scn :is(.pc,.cs,.gold,.dt-l.on,.fc0){color:#7A4300}.scn :is(.pa,.pff,.qv,.klvl,.ct){color:#A30D4A}.scn :is(.pb,.trk){color:#0B4BA3}.scn :is(.pcs,.pfp.up,li.ok){color:#07563A}
+.scn .plot text[fill="#0A1521"],.scn .plot text[fill="#fff"]{fill:#fff!important;stroke:none!important}
+.scn .tchip{border:0;border-radius:6px;background:#fff;color:var(--nacht);padding:8px 14px}.scn .tchip small{color:var(--sc-c-ink-2)}
+.scn .zlist{color:var(--nacht)}.scn .zlist span{color:var(--nacht)}.scn .zlist i{background:rgba(255,255,255,.55);color:var(--nacht);border-radius:4px;opacity:1}.scn .zlist i.on{background:#0B6B43;color:#fff;border-color:#0B6B43}
+.az .goal .gt p,.scn-q{hyphens:manual;-webkit-hyphens:manual}
+.scn.auto .scn-side .btn,.scn.auto .scn-tb .btn{min-height:46px;padding:0 16px}
+.scn .lcd .k{font-size:.98rem}
+.scn .opt svg{display:block;height:min(15vh,110px);width:auto;margin:2px auto 8px}.scn .opts:has(.opt svg) .opt{text-align:center;padding:12px 22px 14px}.scn .opt[aria-pressed="true"] svg{background:#fff;border-radius:4px}
+@media (max-width:600px){body.stu .scn .scn-top{padding-right:60px!important}.scn>.xplain.in-scn,.scn.auto.eng>.xplain.in-scn{width:46px;padding:0;font-size:0;gap:0;justify-content:center}.scn>.xplain.in-scn .xi{margin:0}}
+/* Ablesung am Titelbild: weißes Schild */
+.hero .hr{background:#fff;border-radius:6px;padding:9px 16px 10px;color:#33415E;font-family:var(--ui)}.stu .hero .hr:not([hidden]){z-index:3}
+.hero .hr *,.hero .hr b,.hero .hr .hr-k,.hero .hr .hr-h{text-shadow:none!important;opacity:1}.hero .hr b{color:var(--nacht)}.hero .hr .hr-k,.hero .hr .hr-h,.hero .hr .hr-s{color:#33415E;font-size:.98rem;font-weight:500}
+.hero .hr :is(.pb,.ccy,.kx){color:#1264D1!important}.hero .hr :is(.pa,.ky){color:#B0124F!important}.hero .hr :is(.pg,.cgo){color:#8A4B00!important}
+.hero .hsub{color:var(--nacht)!important;font:500 1.24rem/1.4 var(--ui)}.hero .hk{color:var(--nacht)!important}
+.hero svg [filter],.hero svg .vglow,.hero svg *{filter:none!important}
+.hero .hg{background:#fff;color:var(--nacht);border:0;border-radius:6px}.hero .hg.on{background:var(--nacht);color:#fff}
+#pg-start .resume{border:0;border-radius:6px;box-shadow:none}#pg-start .resume .btn,#pg-start .resume a.btn{background:var(--rot);color:#fff;border-radius:6px;border:0}
+#pg-start :is(.pcard,.mapbox,.erk,.kcard,.tkt,.fchip,.sbtn){border-radius:8px;box-shadow:none;border-color:transparent}
+#pg-start>p,#pg-start .mapsub,#pg-start .maph,#pg-start .intro{color:var(--nacht);font-family:var(--ui)}#pg-start>p{font:500 1.16rem/1.45 var(--ui)}
+/* Der Pfad ist eine Straße */
+svg.map>path[stroke="var(--line)"]{stroke:var(--nacht);stroke-width:22px}svg.map>path[stroke="var(--panel)"]{stroke:#fff;stroke-width:2.6px;stroke-dasharray:13 13;stroke-linecap:butt}
+.map .mbg{fill:#fff;stroke:var(--nacht);stroke-width:5}.map .mnode.next .mbg{fill:var(--rot);stroke:var(--nacht);stroke-width:5}.map .mnode.next .mnr{fill:#fff}.map .mpulse{stroke:var(--rot)}
+.map .mlab{transform:translateY(15px);fill:var(--nacht);font-family:var(--ui)}.map .mpart{fill:var(--nacht);font-weight:700;font-size:17px}.map .mkm .mkn{fill:#3A4763}
+.werk .btn.primary{background:var(--rot);color:#fff}.werk .btn{border-radius:6px;font-family:var(--ui)}.werk .exc,.werk .steps,.werk .def,.werk .fchip{border-radius:6px;box-shadow:none}
+body.stu .sp.scene>.werk{height:auto;min-height:min(240px,var(--sh));max-height:var(--sh);align-self:start}
+body.stu .sp.scene.on:not([data-v="bild"]){min-height:calc(var(--sh) + 54px)}
+.scn svg.v3 text.v3t{font-size:20px}.scn svg.v3 text.v3tk{font-size:17px}.scn svg.v3 text.v3ax{font-size:27px;font-weight:700}.scn svg.v3 text.v3s{font-size:18px}.scn svg.v3 text.v3l{font-size:21px}
+.scn .tchipi.ok,.scn .tchipi.ok .m{color:#07563A}.scn .tchipi.ok{background:#CDEBDB}.scn .v3wrap>svg.v3{overflow:visible}
+@media print{body,body:has(.page.scenic.on),body:has(#pg-start.on),.page.scenic .stepnav{background:#fff!important}}
