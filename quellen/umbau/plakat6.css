@@ -173,3 +173,4 @@ body.stu .sp.scene.on:not([data-v="bild"]){min-height:calc(var(--sh) + 54px)}
 .scn svg.v3 text.v3t{font-size:20px}.scn svg.v3 text.v3tk{font-size:17px}.scn svg.v3 text.v3ax{font-size:27px;font-weight:700}.scn svg.v3 text.v3s{font-size:18px}.scn svg.v3 text.v3l{font-size:21px}
 .scn .tchipi.ok,.scn .tchipi.ok .m{color:#07563A}.scn .tchipi.ok{background:#CDEBDB}.scn .v3wrap>svg.v3{overflow:visible}
 @media print{body,body:has(.page.scenic.on),body:has(#pg-start.on),.page.scenic .stepnav{background:#fff!important}}
+header.topbar{background:var(--feld)!important;border-color:transparent!important}header.topbar .tbtn{border-radius:6px;border-color:transparent}
