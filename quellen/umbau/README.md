@@ -109,7 +109,7 @@ Hier gibt es kein Umbauskript. `mathematik_8Kl/quellen/build.py` ruft `antwort.p
 
 # Sechster Umbau (28.12.2026, abends): Ergebnis der 100 Schülerdurchgänge
 
-Reihenfolge jetzt: 5. … p5e, p5f, p5g · 6. … p6f, p6g, p6h · 7. … p7e, p7f, p7g · 8. `mathematik_8Kl/quellen/build.py`. Der frühere Baustein „Thema erst nach der Antwort“ ist überall durch „Worum geht es?“ (drei Vorschläge, freiwillig) ersetzt.
+Reihenfolge jetzt: 5. … p5e, p5f, p5g · 6. … p6f, p6g, p6h · 7. … p7e, p7f, p7g, p7h · 8. `mathematik_8Kl/quellen/build.py`. Der frühere Baustein „Thema erst nach der Antwort“ ist überall durch „Worum geht es?“ (drei Vorschläge, freiwillig) ersetzt.
 
 **`p5f.py` (28.12.2026, 5. Klasse, nach `p5e`).** Setzt den Bericht der zwanzig Durchgänge um. Lädt `ueben5f.js` (Lösungsformel, Diskriminante, Scheitelform), `probe5f.js` (Probeschularbeit übersteht Neuladen, Schlüssel `om-hoehenmeter-5-v1-ps` und `-genau`) und `wahl5f.js/.css` (Thema wählen; `OFFEN` nennt die Aufgabenarten und den Satz, woran man sie erkennt). Ein Stand für alles: `stationen()` in `IK5` rechnet „vorläufig“ und „fix“ aus `om5-ik` und `om5-wieder`. Neue Adressen `#los-kap-…` und `#los-ik-…` öffnen die erste offene Aufgabe. Hell ist Standard, Schlüssel `om5-theme`. Helfer im Skript: `hm()` ändert nur den Übungsteil, `fmt()` gibt einem Aufgabenformat Speichern und zweiten Versuch, `art()` setzt die Schlussfrage einer Reihe. `IK5` steht dreimal in der Datei, Änderungen daran immer mit Anzahl 3.
 
