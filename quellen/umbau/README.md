@@ -125,8 +125,10 @@ Reihenfolge jetzt: 5. … p5e, p5f, p5g · 6. … p6f, p6g, p6h · 7. … p7e, p
 
 ## 6. Klasse: Fehler aus der Analyse (29.12.2026)
 
-`p6i.py` läuft nach `p6h.py` und ändert `mathematik6.html`: Zahl neben dem Regler bei den Autofahrten, Koffein Schritt 4 mit der echten Kurve, „Flug abspielen“ oben beim Bild, Anrede per Du. Danach `schutz.py`.
+`p6i.py` läuft nach `p6h.py` und ändert `mathematik6.html`: Zahl neben dem Regler bei den Autofahrten, Koffein Schritt 4 mit der echten Kurve, „Flug abspielen“ oben beim Bild, Anrede per Du.
 
-`p6j.py` läuft nach `p6i.py` und macht aus der 6. Klasse das Stadtplakat (29.12.2026): ein Farbfeld je Kapitel, weiße Schilder, Schrift Jost, Bedienung neben dem Bild, Straße, Busse und Rad als Zeichnung, helle Startseite. Es braucht `plakat6.css` und `plakat6.js` (Lernkapitel), `plakat6-start.css` (Startseite) und `jost.woff2`. Das Liniennetz und GeoGebra bleiben, wie sie sind. Danach `schutz.py`.
+`p6j.py` läuft nach `p6i.py` und macht aus der 6. Klasse das Stadtplakat (29.12.2026): ein Farbfeld je Kapitel, weiße Schilder, Schrift Jost, Bedienung neben dem Bild, Straße, Busse und Rad als Zeichnung, helle Startseite. Es braucht `plakat6.css` und `plakat6.js` (Lernkapitel), `plakat6-start.css` (Startseite) und `jost.woff2`. Das Liniennetz und GeoGebra bleiben, wie sie sind.
 
-`p6k.py` läuft nach `p6j.py`: Die Schritte „zwölf Pfeile der Länge 5“ (vek/laenge) und „Fliege“ (vek3/raum) sind weg, der Abstand ist jetzt die Luftlinie im Stadtplan, die Vektorbilder haben engere Raster. Die Schritte dahinter rücken in der Adresse um eins vor (`vek/laenge/1` ist der Abstand, `vek3/raum/1` das Ablesen), Suche, Verweise und gespeicherter Fortschritt sind angepasst. Danach `schutz.py`.
+`p6k.py` läuft nach `p6j.py`: Die Schritte „zwölf Pfeile der Länge 5“ (vek/laenge) und „Fliege“ (vek3/raum) sind weg, der Abstand ist jetzt die Luftlinie im Stadtplan, die Vektorbilder haben engere Raster. Die Schritte dahinter rücken in der Adresse um eins vor (`vek/laenge/1` ist der Abstand, `vek3/raum/1` das Ablesen), Suche, Verweise und gespeicherter Fortschritt sind angepasst.
+
+`p6l.py` läuft nach `p6k.py`: 13 doppelte Schritte sind weg (Liste oben im Skript), ihr Kern steckt in den Nachbarschritten: „Lügen mit Grafiken“ hat drei Aufträge, „Wer bin ich?“ sechs Rätsel mit Namen und Merkmal, „Gipfel, Täler, Wendepunkte“ zählt alles in einer Tabelle, die langen Aufgaben des Liniennetzes stehen unter „Mehr“. Suche, Verweise, alte Adressen und gespeicherter Fortschritt sind angepasst. Danach `schutz.py`.

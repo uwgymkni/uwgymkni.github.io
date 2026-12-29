@@ -181,3 +181,13 @@ header.topbar{background:var(--feld)!important;border-color:transparent!importan
 .scn .plot .stadt.blass .hs{fill:color-mix(in srgb,var(--feld) 45%,#fff)}
 .scn svg.plot:has(.stadt.blass) .vsteps line{stroke-width:7px;stroke-dasharray:1 13}
 .scn .scn-side.ansrow input.num,.scn .scn-side .ansrow input.num{width:58px;min-width:0}
+/* Aufträge bei den Grafiktricks, Zähltabelle mit zwei Spalten, Namen unter den Graphen */
+.scn .auft{font:500 1rem/1.35 var(--ui);color:var(--nacht);background:color-mix(in srgb,var(--feld) 35%,#fff);border-radius:6px;padding:8px 10px;margin-bottom:10px}.scn .auft.ok{background:#CDEBD9}
+.scn .zlist.zwei>div{display:grid;grid-template-columns:4.6em 1fr 1fr;gap:4px;padding:3px 6px;border-radius:6px}.scn .zlist.zwei .hier{background:#fff}.scn .zlist.zwei .kopf{align-items:end}.scn .zlist.zwei small{font:600 .8rem/1.15 var(--ui)}.scn .zlist.zwei i{width:40px}
+.gname{display:block;min-height:1.3em;font:500 .9rem/1.3 var(--ui);color:var(--nacht);text-align:center}.gopt.fertig{background:#CDEBD9!important}
+.raetsel .ansrow .fb{margin:0;flex:1 1 14em}.raetsel .hints{min-height:5.2em}
+@media (min-width:760px){.raetsel{display:grid;grid-template-columns:minmax(220px,.42fr) 1fr;grid-template-rows:auto auto 1fr;column-gap:26px;align-items:start}.raetsel>.gpick6{grid-column:2;grid-row:1/4;margin:0}.raetsel .ansrow{flex-direction:column;align-items:flex-start}.raetsel .ansrow .fb{flex:none;min-height:4em}.raetsel .hints{font-size:1.1rem}}
+.scn:has(.zlist.zwei) .seg button{padding-inline:7px}.scn:has(.zlist.zwei) .seg{flex-wrap:nowrap}
+.scn .scn-side .dtab th{padding:6px 5px;font-size:.84rem;white-space:normal}.scn .scn-side .dtab td{padding:6px 4px;font-size:.84rem;white-space:nowrap}
+.gpick6 .gopt{min-width:0}.gpick6 .gopt svg{min-width:0!important;width:100%!important;height:auto!important;aspect-ratio:2/1}
+@media (max-width:600px){.raetsel .hints{min-height:3.4em}.scn .tw.scn-side{flex:none;min-height:max-content}}
