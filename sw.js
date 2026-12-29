@@ -9,11 +9,10 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url); if (r.method !== 'GET' || u.origin !== location.origin || !MEINS.test(u.pathname) || /\.(mp4|pdf)$/.test(u.pathname) || r.headers.has('range')) return;
-  const key = u.origin + u.pathname, netz = fetch(r).then(async a => { if (a.ok && a.status === 200 && !a.redirected) { const k = a.clone(); e.waitUntil(caches.open(OBEN.test(u.pathname) ? OBER : FACH).then(c => c.put(key, k)).catch(() => { })); } return a; });
+  const key = u.origin + u.pathname, seite = r.mode === 'navigate', netz = (seite ? fetch(r.url, { cache: 'no-cache', redirect: 'manual' }) : fetch(r)).then(async a => { if (a.ok && a.status === 200 && !a.redirected) { const k = a.clone(); e.waitUntil(caches.open(OBEN.test(u.pathname) ? OBER : FACH).then(c => c.put(key, k)).catch(() => { })); } return a; });
   e.respondWith((async () => {
     const alt = await caches.open(OBEN.test(u.pathname) ? OBER : FACH).then(c => c.match(key)).catch(() => null); if (!alt) return netz;
-    /* Gerade erst geholt (auch von laden.js auf der Startseite): gleich zeigen. GitHub selbst hält eine Fassung zehn Minuten vor */
-    if (r.mode === 'navigate' && Date.now() - Date.parse(alt.headers.get('date')) < 6e5) { e.waitUntil(netz.catch(() => { })); return alt; }
+    /* Seiten fragen immer nach, ob es eine neuere Fassung gibt (no-cache). Unverändert kommt nur ein kurzes Ja zurück, nicht die ganze Datei */
     /* Schwaches WLAN: nach 4 Sekunden die gemerkte Fassung nehmen, die neue lädt im Hintergrund fertig */
     e.waitUntil(netz.catch(() => { })); return Promise.race([netz.then(a => a.ok ? a : alt), new Promise(f => setTimeout(f, 4000, alt))]).catch(() => alt);
   })());
