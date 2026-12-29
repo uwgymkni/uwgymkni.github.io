@@ -152,7 +152,7 @@ body.nar:not(.menu) .rail{box-shadow:none}
 .scn.auto .scn-side .btn,.scn.auto .scn-tb .btn{min-height:46px;padding:0 16px}
 .scn .lcd .k{font-size:.98rem}
 .scn .opt svg{display:block;height:min(15vh,110px);width:auto;margin:2px auto 8px}.scn .opts:has(.opt svg) .opt{text-align:center;padding:12px 22px 14px}.scn .opt[aria-pressed="true"] svg{background:#fff;border-radius:4px}
-@media (max-width:600px){body.stu .scn .scn-top{padding-right:60px!important}.scn>.xplain.in-scn,.scn.auto.eng>.xplain.in-scn{width:46px;padding:0;font-size:0;gap:0;justify-content:center}.scn>.xplain.in-scn .xi{margin:0}}
+@media (max-width:600px){body.stu .scn .scn-top{padding-right:0!important}.scn:has(>.xplain.in-scn) .scn-q::before{width:56px!important;height:46px!important}.az .zua{display:none}.az .goal{flex:1 1 100%}.page.scenic .stepnav .nb small{font-size:.8rem;white-space:nowrap}.scn>.xplain.in-scn,.scn.auto.eng>.xplain.in-scn{width:46px;padding:0;font-size:0;gap:0;justify-content:center}.scn>.xplain.in-scn .xi{margin:0}}
 /* Ablesung am Titelbild: weißes Schild */
 .hero .hr{background:#fff;border-radius:6px;padding:9px 16px 10px;color:#33415E;font-family:var(--ui)}.stu .hero .hr:not([hidden]){z-index:3}
 .hero .hr *,.hero .hr b,.hero .hr .hr-k,.hero .hr .hr-h{text-shadow:none!important;opacity:1}.hero .hr b{color:var(--nacht)}.hero .hr .hr-k,.hero .hr .hr-h,.hero .hr .hr-s{color:#33415E;font-size:.98rem;font-weight:500}
@@ -174,3 +174,10 @@ body.stu .sp.scene.on:not([data-v="bild"]){min-height:calc(var(--sh) + 54px)}
 .scn .tchipi.ok,.scn .tchipi.ok .m{color:#07563A}.scn .tchipi.ok{background:#CDEBDB}.scn .v3wrap>svg.v3{overflow:visible}
 @media print{body,body:has(.page.scenic.on),body:has(#pg-start.on),.page.scenic .stepnav{background:#fff!important}}
 header.topbar{background:var(--feld)!important;border-color:transparent!important}header.topbar .tbtn{border-radius:6px;border-color:transparent}
+/* „ziehen“-Schild steht still: Beim Wippen blieben am iPhone Streifen stehen */
+.scn .ghint{animation:none}
+.stepnav .nb,.stepnav .nb *{hyphens:manual;-webkit-hyphens:manual}
+@media (max-width:600px){.page.scenic .kicker{display:none}.page.scenic .stepnav .nb span{font-size:1rem}}
+.scn .plot .stadt.blass .hs{fill:color-mix(in srgb,var(--feld) 45%,#fff)}
+.scn svg.plot:has(.stadt.blass) .vsteps line{stroke-width:7px;stroke-dasharray:1 13}
+.scn .scn-side.ansrow input.num,.scn .scn-side .ansrow input.num{width:58px;min-width:0}

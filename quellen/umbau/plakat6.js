@@ -20,19 +20,19 @@
   const zufall = s => () => (s = s * 16807 % 2147483647) / 2147483647;
   const box = (g, x, y, w, h, f, rx, o) => S('rect', Object.assign({ x: x.toFixed(1), y: y.toFixed(1), width: Math.max(0, w).toFixed(1), height: Math.max(0, h).toFixed(1), fill: f, rx: rx || 0 }, o || {}), g);
   /* Häuserblöcke, Parks und Bäume zwischen den Gassen; die Straße (Funktion f) und die Achsen bleiben frei */
-  function stadt(pl, f, a, b, halb, frei2) {
+  function stadt(pl, f, a, b, halb, frei2, schlicht) {
     const g = S('g', { class: 'stadt', 'clip-path': pl.cid }, pl.g.grid), r = zufall(11), xt = pl.ao.xt || 1, yt = pl.ao.yt || 1, cw = pl.X(xt) - pl.X(0), ch = pl.Y(0) - pl.Y(yt), gr = [...pl.g.grid.children].indexOf(g), K = [];
     for (let i = 0; i <= 200; i++) { const x = a + (b - a) * i / 200; K.push([pl.X(x), pl.Y(f(x))]); }
     const ax = pl.X(0), ay = pl.Y(0), L = pl.pl, R = pl.W - pl.pr, T = pl.pt, B = pl.H - pl.pb;
     const frei = (x, y, w, h, d) => K.every(([p, q]) => Math.hypot(Math.max(x - p, 0, p - x - w), Math.max(y - q, 0, q - y - h)) > d) && !(pl.y0 < 0 && y < ay + 30 && y + h > ay - 6) && !(pl.x0 < -1 && x < ax + 6 && x + w > ax - 36) && x >= L && x + w <= R && y >= T && y + h <= B && !(frei2 || []).some(([p, q, v, z]) => x < p + v && x + w > p && y < q + z && y + h > q);
-    const S1 = S('g', { class: 'sch' }, g), H = S('g', {}, g), dach = ['#fff', '#fff', '#fff', '#fff', ROT, NACHT, 'tief', 'tief'], luft = 8;
+    const S1 = S('g', { class: 'sch' }, g), H = S('g', {}, g), dach = schlicht ? ['#fff'] : ['#fff', '#fff', '#fff', '#fff', ROT, NACHT, 'tief', 'tief'], luft = schlicht ? 9 : 8;
     for (let i = Math.floor(pl.x0 / xt); i < pl.x1 / xt; i++) for (let j = Math.floor(pl.y0 / yt); j < pl.y1 / yt; j++) {
       const x0 = pl.X(i * xt) + luft, y0 = pl.Y((j + 1) * yt) + luft, w = cw - 2 * luft, h = ch - 2 * luft, q = r();
-      if (r() < .13 && frei(x0, y0, w, h, halb + 5)) { box(H, x0, y0, w, h, '#5DA865', 3); for (let k = 0; k < 6; k++) S('circle', { cx: (x0 + 9 + r() * (w - 18)).toFixed(1), cy: (y0 + 8 + r() * (h - 16)).toFixed(1), r: (5 + r() * 4).toFixed(1), fill: '#2F7D45' }, H); continue; }
-      (q < .25 ? [[0, 0, 1, 1]] : q < .62 ? [[0, 0, .46, 1], [.56, 0, .44, .44], [.56, .56, .44, .44]] : [[0, 0, .6, .44], [0, .58, .28, .42], [.4, .58, .6, .42], [.7, 0, .3, .44]]).forEach(([p, s, c, d]) => {
+      if (r() < .13 && frei(x0, y0, w, h, halb + 5)) { box(H, x0, y0, w, h, schlicht ? '#A9D8B4' : '#5DA865', 3); if (schlicht) continue; for (let k = 0; k < 6; k++) S('circle', { cx: (x0 + 9 + r() * (w - 18)).toFixed(1), cy: (y0 + 8 + r() * (h - 16)).toFixed(1), r: (5 + r() * 4).toFixed(1), fill: '#2F7D45' }, H); continue; }
+      (schlicht || q < .25 ? [[0, 0, 1, 1]] : q < .62 ? [[0, 0, .46, 1], [.56, 0, .44, .44], [.56, .56, .44, .44]] : [[0, 0, .6, .44], [0, .58, .28, .42], [.4, .58, .6, .42], [.7, 0, .3, .44]]).forEach(([p, s, c, d]) => {
         const x = x0 + p * w, y = y0 + s * h, bw = c * w, bh = d * h, col = dach[Math.floor(r() * dach.length)], art = r(); if (!frei(x, y, bw, bh, halb + 5)) return;
         S('path', { d: `M${(x + bw).toFixed(1)} ${y.toFixed(1)}l6 6v${bh.toFixed(1)}h${(-bw).toFixed(1)}l-6 -6Z`, class: 'hs' }, S1); const e = box(H, x, y, bw, bh, col === 'tief' ? '#fff' : col); if (col === 'tief') e.setAttribute('class', 'ht');
-        const f2 = col === '#fff' ? 'rgba(20,33,61,.11)' : col === NACHT ? '#2A3B63' : 'rgba(20,33,61,.17)';
+        if (schlicht) return; const f2 = col === '#fff' ? 'rgba(20,33,61,.11)' : col === NACHT ? '#2A3B63' : 'rgba(20,33,61,.17)';
         if (art < .45) bw > bh ? box(H, x, y + bh / 2, bw, bh / 2, f2) : box(H, x + bw / 2, y, bw / 2, bh, f2); else if (art < .75 && bw > 26 && bh > 20) box(H, x + 5, y + 5, bw - 10, bh - 10, f2);
       });
     }
@@ -111,4 +111,20 @@
 
   /* ---------- Raumbilder größer: der leere Rand der Zeichenfläche fällt weg ---------- */
   if (typeof View3 === 'function') { const v0 = View3; View3 = function (o) { const V = v0(o), W = V.o.W, H = V.o.H; if (W === 960 && H >= 480) V.sv.setAttribute('viewBox', `${W * .15} ${H * .07} ${W * .7} ${H * .86}`); return V; }; }
+
+  /* Häuserblöcke auch ohne Straße (Luftlinie) */
+  window.STADT = (pl, frei) => stadt(pl, () => 1e5, pl.x0, pl.x1, 0, frei, true);
+
+  /* ---------- Achsenzahlen ausdünnen, bevor sie sich berühren: jede zweite, jede fünfte ... ---------- */
+  window.DUENN = () => document.querySelectorAll('.page.on .sp.on svg.plot').forEach(sv => {
+    const g = [...sv.children].find(e => e.tagName === 'g' && e.querySelector(':scope > .plan')); if (!g || !sv.getClientRects().length) return;
+    const T = [...g.children].filter(e => e.tagName === 'text' && !e.classList.contains('lb') && e.textContent.trim());
+    [['middle', 'x', 'width', 7], ['end', 'y', 'height', -3]].forEach(([an, k, mass, luft]) => {
+      const L = T.filter(t => t.getAttribute('text-anchor') === an).map(e => ({ e, p: +e.getAttribute(k), v: parseFloat(e.textContent.replace(/[\s\u202f.]/g, '').replace('−', '-').replace(',', '.')) })).sort((a, b) => a.p - b.p); if (L.length < 3) return;
+      L.forEach(o => { o.e.style.display = ''; }); let d = 1e9, w = 0; L.forEach((o, i) => { if (i) d = Math.min(d, Math.abs(o.p - L[i - 1].p)); w = Math.max(w, o.e.getBBox()[mass]); });
+      const n = [1, 2, 5, 10, 20].find(m => m * d >= w + luft) || 20; if (n === 1) return;
+      const dv = Math.abs(L[1].v - L[0].v), zahl = dv > 0 && L.every(o => isFinite(o.v));
+      L.forEach((o, i) => { const q = zahl ? Math.round(o.v / dv) : i; if (q % n) o.e.style.display = 'none'; });
+    });
+  });
 })();
