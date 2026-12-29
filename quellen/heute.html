@@ -73,6 +73,8 @@ textarea.sa{min-height:0;font-family:inherit;font-size:19px;font-weight:550;line
 </head>
 <body>
 <nav id="kopf" aria-label="Bereiche"></nav>
+<script>/* Bleibt die Seite leer, steht hier, woran es liegt */
+addEventListener('error',function(e){var k=document.getElementById('kopf'),l=document.getElementById('l');if(!e.message||!l||l.textContent.trim())return;l.innerHTML='<h2>Die Seite konnte nicht starten.</h2><p>Lade sie bitte neu. Hilft das nicht, schick diese Zeile weiter:</p><p style="font:15px/1.4 monospace;overflow-wrap:anywhere"></p><p><a href="/kurve/">Alle Klassen</a></p>';l.querySelectorAll('p')[1].textContent=e.message+' ('+(e.filename||'').split('/').slice(3).join('/')+':'+e.lineno+')'})</script>
 <main id="w"><section id="l"></section><section id="r" aria-live="polite"></section></main>
 <script src="/lern.js"></script>
 <script src="fragen.js"></script>

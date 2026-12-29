@@ -36,6 +36,8 @@ i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;fo
 </head>
 <body>
 <nav id="kopf" aria-label="Bereiche"></nav>
+<script>/* Bleibt die Seite leer, steht hier, woran es liegt */
+addEventListener('error',function(e){var k=document.getElementById('kopf'),l=document.getElementById('l');if(!e.message||!l||l.textContent.trim())return;l.innerHTML='<h2>Die Seite konnte nicht starten.</h2><p>Lade sie bitte neu. Hilft das nicht, schick diese Zeile weiter:</p><p style="font:15px/1.4 monospace;overflow-wrap:anywhere"></p><p><a href="/kurve/">Alle Klassen</a></p>';l.querySelectorAll('p')[1].textContent=e.message+' ('+(e.filename||'').split('/').slice(3).join('/')+':'+e.lineno+')'})</script>
 <main id="w"><section id="l"></section><section id="r" aria-live="off"></section></main>
 <div id="marker" aria-hidden="true"></div>
 <script src="/lern.js"></script>

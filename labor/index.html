@@ -95,9 +95,195 @@ i{font-size:1em}.gl{font-weight:500;font-family:"STIX Two Text",Georgia,serif;fo
 </head>
 <body>
 <nav id="kopf" aria-label="Bereiche"></nav>
+<script>/* Bleibt die Seite leer, steht hier, woran es liegt */
+addEventListener('error',function(e){var k=document.getElementById('kopf'),l=document.getElementById('l');if(!e.message||!l||l.textContent.trim())return;l.innerHTML='<h2>Die Seite konnte nicht starten.</h2><p>Lade sie bitte neu. Hilft das nicht, schick diese Zeile weiter:</p><p style="font:15px/1.4 monospace;overflow-wrap:anywhere"></p><p><a href="/kurve/">Alle Klassen</a></p>';l.querySelectorAll('p')[1].textContent=e.message+' ('+(e.filename||'').split('/').slice(3).join('/')+':'+e.lineno+')'})</script>
 <main id="w"><section id="l"></section><section id="r" aria-live="off"></section></main>
 <div id="marker" aria-hidden="true"></div>
-<script src="/lern.js"></script>
+<script>/* /lern.js */
+/* Gemeinsames Werkzeug der Oberstufe (27.12.2026): Lernstand sichern und mitnehmen, Rechenblatt, ohne WLAN.
+   Wird von portal.js, der Startseite und /heute/ geladen. Speichert nur am Gerät, nichts verlässt es von selbst. */
+(function () {
+  'use strict'; if (window.LERN) return; var D = document, N = navigator;
+  function el(n, c, t, f) { var e = D.createElement(n); if (c) e.className = c; if (t != null) e.textContent = t; if (n === 'button') e.type = 'button'; if (f) e.onclick = f; return e; }
+
+  /* ---------- Lernstand sichern: ein Code für alle Klassen und den Maturatrainer ----------
+     packe() macht den Code, lies() versteht ihn und alle älteren (MATHE0/1, MT0/1 aus dem Maturatrainer, OM6, OM7),
+     zusammen() führt zwei Stände zusammen: Nichts geht verloren, das Bessere bleibt. vergleich() sagt, was hier ist, was im Code und was zusammen. */
+  /* Nur für dieses Gerät: Farben, Schrift, Rechenblatt, Tagesrunden und angefangene Probeschularbeiten */
+  var OHNE = /^(om5-blatt|om-fz|om-theme|om-beamer|om7-beam|om6-schrift|mt\.hell|portal\.(start|kurve)|heute\.(tipp|runde|farbe)|gang\.(kal|front))$|[-.](theme|fz|z|slim|ps|genau|probe\w*|lauf|tag|entwurf)$/;
+  /* Die Unterstufe hat ihre eigene Sicherung (unterstufe/sichern.js) */
+  var UNTER = /^om-(1kl|unter|wabensaal|zahlenwald|koloss|nachtschicht|elster|licht|hotel|bergwerk)-/;
+  var MEIN = /^(om[5-8]|om-|omlz-|(heute|labor|klasse|gang|portal|maturatrainer)\.)/;
+  /* Einstellungen und „zuletzt geöffnet“: Was hier steht, bleibt */
+  var HIER = /[-.](mode|last|stoff)([-.]|$)|^portal\.|^heute\.(id|tonne)$|^om6-heft-aus$/;
+  /* Probeschularbeit der Hüttentour: Verlauf und laufende Arbeit liegen im selben Speicher, nur der Verlauf geht mit */
+  var PS8 = /^om-probesa8-/;
+  var MT = 'maturatrainer.v1', TAG = 864e5;
+  function hol(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function js(v, d) { try { v = JSON.parse(v); return v == null ? d : v; } catch (e) { return d; } }
+  function alles() { var o = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i), v = hol(k); if (MEIN.test(k) && !OHNE.test(k) && !UNTER.test(k) && v != null && v.length < 3e5) o[k] = k === MT ? JSON.stringify(ohneLauf(js(v, {}))) : PS8.test(k) ? JSON.stringify(Object.assign(js(v, {}), { cur: null })) : v; } } catch (e) { } return o; }
+  /* Maturatrainer: laufende Übungsrunde und nicht abgegebener Ernstfall bleiben auf dem Gerät */
+  function ohneLauf(d) { var u = Object.assign({}, d), p = {}; if (u.ue) { u.ue = Object.assign({}, u.ue); delete u.ue.sess; delete u.ue.ans; } Object.keys(u.pm || {}).forEach(function (t) { var r = p[t] = Object.assign({}, u.pm[t]); if (r.start && !r.submitted) { delete r.ansE; delete r.start; } }); if (u.pm) u.pm = p; return u; }
+  function b64(u) { var s = ''; for (var i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function un64(s) { s = s.replace(/=+$/, '').replace(/-/g, '+').replace(/_/g, '/'); if (s.length % 4 === 1) s = s.slice(0, -1); s = atob(s); var u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  async function strom(u, S) { return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(S)).arrayBuffer()); }
+  async function packe() {
+    var u = new TextEncoder().encode(JSON.stringify({ v: 2, t: Date.now(), d: alles() }));
+    return typeof CompressionStream === 'function' ? 'MATHE1.' + b64(await strom(u, new CompressionStream('gzip'))) : 'MATHE0.' + b64(u);
+  }
+  /* Ein Satz hinter dem Code stört nicht: Es wird von hinten gekürzt, bis der Code aufgeht. Zeilenumbrüche mitten im Code sind erlaubt. */
+  async function auf(text, art) {
+    var W = text.split(/\s+/), n, u, V = [], i; for (n = W.length; n > 0 && V.length < 80; n--) V.push(W.slice(0, n).join('').replace(/[^\w+/=-].*$/, ''));
+    var kurz = V[0]; for (i = 1; i < 25 && kurz.length > 40; i++) V.push(kurz.slice(0, -i));
+    for (i = 0; i < V.length; i++) { try { u = un64(V[i]); if (art) u = await strom(u, new DecompressionStream(art)); return JSON.parse(new TextDecoder().decode(u)); } catch (e) { } }
+    return null;
+  }
+  async function lies(code) {
+    var t = String(code), m = /(MATHE[01]\.|MT[01]\.|OM[67]:)([\s\S]*)/.exec(t), o; if (!m) throw new Error('Das ist kein Lernstand. Der Code beginnt mit MATHE.');
+    var a = m[1], halb = new Error('Der Code ist unvollständig. Kopier ihn noch einmal ganz.');
+    if (/^MATHE/.test(a)) { o = await auf(m[2], a === 'MATHE1.' && 'gzip'); if (o && o.d && typeof o.d === 'object') return { t: +o.t || 0, d: rein(o.d) }; }
+    else if (/^MT/.test(a)) { o = await auf(m[2], a === 'MT1.' && 'deflate-raw'); if (o && o.v === 1 && Array.isArray(o.g)) { var d = {}; d[MT] = JSON.stringify(ausMT(o)); return { t: 0, d: d }; } }
+    else { o = await auf(m[2], a === 'OM6:' && 'gzip'); if (o) o = o.k || o; if (o && typeof o === 'object' && !Array.isArray(o)) { o = rein(o); if (Object.keys(o).length) return { t: 0, d: o }; } }
+    throw halb;
+  }
+  function rein(d) { var o = {}; Object.keys(d).forEach(function (k) { if (MEIN.test(k) && !OHNE.test(k) && typeof d[k] === 'string' && d[k].length < 1e6) o[k] = d[k]; }); return o; }
+  /* Der alte Kurzcode des Maturatrainers, in die Form gebracht, die er selbst speichert */
+  function ausMT(o) {
+    var zt = function (n) { return n * TAG + TAG / 2; }, D = { gk: {}, gz: {}, wv: {}, pm: {}, sim: {}, ue: { res: {} }, v2: {}, plan: {} }, K = function (x) { return Object.keys(x || {}); };
+    o.g.forEach(function (k) { if (/^([A-Z]{2} \d|T2)\.\d+$/.test(k)) D.gk[k] = true; }); K(o.s).forEach(function (k) { if (/^[a-z]+$/.test(k)) D.sim[k] = Math.min(9, +o.s[k] || 0); });
+    K(o.z).forEach(function (k) { var x = o.z[k]; D.gz[k] = x.length > 1 ? { s: +x[0], d: zt(x[1]) } : { s: +x[0] }; });
+    K(o.w).forEach(function (k) { var x = o.w[k]; D.wv[k] = { h: x[0], n: x[1], t: zt(x[2]), s: +x[3], d: zt(x[4]) }; });
+    K(o.r).forEach(function (k) { var x = o.r[k]; D.ue.res[k] = Object.assign({ p: +x[0], t: zt(x[1]), h: +x[2] }, x.length > 3 ? { s: +x[3], d: zt(x[4]) } : {}); });
+    K(o.p).forEach(function (k) { D.pm[k] = { points: +o.p[k][0], ts: zt(o.p[k][1]) }; }); if (/^[a-z]{1,2}\d-\d+$/.test(o.l)) D.v2.last = o.l; if (/^\d{4}-\d\d-\d\d$/.test(o.d)) D.plan.ziel = o.d; return D;
+  }
+
+  /* ---------- Zusammenführen ---------- */
+  function ob(x) { return x && typeof x === 'object' && !Array.isArray(x); }
+  function gleich(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function jeder(a, b, f) { a = a || {}; b = b || {}; var o = {}; Object.keys(a).concat(Object.keys(b)).forEach(function (k) { if (!(k in o)) o[k] = !(k in b) ? a[k] : !(k in a) ? b[k] : f(a[k], b[k], k); }); return o; }
+  function neuer(f) { return function (a, b) { return f(b) > f(a) ? b : a; }; }
+  /* Allgemein: Mengen vereinen, Zählerstände und Zeiten nehmen das Größere, Ja schlägt Nein, bei Texten gilt, was hier steht */
+  function mische(a, b) {
+    if (a == null) return b; if (b == null || gleich(a, b)) return a;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      var S = {}, o = a.concat(b).filter(function (x) { var k = JSON.stringify(x); return S[k] ? false : S[k] = true; }); if (o.every(function (x) { return typeof x === 'number'; })) o.sort(function (x, y) { return x - y; }); return o;
+    }
+    if (ob(a) && ob(b)) return jeder(a, b, mische);
+    if (typeof a === 'number' && typeof b === 'number') return Math.max(a, b); if (typeof a === 'boolean' || typeof b === 'boolean') return a || b; return a;
+  }
+  /* Mitschriften ohne Zeitangabe: der gemeinsame Anfang einmal, dann beide Fortsetzungen. Zweimal einspielen ändert nichts */
+  function strang(a, b) { a = a || []; b = b || []; var i = 0; while (i < a.length && i < b.length && gleich(a[i], b[i])) i++; var r = b.slice(i); if (!r.length) return a; var s = JSON.stringify(r).slice(1, -1); return JSON.stringify(a).indexOf(s) >= 0 ? a : a.concat(r); }
+
+  function mehr(x, y) { return Math.max(x, y); }
+  function reihe(a, b) { return a.map(function (x, i) { return Math.max(x, b[i] || 0); }); }
+  /* Speicher mit eigener Bedeutung. Wiederholungen: Es gilt der Eintrag, der zuletzt geübt wurde */
+  var EIGEN = [
+    [/^heute\.v1$/, function (a, b) {
+      var o = mische(a, b); o.k = a.k || b.k || 0; o.kap = jeder(b.kap, a.kap, function (x, y) { return y; }); o.zf = jeder(a.zf, b.zf, mehr); o.log = strang(a.log, b.log).slice(-1500);
+      o.q = jeder(a.q, b.q, function (x, y) { var z = (y[3] || 0) > (x[3] || 0) ? y : (x[3] || 0) > (y[3] || 0) ? x : x[0] <= y[0] ? x : y; z = z.slice(); z[2] = Math.max(x[2] || 0, y[2] || 0); return z; });
+      var T = {}; (a.tage || []).concat(b.tage || []).forEach(function (x) { if (!T[x[0]] || x[2] > T[x[0]][2]) T[x[0]] = x; }); o.tage = Object.keys(T).map(function (k) { return T[k]; }).sort(function (x, y) { return x[0] - y[0]; }).slice(-60); return o;
+    }],
+    [/^klasse\.v1$/, function (a, b) { return { t: Math.min(a.t || b.t, b.t || a.t), k: a.k || b.k, d: jeder(a.d, b.d, neuer(function (x) { return x[2] || 0; })) }; }],
+    [/^om5-ik$/, function (a, b) { return { v: a.v || 1, st: jeder(a.st, b.st, function (x, y) { return Math.min(x, y); }), r: jeder(a.r, b.r, function (x, y) { return mische(x, y).sort(function (p, q) { return p[0] - q[0]; }).slice(-12); }) }; }],
+    [/-bau$/, function (a, b) { return jeder(a, b, function (x, y) { return { due: Math.min(x.due, y.due), n: Math.max(x.n, y.n) }; }); }],
+    /* Dunkelkammer: r und die Liste b gelten von der Seite, auf der die Aufgabe öfter dran war */
+    [/^om7-via$/, function (a, b) {
+      var o = mische(a, b), n = function (s, id) { var x = (s.t || {})[id] || {}; return (x.ok || 0) + (x.bad || 0); }, wer = function (id) { return n(b, id) > n(a, id) ? b : a; }; o.tag = a.tag || {}; o.r = {}; o.b = [];
+      Object.keys(Object.assign({}, a.r, b.r)).forEach(function (id) { var s = wer(id); o.r[id] = (s.r || {})[id] || (a.r || {})[id] || (b.r || {})[id]; }); (a.b || []).concat(b.b || []).forEach(function (id) { if (o.b.indexOf(id) < 0 && (n(a, id) === n(b, id) || (wer(id).b || []).indexOf(id) >= 0)) o.b.push(id); }); return o;
+    }],
+    /* Liniennetz: log merkt den letzten Versuch, rep gehört dazu */
+    [/^om-(liniennetz-6|huettentour-8|glocknerrunde-8|integral-t2)-v1$/, function (a, b) {
+      var o = mische(a, b), z = function (s, k) { return ((s.log || {})[k] || {}).ts || 0; }; if (a.heute || b.heute) o.heute = a.heute || b.heute;
+      if (o.log) o.log = jeder(a.log, b.log, function (x, y) { return Object.assign({}, x, y, (x.ts || 0) >= (y.ts || 0) ? x : y, { n: Math.max(x.n || 0, y.n || 0), ok: Math.max(x.ok || 0, y.ok || 0) }); }); if (o.rep) o.rep = jeder(a.rep, b.rep, function (x, y, k) { return z(b, k) > z(a, k) ? y : x; }); return o;
+    }],
+    [PS8, function (a, b) { return Object.assign({}, b, a, { cur: a.cur || null, hist: mische(a.hist || [], b.hist || []).sort(function (x, y) { return y.d - x.d; }) }); }],
+    /* Zählerstände in einer Liste: je Platz das Größere */
+    [/^om5sum-/, reihe],
+    [/^labor\.v1$/, function (a, b) { var o = mische(a, b); if (a.muenz && b.muenz) o.muenz = reihe(a.muenz, b.muenz); return o; }],
+    [/^maturatrainer\.v1$/, function (a, b) {
+      var o = mische(a, b), t = neuer(function (x) { return x.t || 0; }); o.gk = jeder(a.gk, b.gk, function (x, y) { return x || y; });
+      o.ca = jeder(a.ca, b.ca, function (x, y) { return (y.s == null ? -1 : y.s) > (x.s == null ? -1 : x.s) ? y : x; }); o.gz = jeder(a.gz, b.gz, neuer(function (x) { return (x.s || 0) + (x.d == null ? 10 : 0); })); o.wv = jeder(a.wv, b.wv, t); o.ci = jeder(a.ci, b.ci, t);
+      Object.keys(o.wv).forEach(function (k) { var x = o.wv[k]; if (!x || !/^[a-z]{1,2}\d-\d+-\d+-a$/.test(x.h)) delete o.wv[k]; else x.n = String(x.n).replace(/[<>&]/g, ''); });
+      var u = a.ue || {}, w = b.ue || {}; o.ue = Object.assign({}, w, u, { res: jeder(u.res, w.res, t) });
+      o.pm = jeder(a.pm, b.pm, function (x, y) { var lauf = x.start && !x.submitted, r = !lauf && y.submitted && (!x.submitted || (y.ts || 0) > (x.ts || 0)) ? Object.assign({}, x, y) : Object.assign({}, y, x); if (typeof y.points === 'number' && (typeof x.points !== 'number' || (y.ts || 0) > (x.ts || 0))) { r.points = y.points; r.ts = y.ts; } r.ans = Object.assign({}, y.ans, x.ans); if (lauf) ['submitted', 'showRes', 'left'].forEach(function (z) { if (z in x) r[z] = x[z]; else delete r[z]; }); return r; });
+      if (a.mix || b.mix) { o.mix = a.mix || b.mix; var M = (a.mix ? a : b).pm || {}; if (M.mix) o.pm.mix = M.mix; else delete o.pm.mix; }
+      o.v2 = Object.assign({}, b.v2, a.v2); o.v3 = Object.assign({}, b.v3, a.v3); if ((b.v3 || {}).checkinFertig) o.v3.checkinFertig = 1; o.plan = Object.keys(a.plan || {}).length ? a.plan : b.plan || {}; return o;
+    }]
+  ];
+  function zwei(k, a, b) {
+    if (k === MT && a == null) a = '{}'; if (a == null) return b; if (b == null || a === b || UNTER.test(k) || HIER.test(k)) return a;
+    if (k === 'om-i3-visited') return a.split(',').concat(b.split(',')).filter(function (x, i, L) { return x && L.indexOf(x) === i; }).join(',');
+    var A = js(a), B = js(b); if (A === undefined || B === undefined || A === null || typeof A !== typeof B) return a; var r = null; EIGEN.forEach(function (e) { if (e[0].test(k)) r = e[1]; });
+    try { return JSON.stringify((r || mische)(A, B)); } catch (e) { return a; }
+  }
+  /* Nur die Teile, in denen sich durch den Code etwas ändert */
+  function zusammen(o) { var n = {}; Object.keys(o.d).forEach(function (k) { var h = hol(k), z = zwei(k, h, o.d[k]); if (z !== h) n[k] = z; }); summen(n, function (k) { return k in n ? n[k] : hol(k); }); return n; }
+  /* Die 5. und 6. Klasse merken je Kapitel eine Summe: aus den vereinten Schritten neu rechnen */
+  var BU = { zahlenmengen: 'z', terme: 'e', funktionen: 'f', mengen: 'm', gleichungen: 'g', quad: 'q', trig: 't', vek: 'v' }, BU6 = { fun: 'f', poly: 'p', log: 'l', exp: 'e', trig: 't', mod: 'g', vek: 'v', vek3: 'r', stat: 's' };
+  function schritte(v) { var p = js(v, {}), s = 0; Object.keys(p).forEach(function (k) { s += ((p[k] || {}).d || []).length; }); return s; }
+  function summen(n, get) { Object.keys(BU).forEach(function (k) { var p = 'om5' + BU[k] + '-prog-S', q = 'om5sum-' + k + '-S', x = js(get(q)); if (p in n && Array.isArray(x)) n[q] = JSON.stringify([Math.min(x[1], Math.max(x[0], schritte(get(p)))), x[1]]); });
+    var h = 'om6-hub-prog-S', H = js(get(h)), neu = false; if (H) { Object.keys(BU6).forEach(function (k) { var p = 'om6' + BU6[k] + '-prog-S', x = H[k]; if (p in n && x) { var d = Math.min(x.n || 999, Math.max(x.d || 0, schritte(get(p)))); if (d !== x.d) { x.d = d; neu = true; } } }); if (neu) n[h] = JSON.stringify(H); } }
+  function setze(o) { var n = zusammen(o), z = 0; Object.keys(n).forEach(function (k) { try { localStorage.setItem(k, n[k]); z++; } catch (e) { } }); return z; }
+
+  /* Was geschafft ist, je Bereich: [Name, Mehrzahl, hier, im Code, zusammen] */
+  function zaehle(get, keys) {
+    var s = { 5: 0, 6: 0, 7: schritte(get('om7-prog')), 8: schritte(get('om8g-prog')), M: 0, U: 0, H: 0 }, m = js(get(MT), {}).gk || {};
+    keys.forEach(function (k) { if (/^om5[a-z]-prog-S$/.test(k)) s[5] += schritte(get(k)); if (/^om6[a-z]*\d?-prog-S$/.test(k)) s[6] += schritte(get(k)); if (/^om-(hoehenmeter-5|liniennetz-6|huettentour-8|glocknerrunde-8|integral-t2)-v1$/.test(k)) s.U += Object.keys(js(get(k), {}).done || {}).length; });
+    var v = js(get('om7-via'), {}).t || {}; s.U += Object.keys(v).filter(function (k) { return v[k].ok > 0; }).length; s.M = Object.keys(m).filter(function (k) { return m[k]; }).length; s.H = Object.keys(js(get('heute.v1'), {}).q || {}).length; return s;
+  }
+  function vergleich(o) {
+    var n = zusammen(o), L = []; try { for (var i = 0; i < localStorage.length; i++) L.push(localStorage.key(i)); } catch (e) { } var K = Object.keys(o.d), H = zaehle(hol, L), C = zaehle(function (k) { return k in o.d ? o.d[k] : null; }, K), Z = zaehle(function (k) { return k in n ? n[k] : hol(k); }, L.concat(K.filter(function (k) { return L.indexOf(k) < 0; })));
+    return [['5', '5. Klasse', 'Schritte'], ['6', '6. Klasse', 'Schritte'], ['7', '7. Klasse', 'Schritte'], ['8', '8. Klasse', 'Schritte'], ['M', 'Matura', 'Stationen'], ['U', 'Übungen', 'Aufgaben'], ['H', '„Heute“', 'Fragen']].map(function (x) { return { name: x[1], was: x[2], hier: H[x[0]], code: C[x[0]], neu: Z[x[0]] }; }).filter(function (x) { return x.hier || x.code; });
+  }
+  /* Für die Erinnerung im Maturatrainer: Hier wurde gerade gesichert */
+  function gesichert() { var d = js(hol(MT)); if (!d) return; d.v3 = d.v3 || {}; d.v3.sich = { t: Date.now(), n: Object.keys(d.gk || {}).filter(function (k) { return d.gk[k]; }).length }; try { localStorage.setItem(MT, JSON.stringify(d)); } catch (e) { } }
+  try { if (N.storage && N.storage.persist) N.storage.persisted().then(function (j) { if (!j) N.storage.persist(); }).catch(function () { }); } catch (e) { }
+
+  /* ---------- Ohne WLAN: was einmal offen war, bleibt ---------- */
+  if ('serviceWorker' in N && location.protocol === 'https:') addEventListener('load', function () { N.serviceWorker.register('/sw.js').catch(function () { }); });
+
+  /* ---------- Rechenblatt ---------- */
+  var B = null, STIFT = false;
+  function css() {
+    if (D.getElementById('lern-css')) return; var s = el('style'); s.id = 'lern-css';
+    s.textContent = '.lern-blatt{position:fixed;z-index:2147479000;display:flex;flex-direction:column;background:#fff;color:#14275A;font:600 16px/1.2 system-ui,sans-serif;box-shadow:0 0 34px rgba(0,0,0,.34);-webkit-user-select:none;user-select:none}.lern-blatt[hidden]{display:none}' +
+      '.lern-blatt .lb-w{flex:none;display:flex;align-items:center;gap:2px;padding:4px 6px;border-bottom:1.5px solid #B9D3E4;background:#EEF6FB}.lern-blatt button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:44px;padding:0 11px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;font:600 15px/1 inherit;white-space:nowrap}.lern-blatt button:hover{background:#D7E9F4}.lern-blatt button[aria-pressed=true]{background:#14275A;color:#fff}.lern-blatt button:focus-visible{outline:3px solid #14275A;outline-offset:-3px}.lern-blatt .lb-f{flex:1}' +
+      '.lern-blatt .lb-t{flex:1;position:relative;min-height:0;touch-action:none;cursor:crosshair;background-image:linear-gradient(#D3E6F2 1px,transparent 1px),linear-gradient(90deg,#D3E6F2 1px,transparent 1px);background-size:22px 22px}.lern-blatt canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.lern-blatt p{position:absolute;left:16px;top:12px;margin:0;color:#5A6B8E;font-weight:500;pointer-events:none}@media print{.lern-blatt{display:none}}';
+    D.head.append(s);
+  }
+  /* host: Element, in dem das Blatt liegt (dann ohne eigenen Rahmen), sonst schwebt es rechts oder unten */
+  function blatt(host, o) {
+    css(); o = o || {}; var W = el('div', 'lern-blatt'), T = el('div', 'lb-t'), c = el('canvas'), hin = el('p', '', 'Platz zum Rechnen. Stift oder Finger.'), L = el('div', 'lb-w'), S = [], rad = false, z = null, K = null;
+    W.setAttribute('aria-label', 'Rechenblatt');
+    var br = el('button', '', 'Radieren', function () { rad = !rad; br.setAttribute('aria-pressed', String(rad)); }); br.setAttribute('aria-pressed', 'false');
+    L.append(br, el('button', '', 'Zurück', function () { S.pop(); mal(); }), el('button', '', 'Leeren', function () { S = []; mal(); }), el('span', 'lb-f'));
+    if (o.seite) L.append(el('button', '', 'Seite wechseln', o.seite)); if (o.zu) { var x = el('button', '', '✕', o.zu); x.setAttribute('aria-label', 'Rechenblatt schließen'); L.append(x); }
+    T.append(hin, c); W.append(L, T); if (host) { W.style.position = 'static'; W.style.height = '100%'; W.style.boxShadow = 'none'; }
+    (host || D.body).append(W);
+    function zug(a) { K.strokeStyle = '#14275A'; K.lineCap = K.lineJoin = 'round'; for (var i = 1; i < a.length; i++) { K.lineWidth = a[i][2]; K.beginPath(); K.moveTo(a[i - 1][0], a[i - 1][1]); K.lineTo(a[i][0], a[i][1]); K.stroke(); } }
+    function mal() { var r = c.getBoundingClientRect(), q = Math.min(2, devicePixelRatio || 1); if (!r.width) return; c.width = r.width * q; c.height = r.height * q; K = c.getContext('2d'); K.scale(q, q); S.forEach(zug); hin.hidden = S.length > 0; }
+    function ort(e) { var r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top, e.pointerType === 'pen' ? 1.1 + (e.pressure || .4) * 3 : 2.6]; }
+    function weg(p) { var n = S.length; S = S.filter(function (a) { return !a.some(function (q) { return Math.hypot(q[0] - p[0], q[1] - p[1]) < 13; }); }); if (S.length !== n) mal(); }
+    c.addEventListener('pointerdown', function (e) { if (e.pointerType === 'pen') STIFT = true; if (e.pointerType === 'touch' && STIFT) return; e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) { } var p = ort(e); if (rad) { z = 'rad'; return weg(p); } z = [p, [p[0] + .2, p[1], p[2]]]; S.push(z); if (!K) mal(); zug(z); hin.hidden = true; });
+    c.addEventListener('pointermove', function (e) { if (!z) return; if (z === 'rad') return weg(ort(e)); (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(function (k) { z.push(ort(k)); zug(z.slice(-2)); }); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { c.addEventListener(n, function () { z = null; }); }); c.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+    if (window.ResizeObserver) new ResizeObserver(mal).observe(T); setTimeout(mal, 0);
+    return { el: W, leer: function () { S = []; mal(); }, hat: function () { return S.length > 0; }, mal: mal };
+  }
+  /* Schwebendes Blatt neben dem Modul. platz(px, seite) macht dem Blatt Platz, wenn das Modul in einem Rahmen liegt. */
+  var SEITE = 'rechts';
+  function lege(platz) {
+    if (!B || B.el.hidden) { platz && platz(0, 'rechts'); return; } var s = B.el.style, hoch = innerWidth < 900 || innerWidth < innerHeight, w = Math.round(innerWidth * .42), h = Math.round((innerHeight - 56) * .42);
+    if (hoch) { s.left = s.right = '0'; s.bottom = '0'; s.top = 'auto'; s.width = 'auto'; s.height = h + 'px'; platz && platz(h, 'unten'); }
+    else { s.top = 'var(--pl,56px)'; s.bottom = '0'; s.height = 'auto'; s.width = w + 'px'; s.left = SEITE === 'links' ? '0' : 'auto'; s.right = SEITE === 'links' ? 'auto' : '0'; platz && platz(w, SEITE); }
+  }
+  function schalte(platz) {
+    if (!B) { B = blatt(null, { zu: function () { schalte(platz); }, seite: function () { SEITE = SEITE === 'rechts' ? 'links' : 'rechts'; lege(platz); } }); B.el.hidden = true; addEventListener('resize', function () { lege(platz); }); }
+    B.el.hidden = !B.el.hidden; lege(platz); return !B.el.hidden;
+  }
+  window.LERN = { packe: packe, lies: lies, setze: setze, vergleich: vergleich, gesichert: gesichert, blatt: blatt, schalte: schalte, offen: function () { return !!B && !B.el.hidden; } };
+})();
+</script>
 <script>
 /* Lernstand der fünf Bereiche. Alle Module liegen unter derselben Adresse, deshalb kann diese Seite lesen, was sie im Browser speichern. */
 const STAND = (() => {
@@ -199,13 +385,3837 @@ const code64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.st
 /* Was beim Verlassen einer Seite aufhören muss (Kamera, Uhren) */
 let AUS = [];
 </script>
-<script src="../heute/qr.js"></script>
-<script src="faden.js"></script>
-<script src="falle.js"></script>
-<script src="haende.js"></script>
-<script src="muenzen.js"></script>
-<script src="aruco.js"></script>
-<script src="gang.js"></script>
+<script>/* ../heute/qr.js */
+//---------------------------------------------------------------------
+//
+// QR Code Generator for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//  http://www.opensource.org/licenses/mit-license.php
+//
+// The word 'QR Code' is registered trademark of
+// DENSO WAVE INCORPORATED
+//  http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+
+var qrcode = function() {
+
+  //---------------------------------------------------------------------
+  // qrcode
+  //---------------------------------------------------------------------
+
+  /**
+   * qrcode
+   * @param typeNumber 1 to 40
+   * @param errorCorrectionLevel 'L','M','Q','H'
+   */
+  var qrcode = function(typeNumber, errorCorrectionLevel) {
+
+    var PAD0 = 0xEC;
+    var PAD1 = 0x11;
+
+    var _typeNumber = typeNumber;
+    var _errorCorrectionLevel = QRErrorCorrectionLevel[errorCorrectionLevel];
+    var _modules = null;
+    var _moduleCount = 0;
+    var _dataCache = null;
+    var _dataList = [];
+
+    var _this = {};
+
+    var makeImpl = function(test, maskPattern) {
+
+      _moduleCount = _typeNumber * 4 + 17;
+      _modules = function(moduleCount) {
+        var modules = new Array(moduleCount);
+        for (var row = 0; row < moduleCount; row += 1) {
+          modules[row] = new Array(moduleCount);
+          for (var col = 0; col < moduleCount; col += 1) {
+            modules[row][col] = null;
+          }
+        }
+        return modules;
+      }(_moduleCount);
+
+      setupPositionProbePattern(0, 0);
+      setupPositionProbePattern(_moduleCount - 7, 0);
+      setupPositionProbePattern(0, _moduleCount - 7);
+      setupPositionAdjustPattern();
+      setupTimingPattern();
+      setupTypeInfo(test, maskPattern);
+
+      if (_typeNumber >= 7) {
+        setupTypeNumber(test);
+      }
+
+      if (_dataCache == null) {
+        _dataCache = createData(_typeNumber, _errorCorrectionLevel, _dataList);
+      }
+
+      mapData(_dataCache, maskPattern);
+    };
+
+    var setupPositionProbePattern = function(row, col) {
+
+      for (var r = -1; r <= 7; r += 1) {
+
+        if (row + r <= -1 || _moduleCount <= row + r) continue;
+
+        for (var c = -1; c <= 7; c += 1) {
+
+          if (col + c <= -1 || _moduleCount <= col + c) continue;
+
+          if ( (0 <= r && r <= 6 && (c == 0 || c == 6) )
+              || (0 <= c && c <= 6 && (r == 0 || r == 6) )
+              || (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+            _modules[row + r][col + c] = true;
+          } else {
+            _modules[row + r][col + c] = false;
+          }
+        }
+      }
+    };
+
+    var getBestMaskPattern = function() {
+
+      var minLostPoint = 0;
+      var pattern = 0;
+
+      for (var i = 0; i < 8; i += 1) {
+
+        makeImpl(true, i);
+
+        var lostPoint = QRUtil.getLostPoint(_this);
+
+        if (i == 0 || minLostPoint > lostPoint) {
+          minLostPoint = lostPoint;
+          pattern = i;
+        }
+      }
+
+      return pattern;
+    };
+
+    var setupTimingPattern = function() {
+
+      for (var r = 8; r < _moduleCount - 8; r += 1) {
+        if (_modules[r][6] != null) {
+          continue;
+        }
+        _modules[r][6] = (r % 2 == 0);
+      }
+
+      for (var c = 8; c < _moduleCount - 8; c += 1) {
+        if (_modules[6][c] != null) {
+          continue;
+        }
+        _modules[6][c] = (c % 2 == 0);
+      }
+    };
+
+    var setupPositionAdjustPattern = function() {
+
+      var pos = QRUtil.getPatternPosition(_typeNumber);
+
+      for (var i = 0; i < pos.length; i += 1) {
+
+        for (var j = 0; j < pos.length; j += 1) {
+
+          var row = pos[i];
+          var col = pos[j];
+
+          if (_modules[row][col] != null) {
+            continue;
+          }
+
+          for (var r = -2; r <= 2; r += 1) {
+
+            for (var c = -2; c <= 2; c += 1) {
+
+              if (r == -2 || r == 2 || c == -2 || c == 2
+                  || (r == 0 && c == 0) ) {
+                _modules[row + r][col + c] = true;
+              } else {
+                _modules[row + r][col + c] = false;
+              }
+            }
+          }
+        }
+      }
+    };
+
+    var setupTypeNumber = function(test) {
+
+      var bits = QRUtil.getBCHTypeNumber(_typeNumber);
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[Math.floor(i / 3)][i % 3 + _moduleCount - 8 - 3] = mod;
+      }
+
+      for (var i = 0; i < 18; i += 1) {
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+        _modules[i % 3 + _moduleCount - 8 - 3][Math.floor(i / 3)] = mod;
+      }
+    };
+
+    var setupTypeInfo = function(test, maskPattern) {
+
+      var data = (_errorCorrectionLevel << 3) | maskPattern;
+      var bits = QRUtil.getBCHTypeInfo(data);
+
+      // vertical
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 6) {
+          _modules[i][8] = mod;
+        } else if (i < 8) {
+          _modules[i + 1][8] = mod;
+        } else {
+          _modules[_moduleCount - 15 + i][8] = mod;
+        }
+      }
+
+      // horizontal
+      for (var i = 0; i < 15; i += 1) {
+
+        var mod = (!test && ( (bits >> i) & 1) == 1);
+
+        if (i < 8) {
+          _modules[8][_moduleCount - i - 1] = mod;
+        } else if (i < 9) {
+          _modules[8][15 - i - 1 + 1] = mod;
+        } else {
+          _modules[8][15 - i - 1] = mod;
+        }
+      }
+
+      // fixed module
+      _modules[_moduleCount - 8][8] = (!test);
+    };
+
+    var mapData = function(data, maskPattern) {
+
+      var inc = -1;
+      var row = _moduleCount - 1;
+      var bitIndex = 7;
+      var byteIndex = 0;
+      var maskFunc = QRUtil.getMaskFunction(maskPattern);
+
+      for (var col = _moduleCount - 1; col > 0; col -= 2) {
+
+        if (col == 6) col -= 1;
+
+        while (true) {
+
+          for (var c = 0; c < 2; c += 1) {
+
+            if (_modules[row][col - c] == null) {
+
+              var dark = false;
+
+              if (byteIndex < data.length) {
+                dark = ( ( (data[byteIndex] >>> bitIndex) & 1) == 1);
+              }
+
+              var mask = maskFunc(row, col - c);
+
+              if (mask) {
+                dark = !dark;
+              }
+
+              _modules[row][col - c] = dark;
+              bitIndex -= 1;
+
+              if (bitIndex == -1) {
+                byteIndex += 1;
+                bitIndex = 7;
+              }
+            }
+          }
+
+          row += inc;
+
+          if (row < 0 || _moduleCount <= row) {
+            row -= inc;
+            inc = -inc;
+            break;
+          }
+        }
+      }
+    };
+
+    var createBytes = function(buffer, rsBlocks) {
+
+      var offset = 0;
+
+      var maxDcCount = 0;
+      var maxEcCount = 0;
+
+      var dcdata = new Array(rsBlocks.length);
+      var ecdata = new Array(rsBlocks.length);
+
+      for (var r = 0; r < rsBlocks.length; r += 1) {
+
+        var dcCount = rsBlocks[r].dataCount;
+        var ecCount = rsBlocks[r].totalCount - dcCount;
+
+        maxDcCount = Math.max(maxDcCount, dcCount);
+        maxEcCount = Math.max(maxEcCount, ecCount);
+
+        dcdata[r] = new Array(dcCount);
+
+        for (var i = 0; i < dcdata[r].length; i += 1) {
+          dcdata[r][i] = 0xff & buffer.getBuffer()[i + offset];
+        }
+        offset += dcCount;
+
+        var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+        var rawPoly = qrPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+        var modPoly = rawPoly.mod(rsPoly);
+        ecdata[r] = new Array(rsPoly.getLength() - 1);
+        for (var i = 0; i < ecdata[r].length; i += 1) {
+          var modIndex = i + modPoly.getLength() - ecdata[r].length;
+          ecdata[r][i] = (modIndex >= 0)? modPoly.getAt(modIndex) : 0;
+        }
+      }
+
+      var totalCodeCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalCodeCount += rsBlocks[i].totalCount;
+      }
+
+      var data = new Array(totalCodeCount);
+      var index = 0;
+
+      for (var i = 0; i < maxDcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < dcdata[r].length) {
+            data[index] = dcdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      for (var i = 0; i < maxEcCount; i += 1) {
+        for (var r = 0; r < rsBlocks.length; r += 1) {
+          if (i < ecdata[r].length) {
+            data[index] = ecdata[r][i];
+            index += 1;
+          }
+        }
+      }
+
+      return data;
+    };
+
+    var createData = function(typeNumber, errorCorrectionLevel, dataList) {
+
+      var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectionLevel);
+
+      var buffer = qrBitBuffer();
+
+      for (var i = 0; i < dataList.length; i += 1) {
+        var data = dataList[i];
+        buffer.put(data.getMode(), 4);
+        buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+        data.write(buffer);
+      }
+
+      // calc num max data.
+      var totalDataCount = 0;
+      for (var i = 0; i < rsBlocks.length; i += 1) {
+        totalDataCount += rsBlocks[i].dataCount;
+      }
+
+      if (buffer.getLengthInBits() > totalDataCount * 8) {
+        throw 'code length overflow. ('
+          + buffer.getLengthInBits()
+          + '>'
+          + totalDataCount * 8
+          + ')';
+      }
+
+      // end code
+      if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+        buffer.put(0, 4);
+      }
+
+      // padding
+      while (buffer.getLengthInBits() % 8 != 0) {
+        buffer.putBit(false);
+      }
+
+      // padding
+      while (true) {
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD0, 8);
+
+        if (buffer.getLengthInBits() >= totalDataCount * 8) {
+          break;
+        }
+        buffer.put(PAD1, 8);
+      }
+
+      return createBytes(buffer, rsBlocks);
+    };
+
+    _this.addData = function(data, mode) {
+
+      mode = mode || 'Byte';
+
+      var newData = null;
+
+      switch(mode) {
+      case 'Numeric' :
+        newData = qrNumber(data);
+        break;
+      case 'Alphanumeric' :
+        newData = qrAlphaNum(data);
+        break;
+      case 'Byte' :
+        newData = qr8BitByte(data);
+        break;
+      case 'Kanji' :
+        newData = qrKanji(data);
+        break;
+      default :
+        throw 'mode:' + mode;
+      }
+
+      _dataList.push(newData);
+      _dataCache = null;
+    };
+
+    _this.isDark = function(row, col) {
+      if (row < 0 || _moduleCount <= row || col < 0 || _moduleCount <= col) {
+        throw row + ',' + col;
+      }
+      return _modules[row][col];
+    };
+
+    _this.getModuleCount = function() {
+      return _moduleCount;
+    };
+
+    _this.make = function() {
+      if (_typeNumber < 1) {
+        var typeNumber = 1;
+
+        for (; typeNumber < 40; typeNumber++) {
+          var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, _errorCorrectionLevel);
+          var buffer = qrBitBuffer();
+
+          for (var i = 0; i < _dataList.length; i++) {
+            var data = _dataList[i];
+            buffer.put(data.getMode(), 4);
+            buffer.put(data.getLength(), QRUtil.getLengthInBits(data.getMode(), typeNumber) );
+            data.write(buffer);
+          }
+
+          var totalDataCount = 0;
+          for (var i = 0; i < rsBlocks.length; i++) {
+            totalDataCount += rsBlocks[i].dataCount;
+          }
+
+          if (buffer.getLengthInBits() <= totalDataCount * 8) {
+            break;
+          }
+        }
+
+        _typeNumber = typeNumber;
+      }
+
+      makeImpl(false, getBestMaskPattern() );
+    };
+
+    _this.createTableTag = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var qrHtml = '';
+
+      qrHtml += '<table style="';
+      qrHtml += ' border-width: 0px; border-style: none;';
+      qrHtml += ' border-collapse: collapse;';
+      qrHtml += ' padding: 0px; margin: ' + margin + 'px;';
+      qrHtml += '">';
+      qrHtml += '<tbody>';
+
+      for (var r = 0; r < _this.getModuleCount(); r += 1) {
+
+        qrHtml += '<tr>';
+
+        for (var c = 0; c < _this.getModuleCount(); c += 1) {
+          qrHtml += '<td style="';
+          qrHtml += ' border-width: 0px; border-style: none;';
+          qrHtml += ' border-collapse: collapse;';
+          qrHtml += ' padding: 0px; margin: 0px;';
+          qrHtml += ' width: ' + cellSize + 'px;';
+          qrHtml += ' height: ' + cellSize + 'px;';
+          qrHtml += ' background-color: ';
+          qrHtml += _this.isDark(r, c)? '#000000' : '#ffffff';
+          qrHtml += ';';
+          qrHtml += '"/>';
+        }
+
+        qrHtml += '</tr>';
+      }
+
+      qrHtml += '</tbody>';
+      qrHtml += '</table>';
+
+      return qrHtml;
+    };
+
+    _this.createSvgTag = function(cellSize, margin, alt, title) {
+
+      var opts = {};
+      if (typeof arguments[0] == 'object') {
+        // Called by options.
+        opts = arguments[0];
+        // overwrite cellSize and margin.
+        cellSize = opts.cellSize;
+        margin = opts.margin;
+        alt = opts.alt;
+        title = opts.title;
+      }
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      // Compose alt property surrogate
+      alt = (typeof alt === 'string') ? {text: alt} : alt || {};
+      alt.text = alt.text || null;
+      alt.id = (alt.text) ? alt.id || 'qrcode-description' : null;
+
+      // Compose title property surrogate
+      title = (typeof title === 'string') ? {text: title} : title || {};
+      title.text = title.text || null;
+      title.id = (title.text) ? title.id || 'qrcode-title' : null;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var c, mc, r, mr, qrSvg='', rect;
+
+      rect = 'l' + cellSize + ',0 0,' + cellSize +
+        ' -' + cellSize + ',0 0,-' + cellSize + 'z ';
+
+      qrSvg += '<svg version="1.1" xmlns="http://www.w3.org/2000/svg"';
+      qrSvg += !opts.scalable ? ' width="' + size + 'px" height="' + size + 'px"' : '';
+      qrSvg += ' viewBox="0 0 ' + size + ' ' + size + '" ';
+      qrSvg += ' preserveAspectRatio="xMinYMin meet"';
+      qrSvg += (title.text || alt.text) ? ' role="img" aria-labelledby="' +
+          escapeXml([title.id, alt.id].join(' ').trim() ) + '"' : '';
+      qrSvg += '>';
+      qrSvg += (title.text) ? '<title id="' + escapeXml(title.id) + '">' +
+          escapeXml(title.text) + '</title>' : '';
+      qrSvg += (alt.text) ? '<description id="' + escapeXml(alt.id) + '">' +
+          escapeXml(alt.text) + '</description>' : '';
+      qrSvg += '<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>';
+      qrSvg += '<path d="';
+
+      for (r = 0; r < _this.getModuleCount(); r += 1) {
+        mr = r * cellSize + margin;
+        for (c = 0; c < _this.getModuleCount(); c += 1) {
+          if (_this.isDark(r, c) ) {
+            mc = c*cellSize+margin;
+            qrSvg += 'M' + mc + ',' + mr + rect;
+          }
+        }
+      }
+
+      qrSvg += '" stroke="transparent" fill="black"/>';
+      qrSvg += '</svg>';
+
+      return qrSvg;
+    };
+
+    _this.createDataURL = function(cellSize, margin) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      return createDataURL(size, size, function(x, y) {
+        if (min <= x && x < max && min <= y && y < max) {
+          var c = Math.floor( (x - min) / cellSize);
+          var r = Math.floor( (y - min) / cellSize);
+          return _this.isDark(r, c)? 0 : 1;
+        } else {
+          return 1;
+        }
+      } );
+    };
+
+    _this.createImgTag = function(cellSize, margin, alt) {
+
+      cellSize = cellSize || 2;
+      margin = (typeof margin == 'undefined')? cellSize * 4 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+
+      var img = '';
+      img += '<img';
+      img += '\u0020src="';
+      img += _this.createDataURL(cellSize, margin);
+      img += '"';
+      img += '\u0020width="';
+      img += size;
+      img += '"';
+      img += '\u0020height="';
+      img += size;
+      img += '"';
+      if (alt) {
+        img += '\u0020alt="';
+        img += escapeXml(alt);
+        img += '"';
+      }
+      img += '/>';
+
+      return img;
+    };
+
+    var escapeXml = function(s) {
+      var escaped = '';
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charAt(i);
+        switch(c) {
+        case '<': escaped += '&lt;'; break;
+        case '>': escaped += '&gt;'; break;
+        case '&': escaped += '&amp;'; break;
+        case '"': escaped += '&quot;'; break;
+        default : escaped += c; break;
+        }
+      }
+      return escaped;
+    };
+
+    var _createHalfASCII = function(margin) {
+      var cellSize = 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r1, r2, p;
+
+      var blocks = {
+        '██': '█',
+        '█ ': '▀',
+        ' █': '▄',
+        '  ': ' '
+      };
+
+      var blocksLastLineNoMargin = {
+        '██': '▀',
+        '█ ': '▀',
+        ' █': ' ',
+        '  ': ' '
+      };
+
+      var ascii = '';
+      for (y = 0; y < size; y += 2) {
+        r1 = Math.floor((y - min) / cellSize);
+        r2 = Math.floor((y + 1 - min) / cellSize);
+        for (x = 0; x < size; x += 1) {
+          p = '█';
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r1, Math.floor((x - min) / cellSize))) {
+            p = ' ';
+          }
+
+          if (min <= x && x < max && min <= y+1 && y+1 < max && _this.isDark(r2, Math.floor((x - min) / cellSize))) {
+            p += ' ';
+          }
+          else {
+            p += '█';
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          ascii += (margin < 1 && y+1 >= max) ? blocksLastLineNoMargin[p] : blocks[p];
+        }
+
+        ascii += '\n';
+      }
+
+      if (size % 2 && margin > 0) {
+        return ascii.substring(0, ascii.length - size - 1) + Array(size+1).join('▀');
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.createASCII = function(cellSize, margin) {
+      cellSize = cellSize || 1;
+
+      if (cellSize < 2) {
+        return _createHalfASCII(margin);
+      }
+
+      cellSize -= 1;
+      margin = (typeof margin == 'undefined')? cellSize * 2 : margin;
+
+      var size = _this.getModuleCount() * cellSize + margin * 2;
+      var min = margin;
+      var max = size - margin;
+
+      var y, x, r, p;
+
+      var white = Array(cellSize+1).join('██');
+      var black = Array(cellSize+1).join('  ');
+
+      var ascii = '';
+      var line = '';
+      for (y = 0; y < size; y += 1) {
+        r = Math.floor( (y - min) / cellSize);
+        line = '';
+        for (x = 0; x < size; x += 1) {
+          p = 1;
+
+          if (min <= x && x < max && min <= y && y < max && _this.isDark(r, Math.floor((x - min) / cellSize))) {
+            p = 0;
+          }
+
+          // Output 2 characters per pixel, to create full square. 1 character per pixels gives only half width of square.
+          line += p ? white : black;
+        }
+
+        for (r = 0; r < cellSize; r += 1) {
+          ascii += line + '\n';
+        }
+      }
+
+      return ascii.substring(0, ascii.length-1);
+    };
+
+    _this.renderTo2dContext = function(context, cellSize) {
+      cellSize = cellSize || 2;
+      var length = _this.getModuleCount();
+      for (var row = 0; row < length; row++) {
+        for (var col = 0; col < length; col++) {
+          context.fillStyle = _this.isDark(row, col) ? 'black' : 'white';
+          context.fillRect(col * cellSize, row * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrcode.stringToBytes
+  //---------------------------------------------------------------------
+
+  qrcode.stringToBytesFuncs = {
+    'default' : function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        bytes.push(c & 0xff);
+      }
+      return bytes;
+    }
+  };
+
+  qrcode.stringToBytes = qrcode.stringToBytesFuncs['default'];
+
+  //---------------------------------------------------------------------
+  // qrcode.createStringToBytes
+  //---------------------------------------------------------------------
+
+  /**
+   * @param unicodeData base64 string of byte array.
+   * [16bit Unicode],[16bit Bytes], ...
+   * @param numChars
+   */
+  qrcode.createStringToBytes = function(unicodeData, numChars) {
+
+    // create conversion map.
+
+    var unicodeMap = function() {
+
+      var bin = base64DecodeInputStream(unicodeData);
+      var read = function() {
+        var b = bin.read();
+        if (b == -1) throw 'eof';
+        return b;
+      };
+
+      var count = 0;
+      var unicodeMap = {};
+      while (true) {
+        var b0 = bin.read();
+        if (b0 == -1) break;
+        var b1 = read();
+        var b2 = read();
+        var b3 = read();
+        var k = String.fromCharCode( (b0 << 8) | b1);
+        var v = (b2 << 8) | b3;
+        unicodeMap[k] = v;
+        count += 1;
+      }
+      if (count != numChars) {
+        throw count + ' != ' + numChars;
+      }
+
+      return unicodeMap;
+    }();
+
+    var unknownChar = '?'.charCodeAt(0);
+
+    return function(s) {
+      var bytes = [];
+      for (var i = 0; i < s.length; i += 1) {
+        var c = s.charCodeAt(i);
+        if (c < 128) {
+          bytes.push(c);
+        } else {
+          var b = unicodeMap[s.charAt(i)];
+          if (typeof b == 'number') {
+            if ( (b & 0xff) == b) {
+              // 1byte
+              bytes.push(b);
+            } else {
+              // 2bytes
+              bytes.push(b >>> 8);
+              bytes.push(b & 0xff);
+            }
+          } else {
+            bytes.push(unknownChar);
+          }
+        }
+      }
+      return bytes;
+    };
+  };
+
+  //---------------------------------------------------------------------
+  // QRMode
+  //---------------------------------------------------------------------
+
+  var QRMode = {
+    MODE_NUMBER :    1 << 0,
+    MODE_ALPHA_NUM : 1 << 1,
+    MODE_8BIT_BYTE : 1 << 2,
+    MODE_KANJI :     1 << 3
+  };
+
+  //---------------------------------------------------------------------
+  // QRErrorCorrectionLevel
+  //---------------------------------------------------------------------
+
+  var QRErrorCorrectionLevel = {
+    L : 1,
+    M : 0,
+    Q : 3,
+    H : 2
+  };
+
+  //---------------------------------------------------------------------
+  // QRMaskPattern
+  //---------------------------------------------------------------------
+
+  var QRMaskPattern = {
+    PATTERN000 : 0,
+    PATTERN001 : 1,
+    PATTERN010 : 2,
+    PATTERN011 : 3,
+    PATTERN100 : 4,
+    PATTERN101 : 5,
+    PATTERN110 : 6,
+    PATTERN111 : 7
+  };
+
+  //---------------------------------------------------------------------
+  // QRUtil
+  //---------------------------------------------------------------------
+
+  var QRUtil = function() {
+
+    var PATTERN_POSITION_TABLE = [
+      [],
+      [6, 18],
+      [6, 22],
+      [6, 26],
+      [6, 30],
+      [6, 34],
+      [6, 22, 38],
+      [6, 24, 42],
+      [6, 26, 46],
+      [6, 28, 50],
+      [6, 30, 54],
+      [6, 32, 58],
+      [6, 34, 62],
+      [6, 26, 46, 66],
+      [6, 26, 48, 70],
+      [6, 26, 50, 74],
+      [6, 30, 54, 78],
+      [6, 30, 56, 82],
+      [6, 30, 58, 86],
+      [6, 34, 62, 90],
+      [6, 28, 50, 72, 94],
+      [6, 26, 50, 74, 98],
+      [6, 30, 54, 78, 102],
+      [6, 28, 54, 80, 106],
+      [6, 32, 58, 84, 110],
+      [6, 30, 58, 86, 114],
+      [6, 34, 62, 90, 118],
+      [6, 26, 50, 74, 98, 122],
+      [6, 30, 54, 78, 102, 126],
+      [6, 26, 52, 78, 104, 130],
+      [6, 30, 56, 82, 108, 134],
+      [6, 34, 60, 86, 112, 138],
+      [6, 30, 58, 86, 114, 142],
+      [6, 34, 62, 90, 118, 146],
+      [6, 30, 54, 78, 102, 126, 150],
+      [6, 24, 50, 76, 102, 128, 154],
+      [6, 28, 54, 80, 106, 132, 158],
+      [6, 32, 58, 84, 110, 136, 162],
+      [6, 26, 54, 82, 110, 138, 166],
+      [6, 30, 58, 86, 114, 142, 170]
+    ];
+    var G15 = (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0);
+    var G18 = (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0);
+    var G15_MASK = (1 << 14) | (1 << 12) | (1 << 10) | (1 << 4) | (1 << 1);
+
+    var _this = {};
+
+    var getBCHDigit = function(data) {
+      var digit = 0;
+      while (data != 0) {
+        digit += 1;
+        data >>>= 1;
+      }
+      return digit;
+    };
+
+    _this.getBCHTypeInfo = function(data) {
+      var d = data << 10;
+      while (getBCHDigit(d) - getBCHDigit(G15) >= 0) {
+        d ^= (G15 << (getBCHDigit(d) - getBCHDigit(G15) ) );
+      }
+      return ( (data << 10) | d) ^ G15_MASK;
+    };
+
+    _this.getBCHTypeNumber = function(data) {
+      var d = data << 12;
+      while (getBCHDigit(d) - getBCHDigit(G18) >= 0) {
+        d ^= (G18 << (getBCHDigit(d) - getBCHDigit(G18) ) );
+      }
+      return (data << 12) | d;
+    };
+
+    _this.getPatternPosition = function(typeNumber) {
+      return PATTERN_POSITION_TABLE[typeNumber - 1];
+    };
+
+    _this.getMaskFunction = function(maskPattern) {
+
+      switch (maskPattern) {
+
+      case QRMaskPattern.PATTERN000 :
+        return function(i, j) { return (i + j) % 2 == 0; };
+      case QRMaskPattern.PATTERN001 :
+        return function(i, j) { return i % 2 == 0; };
+      case QRMaskPattern.PATTERN010 :
+        return function(i, j) { return j % 3 == 0; };
+      case QRMaskPattern.PATTERN011 :
+        return function(i, j) { return (i + j) % 3 == 0; };
+      case QRMaskPattern.PATTERN100 :
+        return function(i, j) { return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 == 0; };
+      case QRMaskPattern.PATTERN101 :
+        return function(i, j) { return (i * j) % 2 + (i * j) % 3 == 0; };
+      case QRMaskPattern.PATTERN110 :
+        return function(i, j) { return ( (i * j) % 2 + (i * j) % 3) % 2 == 0; };
+      case QRMaskPattern.PATTERN111 :
+        return function(i, j) { return ( (i * j) % 3 + (i + j) % 2) % 2 == 0; };
+
+      default :
+        throw 'bad maskPattern:' + maskPattern;
+      }
+    };
+
+    _this.getErrorCorrectPolynomial = function(errorCorrectLength) {
+      var a = qrPolynomial([1], 0);
+      for (var i = 0; i < errorCorrectLength; i += 1) {
+        a = a.multiply(qrPolynomial([1, QRMath.gexp(i)], 0) );
+      }
+      return a;
+    };
+
+    _this.getLengthInBits = function(mode, type) {
+
+      if (1 <= type && type < 10) {
+
+        // 1 - 9
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 10;
+        case QRMode.MODE_ALPHA_NUM : return 9;
+        case QRMode.MODE_8BIT_BYTE : return 8;
+        case QRMode.MODE_KANJI     : return 8;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 27) {
+
+        // 10 - 26
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 12;
+        case QRMode.MODE_ALPHA_NUM : return 11;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 10;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else if (type < 41) {
+
+        // 27 - 40
+
+        switch(mode) {
+        case QRMode.MODE_NUMBER    : return 14;
+        case QRMode.MODE_ALPHA_NUM : return 13;
+        case QRMode.MODE_8BIT_BYTE : return 16;
+        case QRMode.MODE_KANJI     : return 12;
+        default :
+          throw 'mode:' + mode;
+        }
+
+      } else {
+        throw 'type:' + type;
+      }
+    };
+
+    _this.getLostPoint = function(qrcode) {
+
+      var moduleCount = qrcode.getModuleCount();
+
+      var lostPoint = 0;
+
+      // LEVEL1
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount; col += 1) {
+
+          var sameCount = 0;
+          var dark = qrcode.isDark(row, col);
+
+          for (var r = -1; r <= 1; r += 1) {
+
+            if (row + r < 0 || moduleCount <= row + r) {
+              continue;
+            }
+
+            for (var c = -1; c <= 1; c += 1) {
+
+              if (col + c < 0 || moduleCount <= col + c) {
+                continue;
+              }
+
+              if (r == 0 && c == 0) {
+                continue;
+              }
+
+              if (dark == qrcode.isDark(row + r, col + c) ) {
+                sameCount += 1;
+              }
+            }
+          }
+
+          if (sameCount > 5) {
+            lostPoint += (3 + sameCount - 5);
+          }
+        }
+      };
+
+      // LEVEL2
+
+      for (var row = 0; row < moduleCount - 1; row += 1) {
+        for (var col = 0; col < moduleCount - 1; col += 1) {
+          var count = 0;
+          if (qrcode.isDark(row, col) ) count += 1;
+          if (qrcode.isDark(row + 1, col) ) count += 1;
+          if (qrcode.isDark(row, col + 1) ) count += 1;
+          if (qrcode.isDark(row + 1, col + 1) ) count += 1;
+          if (count == 0 || count == 4) {
+            lostPoint += 3;
+          }
+        }
+      }
+
+      // LEVEL3
+
+      for (var row = 0; row < moduleCount; row += 1) {
+        for (var col = 0; col < moduleCount - 6; col += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row, col + 1)
+              &&  qrcode.isDark(row, col + 2)
+              &&  qrcode.isDark(row, col + 3)
+              &&  qrcode.isDark(row, col + 4)
+              && !qrcode.isDark(row, col + 5)
+              &&  qrcode.isDark(row, col + 6) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount - 6; row += 1) {
+          if (qrcode.isDark(row, col)
+              && !qrcode.isDark(row + 1, col)
+              &&  qrcode.isDark(row + 2, col)
+              &&  qrcode.isDark(row + 3, col)
+              &&  qrcode.isDark(row + 4, col)
+              && !qrcode.isDark(row + 5, col)
+              &&  qrcode.isDark(row + 6, col) ) {
+            lostPoint += 40;
+          }
+        }
+      }
+
+      // LEVEL4
+
+      var darkCount = 0;
+
+      for (var col = 0; col < moduleCount; col += 1) {
+        for (var row = 0; row < moduleCount; row += 1) {
+          if (qrcode.isDark(row, col) ) {
+            darkCount += 1;
+          }
+        }
+      }
+
+      var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+      lostPoint += ratio * 10;
+
+      return lostPoint;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // QRMath
+  //---------------------------------------------------------------------
+
+  var QRMath = function() {
+
+    var EXP_TABLE = new Array(256);
+    var LOG_TABLE = new Array(256);
+
+    // initialize tables
+    for (var i = 0; i < 8; i += 1) {
+      EXP_TABLE[i] = 1 << i;
+    }
+    for (var i = 8; i < 256; i += 1) {
+      EXP_TABLE[i] = EXP_TABLE[i - 4]
+        ^ EXP_TABLE[i - 5]
+        ^ EXP_TABLE[i - 6]
+        ^ EXP_TABLE[i - 8];
+    }
+    for (var i = 0; i < 255; i += 1) {
+      LOG_TABLE[EXP_TABLE[i] ] = i;
+    }
+
+    var _this = {};
+
+    _this.glog = function(n) {
+
+      if (n < 1) {
+        throw 'glog(' + n + ')';
+      }
+
+      return LOG_TABLE[n];
+    };
+
+    _this.gexp = function(n) {
+
+      while (n < 0) {
+        n += 255;
+      }
+
+      while (n >= 256) {
+        n -= 255;
+      }
+
+      return EXP_TABLE[n];
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrPolynomial
+  //---------------------------------------------------------------------
+
+  function qrPolynomial(num, shift) {
+
+    if (typeof num.length == 'undefined') {
+      throw num.length + '/' + shift;
+    }
+
+    var _num = function() {
+      var offset = 0;
+      while (offset < num.length && num[offset] == 0) {
+        offset += 1;
+      }
+      var _num = new Array(num.length - offset + shift);
+      for (var i = 0; i < num.length - offset; i += 1) {
+        _num[i] = num[i + offset];
+      }
+      return _num;
+    }();
+
+    var _this = {};
+
+    _this.getAt = function(index) {
+      return _num[index];
+    };
+
+    _this.getLength = function() {
+      return _num.length;
+    };
+
+    _this.multiply = function(e) {
+
+      var num = new Array(_this.getLength() + e.getLength() - 1);
+
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        for (var j = 0; j < e.getLength(); j += 1) {
+          num[i + j] ^= QRMath.gexp(QRMath.glog(_this.getAt(i) ) + QRMath.glog(e.getAt(j) ) );
+        }
+      }
+
+      return qrPolynomial(num, 0);
+    };
+
+    _this.mod = function(e) {
+
+      if (_this.getLength() - e.getLength() < 0) {
+        return _this;
+      }
+
+      var ratio = QRMath.glog(_this.getAt(0) ) - QRMath.glog(e.getAt(0) );
+
+      var num = new Array(_this.getLength() );
+      for (var i = 0; i < _this.getLength(); i += 1) {
+        num[i] = _this.getAt(i);
+      }
+
+      for (var i = 0; i < e.getLength(); i += 1) {
+        num[i] ^= QRMath.gexp(QRMath.glog(e.getAt(i) ) + ratio);
+      }
+
+      // recursive call
+      return qrPolynomial(num, 0).mod(e);
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // QRRSBlock
+  //---------------------------------------------------------------------
+
+  var QRRSBlock = function() {
+
+    var RS_BLOCK_TABLE = [
+
+      // L
+      // M
+      // Q
+      // H
+
+      // 1
+      [1, 26, 19],
+      [1, 26, 16],
+      [1, 26, 13],
+      [1, 26, 9],
+
+      // 2
+      [1, 44, 34],
+      [1, 44, 28],
+      [1, 44, 22],
+      [1, 44, 16],
+
+      // 3
+      [1, 70, 55],
+      [1, 70, 44],
+      [2, 35, 17],
+      [2, 35, 13],
+
+      // 4
+      [1, 100, 80],
+      [2, 50, 32],
+      [2, 50, 24],
+      [4, 25, 9],
+
+      // 5
+      [1, 134, 108],
+      [2, 67, 43],
+      [2, 33, 15, 2, 34, 16],
+      [2, 33, 11, 2, 34, 12],
+
+      // 6
+      [2, 86, 68],
+      [4, 43, 27],
+      [4, 43, 19],
+      [4, 43, 15],
+
+      // 7
+      [2, 98, 78],
+      [4, 49, 31],
+      [2, 32, 14, 4, 33, 15],
+      [4, 39, 13, 1, 40, 14],
+
+      // 8
+      [2, 121, 97],
+      [2, 60, 38, 2, 61, 39],
+      [4, 40, 18, 2, 41, 19],
+      [4, 40, 14, 2, 41, 15],
+
+      // 9
+      [2, 146, 116],
+      [3, 58, 36, 2, 59, 37],
+      [4, 36, 16, 4, 37, 17],
+      [4, 36, 12, 4, 37, 13],
+
+      // 10
+      [2, 86, 68, 2, 87, 69],
+      [4, 69, 43, 1, 70, 44],
+      [6, 43, 19, 2, 44, 20],
+      [6, 43, 15, 2, 44, 16],
+
+      // 11
+      [4, 101, 81],
+      [1, 80, 50, 4, 81, 51],
+      [4, 50, 22, 4, 51, 23],
+      [3, 36, 12, 8, 37, 13],
+
+      // 12
+      [2, 116, 92, 2, 117, 93],
+      [6, 58, 36, 2, 59, 37],
+      [4, 46, 20, 6, 47, 21],
+      [7, 42, 14, 4, 43, 15],
+
+      // 13
+      [4, 133, 107],
+      [8, 59, 37, 1, 60, 38],
+      [8, 44, 20, 4, 45, 21],
+      [12, 33, 11, 4, 34, 12],
+
+      // 14
+      [3, 145, 115, 1, 146, 116],
+      [4, 64, 40, 5, 65, 41],
+      [11, 36, 16, 5, 37, 17],
+      [11, 36, 12, 5, 37, 13],
+
+      // 15
+      [5, 109, 87, 1, 110, 88],
+      [5, 65, 41, 5, 66, 42],
+      [5, 54, 24, 7, 55, 25],
+      [11, 36, 12, 7, 37, 13],
+
+      // 16
+      [5, 122, 98, 1, 123, 99],
+      [7, 73, 45, 3, 74, 46],
+      [15, 43, 19, 2, 44, 20],
+      [3, 45, 15, 13, 46, 16],
+
+      // 17
+      [1, 135, 107, 5, 136, 108],
+      [10, 74, 46, 1, 75, 47],
+      [1, 50, 22, 15, 51, 23],
+      [2, 42, 14, 17, 43, 15],
+
+      // 18
+      [5, 150, 120, 1, 151, 121],
+      [9, 69, 43, 4, 70, 44],
+      [17, 50, 22, 1, 51, 23],
+      [2, 42, 14, 19, 43, 15],
+
+      // 19
+      [3, 141, 113, 4, 142, 114],
+      [3, 70, 44, 11, 71, 45],
+      [17, 47, 21, 4, 48, 22],
+      [9, 39, 13, 16, 40, 14],
+
+      // 20
+      [3, 135, 107, 5, 136, 108],
+      [3, 67, 41, 13, 68, 42],
+      [15, 54, 24, 5, 55, 25],
+      [15, 43, 15, 10, 44, 16],
+
+      // 21
+      [4, 144, 116, 4, 145, 117],
+      [17, 68, 42],
+      [17, 50, 22, 6, 51, 23],
+      [19, 46, 16, 6, 47, 17],
+
+      // 22
+      [2, 139, 111, 7, 140, 112],
+      [17, 74, 46],
+      [7, 54, 24, 16, 55, 25],
+      [34, 37, 13],
+
+      // 23
+      [4, 151, 121, 5, 152, 122],
+      [4, 75, 47, 14, 76, 48],
+      [11, 54, 24, 14, 55, 25],
+      [16, 45, 15, 14, 46, 16],
+
+      // 24
+      [6, 147, 117, 4, 148, 118],
+      [6, 73, 45, 14, 74, 46],
+      [11, 54, 24, 16, 55, 25],
+      [30, 46, 16, 2, 47, 17],
+
+      // 25
+      [8, 132, 106, 4, 133, 107],
+      [8, 75, 47, 13, 76, 48],
+      [7, 54, 24, 22, 55, 25],
+      [22, 45, 15, 13, 46, 16],
+
+      // 26
+      [10, 142, 114, 2, 143, 115],
+      [19, 74, 46, 4, 75, 47],
+      [28, 50, 22, 6, 51, 23],
+      [33, 46, 16, 4, 47, 17],
+
+      // 27
+      [8, 152, 122, 4, 153, 123],
+      [22, 73, 45, 3, 74, 46],
+      [8, 53, 23, 26, 54, 24],
+      [12, 45, 15, 28, 46, 16],
+
+      // 28
+      [3, 147, 117, 10, 148, 118],
+      [3, 73, 45, 23, 74, 46],
+      [4, 54, 24, 31, 55, 25],
+      [11, 45, 15, 31, 46, 16],
+
+      // 29
+      [7, 146, 116, 7, 147, 117],
+      [21, 73, 45, 7, 74, 46],
+      [1, 53, 23, 37, 54, 24],
+      [19, 45, 15, 26, 46, 16],
+
+      // 30
+      [5, 145, 115, 10, 146, 116],
+      [19, 75, 47, 10, 76, 48],
+      [15, 54, 24, 25, 55, 25],
+      [23, 45, 15, 25, 46, 16],
+
+      // 31
+      [13, 145, 115, 3, 146, 116],
+      [2, 74, 46, 29, 75, 47],
+      [42, 54, 24, 1, 55, 25],
+      [23, 45, 15, 28, 46, 16],
+
+      // 32
+      [17, 145, 115],
+      [10, 74, 46, 23, 75, 47],
+      [10, 54, 24, 35, 55, 25],
+      [19, 45, 15, 35, 46, 16],
+
+      // 33
+      [17, 145, 115, 1, 146, 116],
+      [14, 74, 46, 21, 75, 47],
+      [29, 54, 24, 19, 55, 25],
+      [11, 45, 15, 46, 46, 16],
+
+      // 34
+      [13, 145, 115, 6, 146, 116],
+      [14, 74, 46, 23, 75, 47],
+      [44, 54, 24, 7, 55, 25],
+      [59, 46, 16, 1, 47, 17],
+
+      // 35
+      [12, 151, 121, 7, 152, 122],
+      [12, 75, 47, 26, 76, 48],
+      [39, 54, 24, 14, 55, 25],
+      [22, 45, 15, 41, 46, 16],
+
+      // 36
+      [6, 151, 121, 14, 152, 122],
+      [6, 75, 47, 34, 76, 48],
+      [46, 54, 24, 10, 55, 25],
+      [2, 45, 15, 64, 46, 16],
+
+      // 37
+      [17, 152, 122, 4, 153, 123],
+      [29, 74, 46, 14, 75, 47],
+      [49, 54, 24, 10, 55, 25],
+      [24, 45, 15, 46, 46, 16],
+
+      // 38
+      [4, 152, 122, 18, 153, 123],
+      [13, 74, 46, 32, 75, 47],
+      [48, 54, 24, 14, 55, 25],
+      [42, 45, 15, 32, 46, 16],
+
+      // 39
+      [20, 147, 117, 4, 148, 118],
+      [40, 75, 47, 7, 76, 48],
+      [43, 54, 24, 22, 55, 25],
+      [10, 45, 15, 67, 46, 16],
+
+      // 40
+      [19, 148, 118, 6, 149, 119],
+      [18, 75, 47, 31, 76, 48],
+      [34, 54, 24, 34, 55, 25],
+      [20, 45, 15, 61, 46, 16]
+    ];
+
+    var qrRSBlock = function(totalCount, dataCount) {
+      var _this = {};
+      _this.totalCount = totalCount;
+      _this.dataCount = dataCount;
+      return _this;
+    };
+
+    var _this = {};
+
+    var getRsBlockTable = function(typeNumber, errorCorrectionLevel) {
+
+      switch(errorCorrectionLevel) {
+      case QRErrorCorrectionLevel.L :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+      case QRErrorCorrectionLevel.M :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+      case QRErrorCorrectionLevel.Q :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+      case QRErrorCorrectionLevel.H :
+        return RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+      default :
+        return undefined;
+      }
+    };
+
+    _this.getRSBlocks = function(typeNumber, errorCorrectionLevel) {
+
+      var rsBlock = getRsBlockTable(typeNumber, errorCorrectionLevel);
+
+      if (typeof rsBlock == 'undefined') {
+        throw 'bad rs block @ typeNumber:' + typeNumber +
+            '/errorCorrectionLevel:' + errorCorrectionLevel;
+      }
+
+      var length = rsBlock.length / 3;
+
+      var list = [];
+
+      for (var i = 0; i < length; i += 1) {
+
+        var count = rsBlock[i * 3 + 0];
+        var totalCount = rsBlock[i * 3 + 1];
+        var dataCount = rsBlock[i * 3 + 2];
+
+        for (var j = 0; j < count; j += 1) {
+          list.push(qrRSBlock(totalCount, dataCount) );
+        }
+      }
+
+      return list;
+    };
+
+    return _this;
+  }();
+
+  //---------------------------------------------------------------------
+  // qrBitBuffer
+  //---------------------------------------------------------------------
+
+  var qrBitBuffer = function() {
+
+    var _buffer = [];
+    var _length = 0;
+
+    var _this = {};
+
+    _this.getBuffer = function() {
+      return _buffer;
+    };
+
+    _this.getAt = function(index) {
+      var bufIndex = Math.floor(index / 8);
+      return ( (_buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+    };
+
+    _this.put = function(num, length) {
+      for (var i = 0; i < length; i += 1) {
+        _this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+      }
+    };
+
+    _this.getLengthInBits = function() {
+      return _length;
+    };
+
+    _this.putBit = function(bit) {
+
+      var bufIndex = Math.floor(_length / 8);
+      if (_buffer.length <= bufIndex) {
+        _buffer.push(0);
+      }
+
+      if (bit) {
+        _buffer[bufIndex] |= (0x80 >>> (_length % 8) );
+      }
+
+      _length += 1;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrNumber
+  //---------------------------------------------------------------------
+
+  var qrNumber = function(data) {
+
+    var _mode = QRMode.MODE_NUMBER;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _data;
+
+      var i = 0;
+
+      while (i + 2 < data.length) {
+        buffer.put(strToNum(data.substring(i, i + 3) ), 10);
+        i += 3;
+      }
+
+      if (i < data.length) {
+        if (data.length - i == 1) {
+          buffer.put(strToNum(data.substring(i, i + 1) ), 4);
+        } else if (data.length - i == 2) {
+          buffer.put(strToNum(data.substring(i, i + 2) ), 7);
+        }
+      }
+    };
+
+    var strToNum = function(s) {
+      var num = 0;
+      for (var i = 0; i < s.length; i += 1) {
+        num = num * 10 + chatToNum(s.charAt(i) );
+      }
+      return num;
+    };
+
+    var chatToNum = function(c) {
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      }
+      throw 'illegal char :' + c;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrAlphaNum
+  //---------------------------------------------------------------------
+
+  var qrAlphaNum = function(data) {
+
+    var _mode = QRMode.MODE_ALPHA_NUM;
+    var _data = data;
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _data.length;
+    };
+
+    _this.write = function(buffer) {
+
+      var s = _data;
+
+      var i = 0;
+
+      while (i + 1 < s.length) {
+        buffer.put(
+          getCode(s.charAt(i) ) * 45 +
+          getCode(s.charAt(i + 1) ), 11);
+        i += 2;
+      }
+
+      if (i < s.length) {
+        buffer.put(getCode(s.charAt(i) ), 6);
+      }
+    };
+
+    var getCode = function(c) {
+
+      if ('0' <= c && c <= '9') {
+        return c.charCodeAt(0) - '0'.charCodeAt(0);
+      } else if ('A' <= c && c <= 'Z') {
+        return c.charCodeAt(0) - 'A'.charCodeAt(0) + 10;
+      } else {
+        switch (c) {
+        case ' ' : return 36;
+        case '$' : return 37;
+        case '%' : return 38;
+        case '*' : return 39;
+        case '+' : return 40;
+        case '-' : return 41;
+        case '.' : return 42;
+        case '/' : return 43;
+        case ':' : return 44;
+        default :
+          throw 'illegal char :' + c;
+        }
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qr8BitByte
+  //---------------------------------------------------------------------
+
+  var qr8BitByte = function(data) {
+
+    var _mode = QRMode.MODE_8BIT_BYTE;
+    var _data = data;
+    var _bytes = qrcode.stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return _bytes.length;
+    };
+
+    _this.write = function(buffer) {
+      for (var i = 0; i < _bytes.length; i += 1) {
+        buffer.put(_bytes[i], 8);
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // qrKanji
+  //---------------------------------------------------------------------
+
+  var qrKanji = function(data) {
+
+    var _mode = QRMode.MODE_KANJI;
+    var _data = data;
+
+    var stringToBytes = qrcode.stringToBytesFuncs['SJIS'];
+    if (!stringToBytes) {
+      throw 'sjis not supported.';
+    }
+    !function(c, code) {
+      // self test for sjis support.
+      var test = stringToBytes(c);
+      if (test.length != 2 || ( (test[0] << 8) | test[1]) != code) {
+        throw 'sjis not supported.';
+      }
+    }('\u53cb', 0x9746);
+
+    var _bytes = stringToBytes(data);
+
+    var _this = {};
+
+    _this.getMode = function() {
+      return _mode;
+    };
+
+    _this.getLength = function(buffer) {
+      return ~~(_bytes.length / 2);
+    };
+
+    _this.write = function(buffer) {
+
+      var data = _bytes;
+
+      var i = 0;
+
+      while (i + 1 < data.length) {
+
+        var c = ( (0xff & data[i]) << 8) | (0xff & data[i + 1]);
+
+        if (0x8140 <= c && c <= 0x9FFC) {
+          c -= 0x8140;
+        } else if (0xE040 <= c && c <= 0xEBBF) {
+          c -= 0xC140;
+        } else {
+          throw 'illegal char at ' + (i + 1) + '/' + c;
+        }
+
+        c = ( (c >>> 8) & 0xff) * 0xC0 + (c & 0xff);
+
+        buffer.put(c, 13);
+
+        i += 2;
+      }
+
+      if (i < data.length) {
+        throw 'illegal char at ' + (i + 1);
+      }
+    };
+
+    return _this;
+  };
+
+  //=====================================================================
+  // GIF Support etc.
+  //
+
+  //---------------------------------------------------------------------
+  // byteArrayOutputStream
+  //---------------------------------------------------------------------
+
+  var byteArrayOutputStream = function() {
+
+    var _bytes = [];
+
+    var _this = {};
+
+    _this.writeByte = function(b) {
+      _bytes.push(b & 0xff);
+    };
+
+    _this.writeShort = function(i) {
+      _this.writeByte(i);
+      _this.writeByte(i >>> 8);
+    };
+
+    _this.writeBytes = function(b, off, len) {
+      off = off || 0;
+      len = len || b.length;
+      for (var i = 0; i < len; i += 1) {
+        _this.writeByte(b[i + off]);
+      }
+    };
+
+    _this.writeString = function(s) {
+      for (var i = 0; i < s.length; i += 1) {
+        _this.writeByte(s.charCodeAt(i) );
+      }
+    };
+
+    _this.toByteArray = function() {
+      return _bytes;
+    };
+
+    _this.toString = function() {
+      var s = '';
+      s += '[';
+      for (var i = 0; i < _bytes.length; i += 1) {
+        if (i > 0) {
+          s += ',';
+        }
+        s += _bytes[i];
+      }
+      s += ']';
+      return s;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64EncodeOutputStream
+  //---------------------------------------------------------------------
+
+  var base64EncodeOutputStream = function() {
+
+    var _buffer = 0;
+    var _buflen = 0;
+    var _length = 0;
+    var _base64 = '';
+
+    var _this = {};
+
+    var writeEncoded = function(b) {
+      _base64 += String.fromCharCode(encode(b & 0x3f) );
+    };
+
+    var encode = function(n) {
+      if (n < 0) {
+        // error.
+      } else if (n < 26) {
+        return 0x41 + n;
+      } else if (n < 52) {
+        return 0x61 + (n - 26);
+      } else if (n < 62) {
+        return 0x30 + (n - 52);
+      } else if (n == 62) {
+        return 0x2b;
+      } else if (n == 63) {
+        return 0x2f;
+      }
+      throw 'n:' + n;
+    };
+
+    _this.writeByte = function(n) {
+
+      _buffer = (_buffer << 8) | (n & 0xff);
+      _buflen += 8;
+      _length += 1;
+
+      while (_buflen >= 6) {
+        writeEncoded(_buffer >>> (_buflen - 6) );
+        _buflen -= 6;
+      }
+    };
+
+    _this.flush = function() {
+
+      if (_buflen > 0) {
+        writeEncoded(_buffer << (6 - _buflen) );
+        _buffer = 0;
+        _buflen = 0;
+      }
+
+      if (_length % 3 != 0) {
+        // padding
+        var padlen = 3 - _length % 3;
+        for (var i = 0; i < padlen; i += 1) {
+          _base64 += '=';
+        }
+      }
+    };
+
+    _this.toString = function() {
+      return _base64;
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // base64DecodeInputStream
+  //---------------------------------------------------------------------
+
+  var base64DecodeInputStream = function(str) {
+
+    var _str = str;
+    var _pos = 0;
+    var _buffer = 0;
+    var _buflen = 0;
+
+    var _this = {};
+
+    _this.read = function() {
+
+      while (_buflen < 8) {
+
+        if (_pos >= _str.length) {
+          if (_buflen == 0) {
+            return -1;
+          }
+          throw 'unexpected end of file./' + _buflen;
+        }
+
+        var c = _str.charAt(_pos);
+        _pos += 1;
+
+        if (c == '=') {
+          _buflen = 0;
+          return -1;
+        } else if (c.match(/^\s$/) ) {
+          // ignore if whitespace.
+          continue;
+        }
+
+        _buffer = (_buffer << 6) | decode(c.charCodeAt(0) );
+        _buflen += 6;
+      }
+
+      var n = (_buffer >>> (_buflen - 8) ) & 0xff;
+      _buflen -= 8;
+      return n;
+    };
+
+    var decode = function(c) {
+      if (0x41 <= c && c <= 0x5a) {
+        return c - 0x41;
+      } else if (0x61 <= c && c <= 0x7a) {
+        return c - 0x61 + 26;
+      } else if (0x30 <= c && c <= 0x39) {
+        return c - 0x30 + 52;
+      } else if (c == 0x2b) {
+        return 62;
+      } else if (c == 0x2f) {
+        return 63;
+      } else {
+        throw 'c:' + c;
+      }
+    };
+
+    return _this;
+  };
+
+  //---------------------------------------------------------------------
+  // gifImage (B/W)
+  //---------------------------------------------------------------------
+
+  var gifImage = function(width, height) {
+
+    var _width = width;
+    var _height = height;
+    var _data = new Array(width * height);
+
+    var _this = {};
+
+    _this.setPixel = function(x, y, pixel) {
+      _data[y * _width + x] = pixel;
+    };
+
+    _this.write = function(out) {
+
+      //---------------------------------
+      // GIF Signature
+
+      out.writeString('GIF87a');
+
+      //---------------------------------
+      // Screen Descriptor
+
+      out.writeShort(_width);
+      out.writeShort(_height);
+
+      out.writeByte(0x80); // 2bit
+      out.writeByte(0);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Global Color Map
+
+      // black
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+      out.writeByte(0x00);
+
+      // white
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+      out.writeByte(0xff);
+
+      //---------------------------------
+      // Image Descriptor
+
+      out.writeString(',');
+      out.writeShort(0);
+      out.writeShort(0);
+      out.writeShort(_width);
+      out.writeShort(_height);
+      out.writeByte(0);
+
+      //---------------------------------
+      // Local Color Map
+
+      //---------------------------------
+      // Raster Data
+
+      var lzwMinCodeSize = 2;
+      var raster = getLZWRaster(lzwMinCodeSize);
+
+      out.writeByte(lzwMinCodeSize);
+
+      var offset = 0;
+
+      while (raster.length - offset > 255) {
+        out.writeByte(255);
+        out.writeBytes(raster, offset, 255);
+        offset += 255;
+      }
+
+      out.writeByte(raster.length - offset);
+      out.writeBytes(raster, offset, raster.length - offset);
+      out.writeByte(0x00);
+
+      //---------------------------------
+      // GIF Terminator
+      out.writeString(';');
+    };
+
+    var bitOutputStream = function(out) {
+
+      var _out = out;
+      var _bitLength = 0;
+      var _bitBuffer = 0;
+
+      var _this = {};
+
+      _this.write = function(data, length) {
+
+        if ( (data >>> length) != 0) {
+          throw 'length over';
+        }
+
+        while (_bitLength + length >= 8) {
+          _out.writeByte(0xff & ( (data << _bitLength) | _bitBuffer) );
+          length -= (8 - _bitLength);
+          data >>>= (8 - _bitLength);
+          _bitBuffer = 0;
+          _bitLength = 0;
+        }
+
+        _bitBuffer = (data << _bitLength) | _bitBuffer;
+        _bitLength = _bitLength + length;
+      };
+
+      _this.flush = function() {
+        if (_bitLength > 0) {
+          _out.writeByte(_bitBuffer);
+        }
+      };
+
+      return _this;
+    };
+
+    var getLZWRaster = function(lzwMinCodeSize) {
+
+      var clearCode = 1 << lzwMinCodeSize;
+      var endCode = (1 << lzwMinCodeSize) + 1;
+      var bitLength = lzwMinCodeSize + 1;
+
+      // Setup LZWTable
+      var table = lzwTable();
+
+      for (var i = 0; i < clearCode; i += 1) {
+        table.add(String.fromCharCode(i) );
+      }
+      table.add(String.fromCharCode(clearCode) );
+      table.add(String.fromCharCode(endCode) );
+
+      var byteOut = byteArrayOutputStream();
+      var bitOut = bitOutputStream(byteOut);
+
+      // clear code
+      bitOut.write(clearCode, bitLength);
+
+      var dataIndex = 0;
+
+      var s = String.fromCharCode(_data[dataIndex]);
+      dataIndex += 1;
+
+      while (dataIndex < _data.length) {
+
+        var c = String.fromCharCode(_data[dataIndex]);
+        dataIndex += 1;
+
+        if (table.contains(s + c) ) {
+
+          s = s + c;
+
+        } else {
+
+          bitOut.write(table.indexOf(s), bitLength);
+
+          if (table.size() < 0xfff) {
+
+            if (table.size() == (1 << bitLength) ) {
+              bitLength += 1;
+            }
+
+            table.add(s + c);
+          }
+
+          s = c;
+        }
+      }
+
+      bitOut.write(table.indexOf(s), bitLength);
+
+      // end code
+      bitOut.write(endCode, bitLength);
+
+      bitOut.flush();
+
+      return byteOut.toByteArray();
+    };
+
+    var lzwTable = function() {
+
+      var _map = {};
+      var _size = 0;
+
+      var _this = {};
+
+      _this.add = function(key) {
+        if (_this.contains(key) ) {
+          throw 'dup key:' + key;
+        }
+        _map[key] = _size;
+        _size += 1;
+      };
+
+      _this.size = function() {
+        return _size;
+      };
+
+      _this.indexOf = function(key) {
+        return _map[key];
+      };
+
+      _this.contains = function(key) {
+        return typeof _map[key] != 'undefined';
+      };
+
+      return _this;
+    };
+
+    return _this;
+  };
+
+  var createDataURL = function(width, height, getPixel) {
+    var gif = gifImage(width, height);
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        gif.setPixel(x, y, getPixel(x, y) );
+      }
+    }
+
+    var b = byteArrayOutputStream();
+    gif.write(b);
+
+    var base64 = base64EncodeOutputStream();
+    var bytes = b.toByteArray();
+    for (var i = 0; i < bytes.length; i += 1) {
+      base64.writeByte(bytes[i]);
+    }
+    base64.flush();
+
+    return 'data:image/gif;base64,' + base64;
+  };
+
+  //---------------------------------------------------------------------
+  // returns qrcode function.
+
+  return qrcode;
+}();
+</script>
+<script>/* faden.js */
+/* Der Faden: Jede Zeile einer Rechnung zeigt ihre Lösungsmenge auf einer Zahlengeraden, gleiche Lösungen sind verbunden.
+   FAD ist das Rechenwerk (Zeilen lesen, Lösungsmengen vergleichen), es wird auch von falle.js benutzt. */
+'use strict';
+const FAD = (() => {
+  const TOL = .006, R = 40, HOCH = '⁰¹²³⁴⁵⁶⁷⁸⁹', F = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, abs: Math.abs };
+  const norm = s => s.toLowerCase().replace(/[−–]/g, '-').replace(/[·×⋅]/g, '*').replace(/:/g, '/').replace(/[⁰¹²³⁴-⁹]+/g, m => '^' + [...m].map(c => HOCH.indexOf(c)).join('')).replace(/ˣ/g, '^x').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≈/g, '=').replace(/√|wurzel/g, 'sqrt').replace(/\|([^|]+)\|/g, 'abs($1)').replace(/π/g, 'pi').replace(/[½⅓⅔¼¾]/g, c => ({ '½': '(1/2)', '⅓': '(1/3)', '⅔': '(2/3)', '¼': '(1/4)', '¾': '(3/4)' })[c]).replace(/(\d),(\d)/g, '$1.$2').replace(/x_?[12₁₂](?=\s*[=<>])/g, 'x');
+  const schoen = s => s.trim().replace(/\s+/g, ' ').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\s*(≤|≥|=|<|>|≈)\s*/g, ' $1 ').replace(/\^(\d+)/g, (m, z) => [...z].map(c => HOCH[c]).join('')).replace(/\^x/g, 'ˣ').replace(/\*/g, '·').replace(/sqrt|wurzel/gi, '√').replace(/(\S)\s*\+\s*/g, '$1 + ').replace(/([\dxX²³⁰-⁹ˣ)|])\s*[-–−]\s*/g, '$1 − ').replace(/-/g, '−').replace(/\s*·\s*/g, ' · ').trim();
+  function term(q) {
+    const t = q.replace(/\s+/g, ''); let i = 0; if (!t) throw 0;
+    const E = () => { let a = T(); while (t[i] === '+' || t[i] === '-') { const o = t[i++], b = T(), p = a; a = o === '+' ? x => p(x) + b(x) : x => p(x) - b(x); } return a; };
+    const T = () => { let a = U(); for (;;) { const c = t[i]; if (c === '*' || c === '/') { i++; const b = U(), p = a; a = c === '*' ? x => p(x) * b(x) : x => p(x) / b(x); } else if (c && /[0-9a-z(]/.test(c)) { const b = P(), p = a; a = x => p(x) * b(x); } else return a; } };
+    const U = () => { if (t[i] === '-') { i++; const a = U(); return x => -a(x); } if (t[i] === '+') { i++; return U(); } return P(); };
+    const P = () => { const a = A(); if (t[i] === '^') { i++; const b = U(); return x => Math.pow(a(x), b(x)); } return a; };
+    const A = () => { const c = t[i], r = t.slice(i); let m; if (c === '(') { i++; const a = E(); if (t[i++] !== ')') throw 0; return a; } if (m = /^\d+(\.\d+)?/.exec(r)) { i += m[0].length; const v = +m[0]; return () => v; } if (m = /^(sqrt|sin|cos|tan|ln|log|abs)/.exec(r)) { i += m[0].length; const a = t[i] === '(' ? A() : P(), f = F[m[0]]; return x => f(a(x)); } if (r.startsWith('pi')) { i += 2; return () => Math.PI; } if (c === 'x') { i++; return x => x; } if (c === 'e') { i++; return () => Math.E; } throw 0; };
+    const e = E(); if (i < t.length) throw 0; return e;
+  }
+  function lies(s) {
+    s = s.replace(/\s*\|\s*[+\-−–·*:/]\s*[^|]*$/, ''); const q = norm(s), m = /^l\s*=\s*\{(.*)\}$/.exec(q.trim()); let teile;
+    if (m) teile = m[1].split(/[;,]/).filter(a => a.trim()).map(a => 'x=' + a); else teile = q.split(/\s*(?:oder|∨|;|,|\sv\s)\s*/).filter(a => a.trim());
+    teile = teile.flatMap(a => a.includes('±') ? [a.replace('±', '+'), a.replace('±', '-')] : [a]); if (!teile.length && !m) throw 0;
+    const G = teile.map(a => { const k = a.split(/(<=|>=|=|<|>)/); if (k.length !== 3) throw 0; return { f: term(k[0]), g: term(k[2]), r: k[1], fertig: k[0].trim() === 'x' && !/x/.test(k[2]) }; });
+    const L = { p: [], v: [] }; G.map(loes).forEach(l => { l.p.forEach(p => { if (!L.p.some(o => Math.abs(o - p) < 1e-6)) L.p.push(p); }); L.v.push(...l.v); }); L.p.sort((a, b) => a - b); L.G = G; return { t: schoen(s), G, L, fertig: G.every(g => g.fertig) };
+  }
+  const gilt = (g, x) => { const a = g.f(x), b = g.g(x), e = 1e-7 * (1 + Math.abs(a)); return !isFinite(a) || !isFinite(b) ? false : g.r === '=' ? Math.abs(a - b) <= e : g.r === '<' ? a < b - e : g.r === '>' ? a > b + e : g.r === '<=' ? a <= b + e : a >= b - e; };
+  function loes(g) {
+    const d = x => g.f(x) - g.g(x), n = [], br = [], m0 = d(0), k1 = d(1) - m0; let alle = 0, fin = 0; const lin = [-R, -7.3, 3.1, 19, R].every(x => Math.abs(d(x) - m0 - k1 * x) < 1e-7 * (1 + Math.abs(k1 * x) + Math.abs(m0)));
+    if (lin && Math.abs(k1) > 1e-9) { const x = -m0 / k1; if (isFinite(d(x + 0)) || g.r !== '=') n.push(x); }
+    else if (!lin) {
+      const H = .025, N = 2 * R / H, X = k => +(-R + k * H).toFixed(3), V = []; for (let k = 0; k <= N; k++) { const x = X(k), y = d(x); V.push(y); if (isFinite(y)) { fin++; if (Math.abs(y) < 1e-9 * (1 + Math.abs(g.f(x)))) alle++; } }
+      if (alle < fin * .99 || !fin) for (let k = 0; k <= N; k++) {
+        const y = V[k], w = V[k + 1]; if (Math.abs(y) < 1e-9) { n.push(X(k)); continue; } if (k === N) break;
+        if (isFinite(y) !== isFinite(w)) { let a = X(k), b = X(k + 1); const l = isFinite(y); for (let j = 0; j < 50; j++) { const c = (a + b) / 2; isFinite(d(c)) === l ? a = c : b = c; } const e = l ? a : b; br.push(e); if (Math.abs(d(e)) < 1e-3 && Math.abs(e - Math.round(e * 40) / 40) > 1e-6) n.push(e); }
+        else if (y * w < 0 && Math.abs(w) >= 1e-9) { let a = X(k), b = X(k + 1); for (let j = 0; j < 60; j++) { const c = (a + b) / 2; d(c) * y > 0 ? a = c : b = c; } (Math.abs(d(a)) < 1e-5 ? n : br).push((a + b) / 2); }
+        else if (k && Math.abs(y) < .01 && Math.abs(y) < Math.abs(V[k - 1]) && Math.abs(y) <= Math.abs(w)) { let a = X(k - 1), b = X(k + 1); for (let j = 0; j < 80; j++) { const c = a + (b - a) / 3, e = b - (b - a) / 3; Math.abs(d(c)) < Math.abs(d(e)) ? b = e : a = c; } if (Math.abs(d((a + b) / 2)) < 1e-10) n.push((a + b) / 2); }
+      } else if (g.r.includes('=')) { /* gilt überall, wo beide Seiten definiert sind: an einzelnen Lücken trennen */ const v = [[-1 / 0, 1 / 0, 0, 0]]; V.forEach((y, k) => { if (!isFinite(y)) { const l = v[v.length - 1]; if (l[0] === X(k)) l[0] = X(k); else { l[1] = X(k); v.push([X(k), 1 / 0, 0, 0]); } } }); return { p: [], v: v.filter(w => w[1] > w[0]) }; } else return { p: [], v: [] };
+    } else return { p: [], v: gilt(g, 0) ? [[-1 / 0, 1 / 0, 0, 0]] : [] };
+    if (g.r === '=') { if (!lin && n.length < 6) [1, -1].forEach(s => { let a = s * R, y = d(a); for (let k = 0; k < 800 && n.length < 9; k++) { const b = a * 1.01, w = d(b); if (isFinite(y) && isFinite(w) && y * w < 0) { let p = a, q = b; for (let j = 0; j < 90; j++) { const c = (p + q) / 2; d(c) * y > 0 ? p = c : q = c; } const x = (p + q) / 2; if (Math.abs(d(x)) < 1e-6 * (1 + Math.abs(g.f(x)))) n.push(Math.abs(x - Math.round(x)) < 1e-6 ? Math.round(x) : x); } else if (w === 0 && b !== R) n.push(b); a = b; y = w; } }); return { p: n, v: [] }; } const B = [...n, ...br].sort((a, b) => a - b), K = [-1 / 0, ...B, 1 / 0], v = [], p = [], zu = g.r.length > 1;
+    for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1], m = a === -1 / 0 ? (b === 1 / 0 ? 0 : b - 1) : b === 1 / 0 ? a + 1 : (a + b) / 2; if (gilt(g, m)) { const l = v[v.length - 1], ca = zu && n.includes(a), cb = zu && n.includes(b); if (l && l[1] === a && ca) { l[1] = b; l[3] = cb; } else v.push([a, b, ca, cb]); } }
+    if (zu) n.forEach(q => { if (!v.some(w => q >= w[0] && q <= w[1])) p.push(q); }); return { p, v };
+  }
+  const nah = (a, b) => Math.abs(a - b) < Math.max(TOL, 1e-4 * Math.abs(a)), imBand = (L, x) => L.v.some(w => x > w[0] && x < w[1] || x === w[0] && w[2] || x === w[1] && w[3]), drin = (L, x) => L.p.some(p => nah(p, x)) || imBand(L, x);
+  const zahl = n => { const r = Math.round(n * 100) / 100; return (Object.is(r, -0) ? '0' : String(r)).replace('.', ',').replace('-', '−'); };
+  function stuecke(A, B, lo, hi) { const K = [lo, hi]; [A, B].forEach(L => L.v.forEach(w => [w[0], w[1]].forEach(e => { if (e > lo && e < hi) K.push(e); }))); K.sort((a, b) => a - b); const S = []; for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (b - a < TOL) continue; const m = (a + b) / 2, u = imBand(A, m), l = imBand(B, m), s = u && l ? 'h' : u ? 'w' : l ? 'd' : ''; if (!s) continue; const z = S[S.length - 1]; if (z && z.s === s && z.b === a) z.b = b; else S.push({ a, b, s }); } return S; }
+  /* Ein Punkt, den die Suche übersehen hat (weit draußen, doppelte Lösung), gilt, wenn er die Zeile erfüllt */
+  const erf = (L, x) => (L.G || []).some(g => gilt(g, x));
+  /* Randpunkte: aus < darf nicht ≤ werden */
+  const rand = (L, x) => L.p.some(p => nah(p, x)) || L.v.some(w => nah(w[0], x) ? w[2] : nah(w[1], x) ? w[3] : x > w[0] && x < w[1]);
+  const wechsel = (A, B) => { const s = stuecke(A, B, -R, R), E = []; [A, B].forEach(L => L.v.forEach(w => [w[0], w[1]].forEach(e => { e = Math.round(e * 1e9) / 1e9; if (isFinite(e) && !E.some(o => nah(o, e))) E.push(e); }))); return { weg: A.p.filter(p => !drin(B, p) && !erf(B, p)).concat(E.filter(e => rand(A, e) && !rand(B, e))), dazu: B.p.filter(p => !drin(A, p) && !erf(A, p)).concat(E.filter(e => !rand(A, e) && rand(B, e))), bw: s.filter(q => q.s === 'w'), bd: s.filter(q => q.s === 'd') }; };
+  const gleich = (A, B) => { const w = wechsel(A.L, B.L); return !(w.weg.length || w.dazu.length || w.bw.length || w.bd.length); };
+  const echt = (Z, i, x) => { for (let j = 0; j <= i; j++) if (!drin(Z[j].L, x) && !erf(Z[j].L, x)) return false; return true; };
+  const probe = (z, x) => { const g = z.G.find(q => gilt(q, x)) || (z.G.length === 1 ? z.G[0] : null); if (!g) return null; const a = g.f(x), b = g.g(x); return isFinite(a) && isFinite(b) ? zahl(a) + '\u00a0' + g.r.replace('<=', '≤').replace('>=', '≥') + '\u00a0' + zahl(b) : null; };
+  const allesHeil = Z => { const i = Z.length - 1, L = Z[i].L; return Z[0].L.p.every(p => echt(Z, i, p)) && L.p.every(p => echt(Z, i, p)) && !stuecke(Z[0].L, L, -R, R).some(q => q.s !== 'h') && (!L.v.length || gleich(Z[0], Z[i])); };
+  /* [Überschrift, Satz, Art]: Art g = gut, r = Riss, x = Zusatzlösung, f = fertig */
+  function satz(Z) {
+    const i = Z.length - 1; if (i < 0) return ['Deine Gleichung', 'Schreib sie rechts hin, zum Beispiel 2x + 1 = 7.', 'g'];
+    const band = Z[0].L.v.length > 0, L = Z[i].L; if (!i) return band ? ['Das Band', 'zeigt alle Lösungen. Schreib die nächste Zeile deiner Rechnung.', 'g'] : L.p.length ? [L.p.length > 1 ? L.p.length + ' Punkte' : 'Ein Punkt', (L.p.length > 1 ? 'Jeder ist eine Lösung. Wie sie heißen,' : 'Das ist die Lösung. Wie sie heißt,') + ' steht erst am Schluss da. Schreib die nächste Zeile deiner Rechnung.', 'g'] : ['Keine Lösung in Sicht', 'Zwischen −40 und 40 gibt es keine. Weiter draußen schaue ich nur grob nach.', 'g'];
+    const w = wechsel(Z[i - 1].L, L); w.weg.sort((a, b) => Math.abs(a) - Math.abs(b)); w.dazu.sort((a, b) => Math.abs(a) - Math.abs(b)); const o = 'Zeile ' + i, u = 'Zeile ' + (i + 1);
+    /* In der nächsten Zeile richtiggestellt: kein neuer Riss, aber der Fehler steht noch da */
+    const vor = i > 1 && wechsel(Z[0].L, Z[i - 1].L); if (vor && (vor.weg.length || vor.bw.length) && gleich(Z[0], Z[i])) { let k = 1; while (gleich(Z[0], Z[k])) k++; return ['Wieder richtig', `${u} hat dieselben Lösungen wie die Angabe. Der Fehler steht noch in Zeile ${k + 1}.`, 'r']; }
+    const mit = x => { const a = probe(Z[i - 1], x), b = probe(Z[i], x); return a && b ? `Probe${band ? ' mit ' + zahl(x) : ''}: ${o} ergibt ${a}, ${u} ergibt ${b}.` : ''; };
+    if (!w.weg.length && !w.bw.length && w.dazu.length + w.bd.length && w.dazu.every(x => drin(Z[0].L, x)) && w.bd.every(q => drin(Z[0].L, (q.a + q.b) / 2))) return ['Wieder da', `Was oben verloren ging, ist zurück. Aus ${o} folgt ${u} aber nicht.`, 'r'];
+    if (w.bw.length || w.bd.length) { const q = w.bw[0] || w.bd[0]; let x = q.a < 0 && q.b > 0 ? 0 : q.a >= 0 ? Math.ceil(q.a + .01) : Math.floor(q.b - .01); if (x <= q.a || x >= q.b) x = (q.a + q.b) / 2; const an = (w.bw[0] ? L : Z[i - 1].L).p, y = [x, x + 1, x - 1, x + 2, x - 2, (q.a + q.b) / 2, (3 * q.a + q.b) / 4].find(y => y > q.a && y < q.b && !an.some(p => nah(p, y))); if (y != null) x = y; return [w.bw.length && w.bd.length ? 'Das Band kippt' : w.bw.length ? 'Das Band reißt' : 'Das Band wird zu breit', mit(x), 'r']; }
+    if (w.weg.length && w.dazu.length) return ['Der Faden reißt', 'Die Lösung springt. ' + mit(w.weg[0]), 'r'];
+    if (w.weg.length) { if (w.weg.every(x => !echt(Z, i - 1, x))) return [Z[i].fertig && allesHeil(Z) ? 'Fertig' : 'Faden abgeschnitten', 'Der zusätzliche Faden ist weg, dafür ist die Probe da.', allesHeil(Z) && Z[i].fertig ? 'f' : 'g']; return [w.weg.length > 1 ? 'Fäden reißen' : 'Ein Faden reißt', `${u} verliert ${w.weg.length > 1 ? 'Lösungen' : 'eine Lösung'}. ` + mit(w.weg[0]), 'r']; }
+    if (w.dazu.length) return ['Ein Faden kommt dazu', `${u} hat eine Lösung, die ${o} nicht hat. ` + mit(w.dazu[0]), 'x'];
+    let k = 0; for (let j = 1; j <= i && !k; j++) if (!gleich(Z[j - 1], Z[j])) k = j;
+    if (allesHeil(Z)) return Z[i].fertig ? ['Fertig', band ? 'Das Band ist heil unten angekommen.' : L.p.length > 1 ? 'Alle Fäden sind unten angekommen.' : L.p.length ? 'Der Faden ist unten angekommen.' : '', 'f'] : [band ? 'Das Band hält' : L.p.length > 1 ? 'Alle Fäden halten' : 'Der Faden hält', '', 'g'];
+    return Z[0].L.p.every(p => echt(Z, i, p)) && L.p.length ? ['Der zusätzliche Faden läuft mit', Z[i].fertig ? 'Mach mit jeder Lösung die Probe in Zeile 1 und schreib nur auf, was stimmt.' : `${u} passt zu ${o}.`, 'x'] : ['Hier stimmt es', `${u} passt zu ${o}. Gerissen ist es weiter oben, in Zeile ${k + 1}.`, 'r'];
+  }
+  const zack = (x1, x2, y, h) => { const n = Math.max(1, Math.round((x2 - x1) / 12)), s = (x2 - x1) / n / 2; let d = ''; for (let j = 1; j <= 2 * n; j++) d += ' L' + (x1 + j * s).toFixed(1) + ' ' + (y + (j % 2 ? h : 0)).toFixed(1); return d; };
+  function mal(box, Z, neu, min) {
+    const W = box.clientWidth || 560; let S = box.querySelector('svg'); if (!S) { S = sv('svg', { role: 'img' }); box.replaceChildren(S); } const li = W < 480 ? 142 : 214, re = W - 12, RH = 56, n = Math.max(min || 4, Z.length), H = n * RH + 18, l = Z[Z.length - 1], zg = l && l.fertig;
+    S.setAttribute('viewBox', `0 0 ${W} ${H}`); S.style.height = H + 'px'; S.textContent = ''; let lo = -5, hi = 8;
+    Z.forEach(z => { if (z.L.p.length <= 6) z.L.p.forEach(p => { lo = Math.min(lo, p - 1.5); hi = Math.max(hi, p + 1.5); }); z.L.v.forEach(w => [w[0], w[1]].forEach(e => { if (isFinite(e)) { lo = Math.min(lo, e - 2); hi = Math.max(hi, e + 2); } })); });
+    const X = x => li + (x - lo) / (hi - lo) * (re - li), Y = i => i * RH + 30, da = x => x >= lo && x <= hi, rot = 'var(--riss)', blau = 'var(--blau)', ec = (i, x) => echt(Z, i, x);
+    for (let i = 1; i < Z.length; i++) {
+      const g = sv('g', { class: neu && i === Z.length - 1 ? 'neu' : '' }, S), y0 = Y(i - 1), y1 = Y(i), A = Z[i - 1].L, B = Z[i].L;
+      stuecke(A, B, lo, hi).forEach(q => { const a = X(q.a), b = X(q.b), ok = q.s === 'h' && ec(i, (q.a + q.b) / 2), d = q.s === 'h' ? `M${a} ${y0}H${b}V${y1}H${a}Z` : q.s === 'w' ? `M${b} ${y0}H${a}V${y0 + 22}${zack(a, b, y0 + 22, -7)}Z` : `M${b} ${y1}H${a}V${y1 - 22}${zack(a, b, y1 - 22, 7)}Z`; sv('path', { d, fill: ok ? blau : rot, 'fill-opacity': .2, class: 's' }, g); });
+      A.p.filter(da).forEach(p => { const x = X(p); if (drin(B, p)) { const q = B.p.find(o => nah(o, p)); sv('path', { d: `M${x} ${y0}L${X(q == null ? p : q)} ${y1}`, stroke: ec(i, p) ? blau : rot, 'stroke-width': 3.5, fill: 'none', pathLength: 1, class: 'l' }, g); } else sv('path', { d: `M${x} ${y0}c0 12 -9 13 -6 20s13 3 8 -3`, stroke: rot, 'stroke-width': 3.5, 'stroke-linecap': 'round', fill: 'none', pathLength: 1, class: 'l' }, g); });
+      B.p.filter(da).filter(p => !drin(A, p)).forEach(p => sv('path', { d: `M${X(p)} ${y1 - 27}V${y1}`, stroke: rot, 'stroke-width': 3.5, 'stroke-dasharray': '3 6', 'stroke-linecap': 'round', fill: 'none', class: 's' }, g));
+    }
+    Z.forEach((z, i) => {
+      const y = Y(i), g = sv('g', { class: neu && i === Z.length - 1 ? 'neu' : '' }, S), t = sv('text', { x: 0, y: y + 7 }, g); z.t.split(/(x)/i).forEach(k => sv('tspan', /^x$/i.test(k) ? { 'font-style': 'italic' } : {}, t, k)); const tw = t.getComputedTextLength(); if (tw > li - 16) t.style.fontSize = Math.max(12, 22 * (li - 16) / tw) + 'px';
+      sv('line', { x1: li - 4, x2: re + 4, y1: y, y2: y, stroke: 'var(--grau)', 'stroke-width': 1.5 }, g); if (da(0)) sv('line', { x1: X(0), x2: X(0), y1: y - 6, y2: y + 6, stroke: 'var(--grau)', 'stroke-width': 2 }, g);
+      stuecke(z.L, z.L, lo, hi).forEach(q => { const K = [q.a, q.b]; Z.slice(0, i).forEach(o => o.L.v.forEach(w => [w[0], w[1]].forEach(e => { if (e > q.a && e < q.b) K.push(e); }))); K.sort((a, b) => a - b); for (let j = 0; j < K.length - 1; j++) sv('line', { x1: X(K[j]), x2: X(K[j + 1]), y1: y, y2: y, stroke: ec(i, (K[j] + K[j + 1]) / 2) ? blau : rot, 'stroke-width': 6, class: 's' }, g); });
+      z.L.v.forEach(w => [0, 1].forEach(j => { const e = w[j]; if (isFinite(e) && da(e)) { const c = ec(i, e + (j ? -1 : 1) * .01) ? blau : rot; sv('circle', { cx: X(e), cy: y, r: 6.5, fill: w[j + 2] ? c : 'var(--bg)', stroke: c, 'stroke-width': 3, class: 's' }, g); if (zg) sv('text', { x: X(e) + (j ? -10 : 10), y: y - 10, class: 'z', 'text-anchor': j ? 'end' : 'start' }, g, zahl(e)); } }));
+      z.L.p.filter(da).forEach(p => { sv('circle', { cx: X(p), cy: y, r: 7, fill: ec(i, p) ? blau : rot, class: 's' }, g); if (zg) sv('text', { x: X(p) + 11, y: y - 9, class: 'z' }, g, zahl(p)); }); if (!z.L.p.length && !z.L.v.length) sv('text', { x: (li + re) / 2, y: y - 9, class: 'z', 'text-anchor': 'middle' }, g, 'keine Lösung');
+    });
+    if (Z.length && da(0)) sv('text', { x: X(0), y: Y(Z.length - 1) + 22, class: 'z', 'text-anchor': 'middle' }, S, '0'); S.setAttribute('aria-label', 'Rechnung: ' + Z.map((z, i) => `Zeile ${i + 1}: ${z.t}`).join('; '));
+  }
+  return { lies, term, norm, schoen, gleich, satz, mal, zahl, drin };
+})();
+
+/* Tastatur für Rechenzeilen. ziel() liefert das Feld, in das geschrieben wird */
+const TASTEN = ['7', '8', '9', '(', ')', 'x', '⌫', '4', '5', '6', '+', '−', 'x²', '√', '1', '2', '3', '·', '/', '^', '±', '0', ',', '=', '<', '>', 'oder', '↵'];
+function tastatur(ziel, fertig, neu) {
+  return el('div', { class: 'tb' }, ...TASTEN.map(t => el('button', { class: /^[x√^±]/.test(t) ? 'm' : null, style: t === 'oder' ? 'font-size:17px' : t === '↵' ? 'background:var(--tx);color:var(--bg)' : null, 'aria-label': { '⌫': 'Löschen', '−': 'Minus', '/': 'dividiert durch', '^': 'hoch', '↵': 'Zeile anhängen', '√': 'Wurzel' }[t] || null, onpointerdown: e => e.preventDefault(), onclick() {
+    const f = ziel(); if (!f) return; if (t === '↵') return fertig && fertig(); let a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a; const w = { 'x²': 'x²', '√': '√(', 'oder': ' oder ' }[t] || t;
+    if (t === '⌫') { if (a === b && a) a -= f.value.slice(0, a).endsWith(' oder ') ? 6 : 1; f.value = f.value.slice(0, a) + f.value.slice(b); } else { f.value = f.value.slice(0, a) + w + f.value.slice(b); a += w.length; } f.focus({ preventScroll: true }); f.setSelectionRange(a, a); neu && neu(f);
+  } }, t)));
+}
+
+const FADEN = [
+  { id: 'l1', k: 5, q: '5x − 3 = 2x + 9', o: { '5x − 3 = 2x + 9': ['7x − 3 = 9', '3x − 3 = 9'], '3x − 3 = 9': ['3x = 12', '3x = 6'], '7x − 3 = 9': ['7x = 12'], '3x = 12': ['x = 9', 'x = 4'], '3x = 6': ['x = 2'], '7x = 12': ['x = 12/7'] }, m: 'Auf beiden Seiten dasselbe tun lässt den Punkt, wo er ist. Nur die Gleichung wird einfacher.' },
+  { id: 'q1', k: 5, q: 'x² = 4x', o: { 'x² = 4x': ['x = 4', 'x² − 4x = 0'], 'x² − 4x = 0': ['x(x − 4) = 0', 'x − 4 = 0'], 'x(x − 4) = 0': ['x = 4', 'x = 0 oder x = 4'], 'x − 4 = 0': ['x = 4'] }, m: 'Durch x dividieren heißt annehmen, dass x nicht 0 ist. Herausheben verliert nichts.' },
+  { id: 'u1', k: 5, q: '4 − 2x < 10', o: { '4 − 2x < 10': ['2x < 6', '−2x < 6'], '−2x < 6': ['x < −3', 'x > −3'], '2x < 6': ['x < 3'] }, m: 'Beim Dividieren durch eine negative Zahl tauschen links und rechts vom Nullpunkt die Plätze. Deshalb dreht sich das Zeichen um.' },
+  { id: 'l2', k: 5, q: '2(x − 3) = 5x + 6', o: { '2(x − 3) = 5x + 6': ['2x − 3 = 5x + 6', '2x − 6 = 5x + 6'], '2x − 6 = 5x + 6': ['−12 = 3x', '0 = 3x'], '2x − 3 = 5x + 6': ['−9 = 3x'], '−12 = 3x': ['x = −4', 'x = 4'], '−9 = 3x': ['x = −3'], '0 = 3x': ['x = 0'] }, m: 'Der Faktor 2 gehört zu beiden Teilen der Klammer.' },
+  { id: 'q2', k: 5, q: 'x² = 9', o: { 'x² = 9': ['x = 3', 'x = 3 oder x = −3'] }, m: 'Die Wurzel aus 9 ist 3. Die Gleichung x² = 9 fragt aber nach allen Zahlen, deren Quadrat 9 ist.' },
+  { id: 'b1', k: 5, q: '(x² − 9)/(x − 3) = 0', o: { '(x² − 9)/(x − 3) = 0': ['x² − 9 = 0'], 'x² − 9 = 0': ['x² = 9'], 'x² = 9': ['x = 3', 'x = 3 oder x = −3'], 'x = 3 oder x = −3': ['x = −3', 'x = 3'] }, m: 'Beim Multiplizieren mit dem Nenner kommt genau die Stelle dazu, an der die Angabe gar nicht definiert war. Deshalb die Definitionsmenge.' },
+  { id: 'e1', k: 6, q: '3 · 2ˣ = 48', o: { '3 · 2ˣ = 48': ['6ˣ = 48', '2ˣ = 16'], '2ˣ = 16': ['x = 8', 'x = 4'], '6ˣ = 48': ['x ≈ 2,16'] }, m: 'Die Hochzahl gehört nur zur 2, nicht zur 3. Zuerst durch 3 dividieren.' },
+  { id: 'w1', k: 6, q: '√(x + 6) = x', o: { '√(x + 6) = x': ['x + 6 = x²', 'x + 6 = x'], 'x + 6 = x²': ['x² + x + 6 = 0', 'x² − x − 6 = 0'], 'x² − x − 6 = 0': ['x = 3 oder x = −2', 'x = 2 oder x = −3'], 'x = 3 oder x = −2': ['x = −2', 'x = 3'], 'x + 6 = x': ['6 = 0'] }, m: 'Quadrieren macht aus 2 und −2 dieselbe Zahl. Darum kann eine Lösung dazukommen, und darum gehört die Probe zur Rechnung.' },
+  { id: 'k1', k: 7, q: 'x³ = 4x', o: { 'x³ = 4x': ['x² = 4', 'x³ − 4x = 0'], 'x³ − 4x = 0': ['x(x² − 4) = 0'], 'x(x² − 4) = 0': ['x = 0 oder x = 2 oder x = −2', 'x = 0 oder x = 2'], 'x² = 4': ['x = 2 oder x = −2', 'x = 2'] }, m: 'Drei Lösungen bei Grad 3. Beim Kürzen durch x geht eine davon verloren.' }];
+function faden(id) {
+  let von = null; const gm = /^g\/(\w*)\/(.+)$/.exec(id); if (gm) { try { FAD.lies(gm[2]); von = { id: 'g', k: /^6/.test(gm[1]) ? 6 : 5, q: FAD.schoen(gm[2]), o: {}, m: '', z: gm[1] === 'heute' ? '/heute/' : gm[1] === '6exp' ? '/mathematik_6Kl/mathematik6.html#exp/wege/3' : '/mathematik_5kl/#station/' + gm[1] }; } catch (_) { id = 'eigene'; } }
+  const eig = id === 'eigene', A = eig ? null : von || FADEN.find(a => a.id === id) || (/^[5-8]$/.test(id) ? FADEN.find(a => a.k >= Math.min(7, +id) && !(LAB.faden || {})[a.id]) : 0) || FADEN.find(a => !(LAB.faden || {})[a.id]) || FADEN[1];
+  const Z = A ? [FAD.lies(A.q)] : [], box = el('div', { class: 'fbd' }), sag = el('div', { class: 'sag', 'aria-live': 'polite' }), vo = el('div', { class: 'vo' }), f = el('input', { inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Deine nächste Zeile', placeholder: 'deine nächste Zeile', onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); an(); } }, oninput: () => { fe.textContent = ''; } }), fe = el('p', { class: 'st', style: 'color:' + ROT + ';font-size:16px', 'aria-live': 'polite' });
+  let hilfe = false; const zurueck = knopf('Zeile zurück', () => { if (Z.length > (A ? 1 : 0)) { f.value = Z.pop().t; neu(); f.focus({ preventScroll: true }); } }, 'li'), vk = knopf('Vorschläge zeigen', () => { hilfe = !hilfe; vk.textContent = hilfe ? 'Vorschläge weg' : 'Vorschläge zeigen'; neu(); }, 'li');
+  function an(t) { t = t || f.value; if (!t.trim()) { fe.textContent = 'Schreib zuerst eine Zeile.'; return; } let z; try { z = FAD.lies(t); } catch (_) { fe.textContent = 'Diese Zeile kann ich nicht lesen. Muster: 3x = 12, x² = 9, x = 0 oder x = 4'; return; } Z.push(z); f.value = ''; fe.textContent = ''; neu(true); }
+  function neu(an2) {
+    FAD.mal(box, Z, an2, 4); const [t, s, c] = FAD.satz(Z), fertig = c === 'f', farb = 'inherit', ab = Z.findIndex((_, i) => FAD.satz(Z.slice(0, i + 1))[2] === 'r'), n = Z.length - 1 - ab;
+    /* Nach einem Riss weiterschreiben hilft nicht: auf „Zeile zurück“ hinweisen */
+    const riss = ab < 0 || c === 'f' ? '' : n ? `Tipp ${['', '', 'zweimal', 'dreimal', 'viermal'][n + 1] || n + 1 + '-mal'} auf „Zeile zurück“ und bessere Zeile ${ab + 1} aus. Weiterschreiben hilft hier nicht.` : 'Mit „Zeile zurück“ kannst du sie ausbessern.'; sag.replaceChildren(el('div', { style: 'border-left:8px solid currentColor;padding-left:16px;display:grid;gap:6px;color:' + farb }, el('b', { style: 'font-size:26px;line-height:1.15' }, t), s ? el('p', { style: 'font-size:20px' }, s) : null, fertig && A && A.m ? el('p', { style: 'font-size:18px' }, A.m) : null, riss ? el('p', { style: 'font-size:18px' }, riss) : null));
+    if (fertig && von) sag.append(el('div', { style: 'margin-top:14px' }, weg(von.z === '/heute/' ? 'Zurück zu „Heute“' : von.k === 5 ? 'Zurück zum Übungsblatt' : 'Zurück zur 6. Klasse', von.z, ''))); else if (fertig && A) { LAB.faden = LAB.faden || {}; LAB.faden[A.id] = 1; labSpei(); const n = FADEN[(FADEN.indexOf(A) + 1) % FADEN.length]; sag.append(el('div', { style: 'margin-top:14px' }, weg('Nächste Gleichung', '#faden/' + n.id, ''))); }
+    const L = hilfe && A && Z.length ? A.o[Z[Z.length - 1].t] || [] : []; vo.replaceChildren(...L.map(o => el('button', { onclick: () => an(o) }, gl(o)))); vo.hidden = !hilfe; if (hilfe && !L.length) vo.append(el('p', { style: 'align-self:center;font-size:16px;color:var(--grau)' }, fertig ? 'Du bist am Ziel.' : 'Für diese Zeile habe ich keinen Vorschlag.')); vk.hidden = !A || !!von;
+    f.placeholder = Z.length ? 'deine nächste Zeile' : 'deine Gleichung';
+  }
+  zeig(A ? A.k : 0, [kopfz('Der Faden', A ? A.k + '. Klasse' : 'eigene Gleichung'), el('h2', {}, A ? (() => { const s = gl(A.q); s.style.fontSize = '1.2em'; return s; })() : 'Deine Gleichung'), el('p', {}, 'Rechne so, wie du es im Heft tust. Jede Zeile zeigt ihre Lösungen. Bleibt der Faden heil, war der Schritt erlaubt.'), sag,
+    el('div', { class: 'un' }, el('div', { class: 'w' }, ...FADEN.map((a, i) => el('a', { href: '#faden/' + a.id, class: 'gr li', style: 'min-height:44px;min-width:48px;padding:4px 10px;font-size:17px' + (a === A ? ';background:var(--t);color:var(--f)' : ''), 'aria-label': a.q + ((LAB.faden || {})[a.id] ? ', geschafft' : ''), title: a.q }, (LAB.faden || {})[a.id] ? '✓' : String(i + 1))), von ? weg('Zurück', von.z) : weg('Eigene', '#faden/eigene')))],
+    [box, vo, el('div', { class: 'ein' }, f), fe, tastatur(() => f, () => an()), el('div', { class: 'zl' }, zurueck, vk)]);
+  document.querySelectorAll('#l .w .gr.li:last-child').forEach(e => { e.style.minHeight = '44px'; e.style.padding = '4px 14px'; e.style.fontSize = '17px'; });
+  const platz = () => { if ($('#w').classList.contains('eng')) { if (sag.parentNode !== r) box.after(sag); } else if (sag.parentNode !== l) l.insertBefore(sag, l.querySelector('.un')); }, ro = new ResizeObserver(() => { platz(); FAD.mal(box, Z, false, $('#w').classList.contains('eng') ? 2 : 4); }); ro.observe($('#r')); platz(); AUS.push(() => ro.disconnect()); neu(); if (matchMedia('(pointer:fine)').matches) f.focus({ preventScroll: true });
+}
+</script>
+<script>/* falle.js */
+/* Eine Falle stellen: eigene Rechnung, ein versteckter Fehler, die Sitznachbarin sucht ihn.
+   Geprüft wird mit FAD: Genau eine Zeile darf nicht aus der vorigen folgen, danach wird mit dem Fehler weitergerechnet. */
+'use strict';
+/* t: gl Gleichung (Lösungsmenge), te Term (gleicher Wert), ab: Die zweite Zeile wird mit der richtigen verglichen */
+const FALLEN = [
+  { k: 5, n: 'Gleichung', t: 'gl', z: ['5x − 3 = 2x + 9', '3x − 3 = 9', '3x = 12', 'x = 4'] }, { k: 5, n: 'Klammern', t: 'gl', z: ['2(x − 3) = 5x + 6', '2x − 6 = 5x + 6', '−12 = 3x', 'x = −4'] },
+  { k: 5, n: 'x auf beiden Seiten', t: 'gl', z: ['x² = 4x', 'x² − 4x = 0', 'x(x − 4) = 0', 'x = 0 oder x = 4'] }, { k: 5, n: 'Ungleichung', t: 'gl', z: ['4 − 2x < 10', '−2x < 6', 'x > −3'] },
+  { k: 5, n: 'Binome', t: 'te', z: ['(x + 3)² − (x − 3)²', 'x² + 6x + 9 − (x² − 6x + 9)', 'x² + 6x + 9 − x² + 6x − 9', '12x'] }, { k: 5, n: 'Ausmultiplizieren', t: 'te', z: ['(2x − 5)(x + 3)', '2x² + 6x − 5x − 15', '2x² + x − 15'] },
+  { k: 6, n: 'Potenzen', t: 'te', z: ['(2x³)² / x', '4x⁶ / x', '4x⁵'] }, { k: 6, n: 'Exponentialgleichung', t: 'gl', z: ['3 · 2ˣ = 48', '2ˣ = 16', 'x = 4'] },
+  { k: 7, n: 'Ableiten', t: 'te', ab: 1, v: ['f(x)', 'f ′(x)', ''], z: ['3x³ − 6x² + 5', '9x² − 12x', '3x(3x − 4)'] }, { k: 7, n: 'Kettenregel', t: 'te', ab: 1, v: ['f(x)', 'f ′(x)', ''], z: ['(2x + 1)⁴', '4 · (2x + 1)³ · 2', '8 · (2x + 1)³'] },
+  { k: 8, n: 'Stammfunktion', t: 'te', ab: 1, v: ['f(x)', 'F(x)', ''], z: ['6x² − 4x + 1', '6 · x³/3 − 4 · x²/2 + x', '2x³ − 2x² + x'] },
+  { k: 0, n: 'Eigene Gleichung', t: 'gl', z: ['', '', ''] }];
+const FALLE = (() => {
+  const P = [-3.7, -2.3, -1.1, -.4, .6, 1.3, 2.7, 4.1], liesZ = (t, s) => { if (t === 'gl') return FAD.lies(s); s = s.replace(/^.*=/, ''); return { t: FAD.schoen(s), f: FAD.term(FAD.norm(s.replace(/\bc\b/gi, '7,3'))) }; };
+  /* kon: Bei einer Stammfunktion darf eine Konstante dazukommen */
+  const gleich = (t, a, b, kon) => { if (t === 'gl') return FAD.gleich(a, b); let n = 0, k = kon ? null : 0; for (const x of P) { const u = a.f(x), v = b.f(x); if (!isFinite(u) || !isFinite(v)) continue; n++; if (k === null) k = u - v; if (Math.abs(u - v - k) > 1e-6 * (1 + Math.abs(u))) return false; } return n > 2; };
+  /* Nummern der Zeilen, die nicht aus der vorigen folgen */
+  const risse = (F, z) => { const L = z.map(s => liesZ(F.t, s)), R = []; for (let i = 1; i < L.length; i++) { const vor = F.ab && i === 1 ? liesZ(F.t, F.z[1]) : L[i - 1]; if (!gleich(F.t, vor, L[i], F.k === 8 && i === 1)) R.push(i); } return R; };
+  const passt = (F, z, i, s) => gleich(F.t, F.ab && i === 1 ? liesZ(F.t, F.z[1]) : liesZ(F.t, z[i - 1]), liesZ(F.t, s), F.k === 8 && i === 1);
+  const text = (F, i, s) => { const v = F.v ? F.v[i] : ''; return (v ? v + ' = ' : F.t === 'te' && i ? '= ' : '') + s; }; return { liesZ, risse, passt, text };
+})();
+function falle(x) {
+  if (/^f\//.test(x)) { let o = null; try { o = les64(x.slice(2)); if (!FALLEN[o.q] || !Array.isArray(o.z) || o.z.length > 8 || FALLE.risse(FALLEN[o.q], o.z.map(String)).length !== 1) o = null; } catch (_) { o = null; } if (o) return suchen(FALLEN[o.q], o.z.map(String), String(o.e || '').slice(0, 200)); return zeig(0, [el('h1', {}, 'Falle')], [el('h2', {}, 'Dieser Code ist unvollständig.'), weg('Selbst eine Falle stellen', '#falle', '')]); }
+  const n = +x, F = x !== '' && FALLEN[n]; if (F) return stellen(F);
+  zeig(0, [el('h1', {}, 'Eine Falle stellen'), el('h2', {}, 'Bau in eine Rechnung genau einen Fehler ein. Einen, auf den du selbst hereinfallen würdest.'), el('p', {}, 'Rechne danach mit deinem Fehler richtig weiter und gib sie deiner Sitznachbarin oder deinem Sitznachbarn. Wer eine gute Falle bauen kann, kennt die Stelle, an der es schiefgeht.'), LAB.falle ? el('p', { class: 'un st' }, `Bisher gestellt: ${LAB.falle}`) : null],
+    [el('ul', { class: 'li2' }, ...FALLEN.map((a, i) => el('li', {}, el('a', { href: '#falle/' + i }, el('b', {}, a.n), el('em', {}, a.k ? a.k + '. Klasse' : 'mindestens drei Zeilen'))))), el('p', { style: 'font-size:16px;color:var(--grau)' }, 'Fertige Fehlerrechnungen gibt es bei ', el('a', { href: '/heute/#fehler' }, 'Fehler finden'), '.')]);
+}
+function stellen(F) {
+  const z = F.z.slice(), eig = !F.k; let akt = null; const liste = el('div', { style: 'display:grid;gap:8px' }), unten = el('div', { style: 'display:grid;gap:14px', 'aria-live': 'polite' }), wort = el('input', { class: 'fal', maxlength: 160, placeholder: 'zum Beispiel: Minus vor der Klammer vergessen', 'aria-label': 'Worauf soll man hereinfallen?' });
+  const zeichne = () => { liste.replaceChildren(...z.map((t, i) => { if (!i && !eig) return el('div', { class: 'zei' }, el('span', {}, '1'), el('div', { class: 'fix' }, gl(FALLE.text(F, 0, t)))); const f = el('input', { inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', value: t, 'aria-label': 'Zeile ' + (i + 1), oninput: () => { z[i] = f.value; unten.replaceChildren(pr); }, onfocus: () => { akt = f; }, onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); pruefe(); } } }); return el('div', { class: 'zei' }, el('span', {}, String(i + 1)), F.v || F.t === 'te' ? el('div', { style: 'display:flex;align-items:center;gap:10px' }, gl(FALLE.text(F, i, '').trim()), f) : f); })); akt = liste.querySelector('input'); };
+  const pr = el('div', { class: 'zl' }, knopf('Falle prüfen', () => pruefe()), eig ? knopf('Zeile dazu', () => { if (z.length < 7) { z.push(''); zeichne(); } }, 'li') : knopf('Von vorn', () => stellen(F), 'li'));
+  function pruefe() {
+    let i = 0; try { for (; i < z.length; i++) FALLE.liesZ(F.t, z[i]); } catch (_) { return unten.replaceChildren(hinweis(GELB, `Zeile ${i + 1} kann ich nicht lesen.`, F.t === 'gl' ? 'Muster: 3x = 12, x² = 9, x = 0 oder x = 4' : 'Muster: 2x² + 6x − 15'), pr); }
+    const R = FALLE.risse(F, z); if (!R.length) return unten.replaceChildren(hinweis(GELB, 'Da ist noch keine Falle.', 'Jede Zeile folgt richtig aus der vorigen. Ändere eine Zeile so, dass man den Fehler leicht übersieht.'), pr);
+    if (R.length > 1) return unten.replaceChildren(hinweis(GELB, 'Der Fehler muss weiterlaufen.', `Deine Falle sitzt in Zeile ${R[0] + 1}. Zeile ${R[1] + 1} passt aber nicht dazu: Rechne ab dort mit deiner falschen Zeile richtig weiter.`), pr);
+    unten.replaceChildren(hinweis(GRUEN, 'Die Falle steht.', `Der Fehler sitzt in Zeile ${R[0] + 1}, danach ist alles folgerichtig.`), el('label', { style: 'display:grid;gap:8px;font-weight:650' }, 'Worauf soll man hereinfallen? Das liest man erst am Schluss.', wort), el('div', { class: 'zl' }, knopf('Gerät weitergeben', () => { zaehl(); suchen(F, z.map(t => FAD.schoen(t)), wort.value.trim(), true); }), knopf('Als QR-Code', () => { zaehl(); qr(); }, 'li'))); runter(unten);
+  }
+  const zaehl = () => { LAB.falle = (LAB.falle || 0) + 1; labSpei(); };
+  function qr() { const u = teil('falle/f/' + code64({ q: FALLEN.indexOf(F), z: z.map(t => FAD.schoen(t)), e: wort.value.trim() })); zeig(F.k, [el('h1', {}, 'Deine Falle'), el('h2', {}, 'Halt sie jemandem hin, der sie noch nicht kennt.'), el('p', {}, 'Die Kamera-App öffnet die Rechnung. Der Fehler steht nicht dabei.')], [qrbild(u), el('div', { class: 'zl' }, weg('Noch eine Falle', '#falle', ''), knopf('Zurück zur Rechnung', () => { zeichneAlles(); }, 'li'))]); }
+  const tb = tastatur(() => akt, () => pruefe(), f => f.oninput());
+  function zeichneAlles() { zeig(F.k, [kopfz('Eine Falle stellen', F.k ? F.k + '. Klasse' : 'eigene Rechnung'), el('h2', {}, F.k ? 'So stimmt es. Bau genau einen Fehler ein und rechne damit weiter.' : 'Schreib deine Rechnung hin, mit genau einem Fehler.'), el('p', {}, 'Gute Fallen sind klein: ein Vorzeichen, eine Hochzahl, eine vergessene Lösung.')], [liste, tb, unten]); }
+  zeichne(); unten.append(pr); zeichneAlles();
+}
+function suchen(F, z, e, hier) {
+  if (hier) { hier = false; return zeig(F.k, [el('h1', {}, 'Weitergeben'), el('h2', {}, 'Reich das Gerät hinüber. Und nichts verraten.')], [knopf('Ich habe das Gerät', () => suchen(F, z, e))]); }
+  const R = FALLE.risse(F, z)[0]; let v = 0; const unten = el('div', { style: 'display:grid;gap:14px', 'aria-live': 'polite' });
+  const Lz = el('div', { class: 'op' }, ...z.map((t, i) => el('button', { disabled: !i || null, style: i ? null : 'opacity:.75', onclick() { tipp(this, i); } }, gl(FALLE.text(F, i, t)))));
+  function tipp(b, i) {
+    v++; if (i !== R) { b.disabled = true; b.style.opacity = '.45'; unten.replaceChildren(hinweis(GELB, i < R ? 'Diese Zeile stimmt.' : 'Hier ist es schon falsch, aber der Fehler passiert früher.', 'Such weiter.')); return; }
+    [...Lz.children].forEach((x, j) => { x.disabled = true; x.style.minHeight = '48px'; if (j === R) x.style.boxShadow = 'inset 0 0 0 4px ' + ROT; else x.style.opacity = '.5'; }); const f = el('input', { inputmode: 'none', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': 'Richtige Zeile', value: z[R], onkeydown: k => { if (k.key === 'Enter') { k.preventDefault(); heil(); } } }), m = el('div', { 'aria-live': 'polite' }); let w = 0;
+    const heil = () => { let ok = false; try { ok = FALLE.passt(F, z, R, f.value); } catch (_) { m.replaceChildren(el('p', { class: 'st' }, 'Diese Zeile kann ich nicht lesen.')); return; } if (!ok) { m.replaceChildren(el('p', { class: 'st' }, ++w > 1 ? 'Noch nicht. Fragt gemeinsam nach, wer die Falle gebaut hat, weiß es.' : 'So folgt sie noch nicht aus der Zeile davor.')); return; }
+      unten.replaceChildren(hinweis(GRUEN, 'Falle entschärft.', v === 1 ? 'Gleich beim ersten Tippen gefunden.' : `Sie hat ${v - 1} ${v === 2 ? 'Versuch' : 'Versuche'} lang gehalten.`, e ? el('p', {}, el('b', { style: 'font-size:inherit;color:inherit' }, 'Dazu heißt es: '), '„' + e + '“') : null), el('div', { class: 'zl' }, weg('Jetzt stelle ich eine', '#falle', ''))); runter(unten); };
+    unten.replaceChildren(el('h2', { style: 'font-size:22px' }, 'Genau hier. Schreib die Zeile richtig.'), el('div', { class: 'ein' }, f), tastatur(() => f, heil), m, knopf('Prüfen', heil)); runter(unten);
+  }
+  zeig(F.k, [kopfz('Falle', F.k ? F.k + '. Klasse' : ''), el('h2', {}, 'In dieser Rechnung steckt genau ein Fehler. Danach wird damit richtig weitergerechnet.'), el('p', {}, 'Tippe auf die Zeile, in der er passiert.')], [Lz, unten]);
+}
+</script>
+<script>/* haende.js */
+/* Zwei Hände: Links steht x, rechts soll f(x) stehen. Der Schirm ist grün, solange es stimmt.
+   Nach dem Mathematics Imagery Trainer (Dor Abrahamson, Berkeley). Tasten W und S links, Pfeile rechts. */
+'use strict';
+const HAENDE = [
+  { k: 5, f: x => 2 * x, t: 'y = 2x', o: ['y = x + 2', 'y = 2x', 'y = x/2', 'y = x²'], X: 5, m: 'Die rechte Hand ist immer doppelt so hoch. Der Abstand zwischen den Händen wächst mit. Wer beide gleich weit schiebt, verliert das Grün.' },
+  { k: 5, f: x => 1.5 * x, t: 'y = 3x/2', o: ['y = 3x/2', 'y = x + 3', 'y = 2x/3', 'y = 3x'], X: 6.6, m: 'Verhältnis 2 : 3. Auf zwei Einheiten links kommen drei Einheiten rechts, egal wie weit oben man ist. 2 : 3, 4 : 6 und 6 : 9 sind dieselbe Stellung.' },
+  { k: 5, f: x => x + 3, t: 'y = x + 3', o: ['y = 3x', 'y = x + 3', 'y = 3 − x', 'y = x/3'], X: 7, m: 'Hier bleibt der Abstand gleich, also beide Hände gleich schnell. Das ist d. Beim Verhältnis davor war es k.' },
+  { k: 5, f: x => 10 - x, t: 'y = 10 − x', o: ['y = 10 − x', 'y = x − 10', 'y = 10/x', 'y = −10x'], X: 10, m: 'Eine Hand hinauf, die andere gleich schnell herunter: Steigung −1, die Summe bleibt 10.' },
+  { k: 6, f: x => 12 / x, t: 'y = 12/x', o: ['y = 12 − x', 'y = 12/x', 'y = x/12', 'y = 12x'], X0: 1.2, X: 10, m: 'Das Produkt bleibt 12, indirekt proportional. Links halb so hoch heißt rechts doppelt so hoch, deshalb muss die rechte Hand unten so schnell sein.' },
+  { k: 6, f: x => x * x / 10, t: 'y = x²/10', o: ['y = 10x', 'y = x²/10', 'y = x/10', 'y = 2ˣ'], X: 10, m: 'Unten bewegt sich die rechte Hand kaum, oben läuft sie davon. Wie schnell sie im Verhältnis zur linken ist, heißt in der 7. Klasse Ableitung.' },
+  { k: 7, f: x => 5 + 4 * Math.sin(x * Math.PI / 5), t: 'y = 5 + 4 · sin(πx/5)', o: ['y = 5 + 4 · sin(πx/5)', 'y = 5 + 4x', 'y = 9 − x²', 'y = 4 · 5ˣ'], X: 10, m: 'Links gleichmäßig hinauf, rechts auf und ab. An den Umkehrpunkten steht die rechte Hand kurz still: Dort ist die Ableitung null.' }];
+function haende(x) {
+  let n = Math.max(0, Math.min(HAENDE.length - 1, (/^\d$/.test(x) ? +x : (LAB.haende || 0)))); const A = HAENDE[n], X0 = A.X0 || .6, H = [2, 5], tol = .42, fl = el('div', { id: 'hd', tabindex: 0, role: 'application', 'aria-label': 'Zwei Balken. Links mit W und S, rechts mit den Pfeiltasten.' }), spur = [], N = 14, da = new Array(N).fill(false), zei = {}, tas = {}; let hilfe = false, fertig = false, alt = 0, raf = 0;
+  const unten = el('div', { style: 'display:grid;gap:12px', 'aria-live': 'polite' }), tx = el('p', { class: 'st', style: 'font-size:19px' }), hk = knopf('Raster und Zahlen', () => { hilfe = !hilfe; mal(); }, 'li'), kl = (v, a, b) => Math.max(a, Math.min(b, v));
+  const gut = () => H[0] > .25 && Math.abs(A.f(H[0]) - H[1]) < tol * Math.max(1, Math.min(2, Math.abs(A.f(H[0] + .2) - A.f(H[0] - .2)) / .4));
+  function merke() { const g = gut(); fl.classList.toggle('gut', g); if (!g || fertig) return; const i = Math.floor((H[0] - X0) / (A.X - X0) * N); if (i >= 0 && i < N) da[i] = true; const l = spur[spur.length - 1]; if (!l || Math.hypot(l[0] - H[0], l[1] - H[1]) > .12) spur.push([H[0], H[1]]); if (da.filter(Boolean).length >= N * .78) ende(); }
+  function mal() {
+    const B = fl.clientWidth, h = fl.clientHeight; if (!B) return; const y = v => h - 26 - v / 10.4 * (h - 52), b = Math.min(150, B * .24), xs = [B * .27 - b / 2, B * .73 - b / 2]; let s = '';
+    if (hilfe) for (let i = 0; i <= 10; i++) s += `<path d="M${xs[0] - 10} ${y(i)}H${xs[1] + b + 10}" stroke="var(--tx)" stroke-opacity="${i ? .22 : .7}" stroke-width="2"/><text x="8" y="${y(i) + 7}">${i}</text>`; else s += `<path d="M${xs[0] - 10} ${y(0)}H${xs[1] + b + 10}" stroke="var(--tx)" stroke-width="3"/>`;
+    [0, 1].forEach(i => { s += `<rect x="${xs[i]}" y="${y(H[i])}" width="${b}" height="${Math.max(0, y(0) - y(H[i]))}" fill="var(--tx)" fill-opacity=".82"/><circle cx="${xs[i] + b / 2}" cy="${y(H[i])}" r="25" fill="var(--bg)" stroke="var(--tx)" stroke-width="5"/>` + (hilfe ? `<text x="${xs[i] + b / 2}" y="${y(H[i]) - 38}" text-anchor="middle">${de(H[i])}</text>` : ''); }); fl.innerHTML = `<svg viewBox="0 0 ${B} ${h}" aria-hidden="true">${s}</svg>`;
+    const q = Math.round(100 * da.filter(Boolean).length / (N * .78)); tx.textContent = fertig ? '' : q ? `Grün gehalten: ${Math.min(100, q)} %` : 'Noch nicht grün? Lass eine Hand stehen und such mit der anderen.';
+  }
+  const setz = (e, i) => { const r = fl.getBoundingClientRect(); H[i] = kl((r.bottom - 26 - e.clientY) / (r.height - 52) * 10.4, 0, 10.2); merke(); mal(); };
+  fl.onpointerdown = e => { e.preventDefault(); fl.focus({ preventScroll: true }); const r = fl.getBoundingClientRect(), i = e.clientX < r.left + r.width / 2 ? 0 : 1; try { fl.setPointerCapture(e.pointerId); } catch (_) { } zei[e.pointerId] = i; setz(e, i); }; fl.onpointermove = e => { if (e.pointerId in zei) setz(e, zei[e.pointerId]); }; fl.onpointerup = fl.onpointercancel = e => { delete zei[e.pointerId]; }; fl.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+  const taste = { w: [0, 1], s: [0, -1], W: [0, 1], S: [0, -1], ArrowUp: [1, 1], ArrowDown: [1, -1] }; fl.onkeydown = e => { if (taste[e.key]) { e.preventDefault(); tas[e.key.length > 1 ? e.key : e.key.toLowerCase()] = 1; if (!raf) { alt = performance.now(); raf = requestAnimationFrame(lauf); } } }; fl.onkeyup = e => { delete tas[e.key.length > 1 ? e.key : e.key.toLowerCase()]; }; fl.onblur = () => { for (const k in tas) delete tas[k]; };
+  function lauf(t) { const d = Math.min(.05, (t - alt) / 1000); alt = t; const K = Object.keys(tas); K.forEach(k => { const [i, v] = taste[k]; H[i] = kl(H[i] + v * d * 2.4, 0, 10.2); }); if (K.length) { merke(); mal(); } raf = K.length ? requestAnimationFrame(lauf) : 0; } AUS.push(() => cancelAnimationFrame(raf));
+  function graph() { const B = 420, h = 300, px = v => 34 + v / 10 * (B - 50), py = v => h - 28 - v / 10 * (h - 44); let s = ''; for (let i = 0; i <= 10; i++) s += `<path class="gi" d="M${px(i)} ${py(0)}V${py(10)}M${px(0)} ${py(i)}H${px(10)}"/>` + (i && i % 2 === 0 ? `<text x="${px(i)}" y="${py(0) + 19}" text-anchor="middle">${i}</text><text x="${px(0) - 8}" y="${py(i) + 5}" text-anchor="end">${i}</text>` : ''); s += `<path class="ax" d="M${px(0)} ${py(0)}H${px(10)}M${px(0)} ${py(0)}V${py(10)}"/>` + spur.map(p => `<circle cx="${px(p[0]).toFixed(1)}" cy="${py(p[1]).toFixed(1)}" r="5" fill="currentColor"/>`).join('') + `<text x="${px(10)}" y="${py(0) - 8}" text-anchor="end">links</text><text x="${px(0) + 8}" y="${py(10) + 4}">rechts</text>`; return el('div', { class: 'gb', html: `<svg viewBox="0 0 ${B} ${h}" role="img" aria-label="Deine Stellungen als Punkte">${s}</svg>` }); }
+  function ende() {
+    fertig = true; hk.hidden = true; links.replaceChildren(el('h2', {}, 'Das haben deine Hände gezeichnet.'), graph()); const O = el('div', { class: 'op breit' }, ...A.o.map(o => el('button', { onclick() { const ok = o === A.t; [...O.children].forEach(b => { b.disabled = true; if (b.textContent === A.t) b.classList.add('ri'); }); if (!ok) this.classList.add('fa'); LAB.haende = Math.min(HAENDE.length - 1, Math.max(LAB.haende || 0, n + 1)); labSpei(); nach.replaceChildren(hinweis(ok ? GRUEN : ROT, ok ? 'Genau.' : 'Es war ' + A.t + '.', A.m), el('div', { class: 'zl' }, n + 1 < HAENDE.length ? weg('Nächste Stellung', '#haende/' + (n + 1), '') : weg('Zum Labor', '#', ''))); runter(nach); } }, gl(o)))), nach = el('div', { style: 'display:grid;gap:12px' }); unten.replaceChildren(el('h2', { style: 'font-size:22px' }, 'Links ist x, rechts ist y. Welcher Zusammenhang war das?'), O, nach); r.replaceChildren(unten); runter(unten);
+  }
+  const links = el('div', { style: 'display:grid;gap:18px' }, el('h2', {}, 'Leg links und rechts je einen Finger auf den Schirm. Finde das Grün.'), el('p', {}, 'Dann beweg beide Hände von ganz unten bis ganz oben und bleib dabei im Grünen.'), matchMedia('(pointer:fine)').matches ? el('p', { style: 'font-size:16px' }, 'Ohne Touchscreen: W und S für links, die Pfeile hinauf und hinunter für rechts.') : null);
+  unten.append(tx, hk); zeig(A.k, [kopfz('Zwei Hände', A.k + '. Klasse'), links, el('div', { class: 'un w' }, ...HAENDE.map((a, i) => el('a', { href: '#haende/' + i, class: 'gr li', style: 'min-height:44px;min-width:48px;padding:4px 10px;font-size:17px' + (i === n ? ';background:var(--t);color:var(--f)' : '') }, String(i + 1))))], [fl, unten]);
+  const ro = new ResizeObserver(mal); ro.observe(fl); AUS.push(() => ro.disconnect()); mal(); haende.stell = (a, b) => { H[0] = a; H[1] = b; merke(); mal(); return gut(); };
+}
+</script>
+<script>/* muenzen.js */
+/* Echt oder erfunden? Eine Person wirft oder erfindet 40 Münzwürfe, die andere urteilt. */
+'use strict';
+function muenzen() {
+  const N = 40, we = q => q.reduce((c, v, i) => c + (i && v !== q[i - 1] ? 1 : 0), 0), lg = q => { let b = 0, r = 0; q.forEach((v, i) => { r = i && v === q[i - 1] ? r + 1 : 1; b = Math.max(b, r); }); return b; }, T = () => LAB.muenz || [0, 0, 0, 0];
+  /* P(längste Serie höchstens m) bei 40 Würfen */ const plg = m => { let a = [1]; a = new Array(m + 1).fill(0); a[1] = 1; for (let i = 2; i <= N; i++) { const b = new Array(m + 1).fill(0); for (let j = 1; j <= m; j++) { b[1] += a[j] / 2; if (j < m) b[j + 1] += a[j] / 2; } a = b; } return a.reduce((x, y) => x + y, 0); };
+  const tafel = q => el('div', { class: 'mz', role: 'img', 'aria-label': q.length + ' Würfe' }, ...Array.from({ length: N }, (_, i) => el('span', { class: q[i] == null ? null : q[i] ? 'k' : 'n' }, q[i] == null ? '·' : q[i] ? 'K' : 'Z')));
+  function start() {
+    const t = T(); zeig(7, [el('h1', {}, 'Echt oder erfunden?'), el('h2', {}, 'Eine Person liefert 40 Münzwürfe. Die andere sagt, ob sie wirklich gefallen sind.'), el('p', {}, 'In der 6. Klasse prüft das ein Programm. Hier seid ihr das Programm. Worauf achtet man?'), t[0] + t[1] + t[2] + t[3] ? el('div', { class: 'un tw' }, 'Auf diesem Gerät erkannt', el('b', {}, `${t[0] + t[3]} von ${t[0] + t[1] + t[2] + t[3]}`)) : null],
+      [el('h2', {}, 'Du bist zuerst dran'), el('p', {}, 'Tipp auf den Knopf und lass niemanden mitschauen. Der Zufall entscheidet, ob du wirfst oder erfindest.'), knopf('Mein Auftrag', () => auftrag(Math.random() < .5))]);
+  }
+  function auftrag(echt) {
+    const q = []; let tf = tafel(q); const z = el('p', { class: 'st' }, `0 von ${N}`), tasten = el('div', { class: 'zl' }), fertig = knopf('Fertig, umdrehen', () => urteil(q, echt)); fertig.disabled = true;
+    const neu = () => { const a = tafel(q); tf.replaceWith(a); tf = a; z.textContent = `${q.length} von ${N}`; fertig.disabled = q.length < N; }, dazu = v => { if (q.length < N) { q.push(v); neu(); } };
+    const rein = () => tasten.replaceChildren(knopf('Kopf', () => dazu(1)), knopf('Zahl', () => dazu(0), 'li'), knopf('Zurück', () => { q.pop(); neu(); }, 'li')); rein();
+    zeig(7, [kopfz('Dein Auftrag', 'nur für dich'), el('h2', {}, echt ? 'Wirf eine echte Münze 40-mal und tipp mit.' : 'Erfinde 40 Würfe. Es soll echt aussehen.'), el('p', {}, echt ? 'Keine Münze da? Das Gerät kann für dich werfen.' : 'Keine Münze, kein Würfel, nur dein Kopf. Tipp zügig.'), echt ? knopf('Gerät wirft alle', () => { while (q.length < N) q.push(Math.random() < .5 ? 1 : 0); neu(); }, 'li') : null], [tf, z, tasten, fertig]);
+  }
+  function urteil(q, echt) {
+    zeig(7, [el('h1', {}, 'Weitergeben'), el('h2', {}, 'Reich das Gerät hinüber und verzieh keine Miene.')], [knopf('Ich urteile', () => {
+      const w = we(q), L = lg(q), hilf = el('div', {}), hb = knopf('Nachzählen lassen', () => { hilf.replaceChildren(el('div', { class: 'tw' }, 'Wechsel zwischen Kopf und Zahl', el('b', {}, String(w)), 'längste gleiche Serie', el('b', {}, String(L))), el('p', { style: 'margin-top:10px' }, `Eine faire Münze wechselt bei 40 Würfen im Mittel 19,5-mal, meistens 14- bis 25-mal. Fünf gleiche hintereinander oder mehr kommen in ${de(100 * (1 - plg(4)), 0)} % der Fälle vor.`)); hb.hidden = true; }, 'li');
+      const sag = s => { const t = T().slice(); t[(echt ? 0 : 2) + (s === echt ? (echt ? 0 : 1) : (echt ? 1 : 0))]++; LAB.muenz = t; labSpei(); const ok = s === echt; r.replaceChildren(tafel(q), hinweis(ok ? GRUEN : ROT, echt ? 'Echt geworfen.' : 'Erfunden.', ok ? 'Richtig erkannt.' : echt ? 'Der Zufall sieht oft unordentlicher aus, als man ihm zutraut.' : 'Diese Fälschung ist durchgegangen.', `${w} Wechsel, längste Serie ${L}. ` + (L >= 5 ? 'Lange Serien wirken verdächtig, gehören aber zum Zufall dazu.' : 'Wer erfindet, vermeidet lange Serien und wechselt zu oft.')), el('p', { class: 'st' }, `Bisher erkannt: ${t[0] + t[3]} von ${t[0] + t[1] + t[2] + t[3]}`), el('div', { class: 'zl' }, knopf('Tauschen', start), weg('Mit der Binomialverteilung prüfen', '/mathematik_7Kl/?schueler#verdacht/2'))); };
+      zeig(7, [kopfz('Echt oder erfunden?', ''), el('h2', {}, 'Sind diese 40 Würfe wirklich gefallen?'), el('p', {}, 'Begründe zuerst laut, dann tipp.'), hb, hilf], [tafel(q), el('div', { class: 'zl' }, knopf('Echt', () => sag(true)), knopf('Erfunden', () => sag(false), 'li'))]);
+    })]);
+  }
+  start(); muenzen.probe = { we, lg, plg, auftrag, urteil };
+}
+</script>
+<script>/* aruco.js */
+/* js-aruco2 2.0.0, https://github.com/damianofalcioni/js-aruco2, MIT-Lizenz (Text unten). Hier nur cv.js und aruco.js mit einem Marker. */
+(function () {
+/*
+Copyright (c) 2011 Juan Mellado
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+/*
+References:
+- "OpenCV: Open Computer Vision Library"
+  http://sourceforge.net/projects/opencvlibrary/
+- "Stack Blur: Fast But Goodlooking"
+  http://incubator.quasimondo.com/processing/fast_blur_deluxe.php
+*/
+
+var CV = CV || {};
+this.CV = CV;
+
+CV.Image = function(width, height, data){
+  this.width = width || 0;
+  this.height = height || 0;
+  this.data = data || [];
+};
+
+CV.grayscale = function(imageSrc, imageDst){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length,
+      i = 0, j = 0;
+
+  for (; i < len; i += 4){
+    dst[j ++] =
+      (src[i] * 0.299 + src[i + 1] * 0.587 + src[i + 2] * 0.114 + 0.5) & 0xff;
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.threshold = function(imageSrc, imageDst, threshold){
+  var src = imageSrc.data, dst = imageDst.data,
+      len = src.length, tab = [], i;
+
+  for (i = 0; i < 256; ++ i){
+    tab[i] = i <= threshold? 0: 255;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.adaptiveThreshold = function(imageSrc, imageDst, kernelSize, threshold){
+  var src = imageSrc.data, dst = imageDst.data, len = src.length, tab = [], i;
+
+  CV.stackBoxBlur(imageSrc, imageDst, kernelSize);
+
+  for (i = 0; i < 768; ++ i){
+    tab[i] = (i - 255 <= -threshold)? 255: 0;
+  }
+
+  for (i = 0; i < len; ++ i){
+    dst[i] = tab[ src[i] - dst[i] + 255 ];
+  }
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  return imageDst;
+};
+
+CV.otsu = function(imageSrc){
+  var src = imageSrc.data, len = src.length, hist = [],
+      threshold = 0, sum = 0, sumB = 0, wB = 0, wF = 0, max = 0,
+      mu, between, i;
+
+  for (i = 0; i < 256; ++ i){
+    hist[i] = 0;
+  }
+
+  for (i = 0; i < len; ++ i){
+    hist[ src[i] ] ++;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    sum += hist[i] * i;
+  }
+
+  for (i = 0; i < 256; ++ i){
+    wB += hist[i];
+    if (0 !== wB){
+
+      wF = len - wB;
+      if (0 === wF){
+        break;
+      }
+
+      sumB += hist[i] * i;
+
+      mu = (sumB / wB) - ( (sum - sumB) / wF );
+
+      between = wB * wF * mu * mu;
+
+      if (between > max){
+        max = between;
+        threshold = i;
+      }
+    }
+  }
+
+  return threshold;
+};
+
+CV.stackBoxBlurMult =
+  [1, 171, 205, 293, 57, 373, 79, 137, 241, 27, 391, 357, 41, 19, 283, 265];
+
+CV.stackBoxBlurShift =
+  [0, 9, 10, 11, 9, 12, 10, 11, 12, 9, 13, 13, 10, 9, 13, 13];
+
+CV.BlurStack = function(){
+  this.color = 0;
+  this.next = null;
+};
+
+CV.stackBoxBlur = function(imageSrc, imageDst, kernelSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      heightMinus1 = height - 1, widthMinus1 = width - 1,
+      size = kernelSize + kernelSize + 1, radius = kernelSize + 1,
+      mult = CV.stackBoxBlurMult[kernelSize],
+      shift = CV.stackBoxBlurShift[kernelSize],
+      stack, stackStart, color, sum, pos, start, p, x, y, i;
+
+  stack = stackStart = new CV.BlurStack();
+  for (i = 1; i < size; ++ i){
+    stack = stack.next = new CV.BlurStack();
+  }
+  stack.next = stackStart;
+
+  pos = 0;
+
+  for (y = 0; y < height; ++ y){
+    start = pos;
+
+    color = src[pos];
+    sum = radius * color;
+
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = src[pos + i];
+      sum += stack.color;
+      stack = stack.next;
+    }
+
+    stack = stackStart;
+    for (x = 0; x < width; ++ x){
+      dst[pos ++] = (sum * mult) >>> shift;
+
+      p = x + radius;
+      p = start + (p < widthMinus1? p: widthMinus1);
+      sum -= stack.color - src[p];
+
+      stack.color = src[p];
+      stack = stack.next;
+    }
+  }
+
+  for (x = 0; x < width; ++ x){
+    pos = x;
+    start = pos + width;
+
+    color = dst[pos];
+    sum = radius * color;
+
+    stack = stackStart;
+    for (i = 0; i < radius; ++ i){
+      stack.color = color;
+      stack = stack.next;
+    }
+    for (i = 1; i < radius; ++ i){
+      stack.color = dst[start];
+      sum += stack.color;
+      stack = stack.next;
+
+      start += width;
+    }
+
+    stack = stackStart;
+    for (y = 0; y < height; ++ y){
+      dst[pos] = (sum * mult) >>> shift;
+
+      p = y + radius;
+      p = x + ( (p < heightMinus1? p: heightMinus1) * width );
+      sum -= stack.color - dst[p];
+
+      stack.color = dst[p];
+      stack = stack.next;
+
+      pos += width;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianBlur = function(imageSrc, imageDst, imageMean, kernelSize){
+  var kernel = CV.gaussianKernel(kernelSize);
+
+  imageDst.width = imageSrc.width;
+  imageDst.height = imageSrc.height;
+
+  imageMean.width = imageSrc.width;
+  imageMean.height = imageSrc.height;
+
+  CV.gaussianBlurFilter(imageSrc, imageMean, kernel, true);
+  CV.gaussianBlurFilter(imageMean, imageDst, kernel, false);
+
+  return imageDst;
+};
+
+CV.gaussianBlurFilter = function(imageSrc, imageDst, kernel, horizontal){
+  var src = imageSrc.data, dst = imageDst.data,
+      height = imageSrc.height, width = imageSrc.width,
+      pos = 0, limit = kernel.length >> 1,
+      cur, value, i, j, k;
+
+  for (i = 0; i < height; ++ i){
+
+    for (j = 0; j < width; ++ j){
+      value = 0.0;
+
+      for (k = -limit; k <= limit; ++ k){
+
+        if (horizontal){
+          cur = pos + k;
+          if (j + k < 0){
+            cur = pos;
+          }
+          else if (j + k >= width){
+            cur = pos;
+          }
+        }else{
+          cur = pos + (k * width);
+          if (i + k < 0){
+            cur = pos;
+          }
+          else if (i + k >= height){
+            cur = pos;
+          }
+        }
+
+        value += kernel[limit + k] * src[cur];
+      }
+
+      dst[pos ++] = horizontal? value: (value + 0.5) & 0xff;
+    }
+  }
+
+  return imageDst;
+};
+
+CV.gaussianKernel = function(kernelSize){
+  var tab =
+    [ [1],
+      [0.25, 0.5, 0.25],
+      [0.0625, 0.25, 0.375, 0.25, 0.0625],
+      [0.03125, 0.109375, 0.21875, 0.28125, 0.21875, 0.109375, 0.03125] ],
+    kernel = [], center, sigma, scale2X, sum, x, i;
+
+  if ( (kernelSize <= 7) && (kernelSize % 2 === 1) ){
+    kernel = tab[kernelSize >> 1];
+  }else{
+    center = (kernelSize - 1.0) * 0.5;
+    sigma = 0.8 + (0.3 * (center - 1.0) );
+    scale2X = -0.5 / (sigma * sigma);
+    sum = 0.0;
+    for (i = 0; i < kernelSize; ++ i){
+      x = i - center;
+      sum += kernel[i] = Math.exp(scale2X * x * x);
+    }
+    sum = 1 / sum;
+    for (i = 0; i < kernelSize; ++ i){
+      kernel[i] *= sum;
+    }
+  }
+
+  return kernel;
+};
+
+CV.findContours = function(imageSrc, binary){
+  var width = imageSrc.width, height = imageSrc.height, contours = [],
+      src, deltas, pos, pix, nbd, outer, hole, i, j;
+
+  src = CV.binaryBorder(imageSrc, binary);
+
+  deltas = CV.neighborhoodDeltas(width + 2);
+
+  pos = width + 3;
+  nbd = 1;
+
+  for (i = 0; i < height; ++ i, pos += 2){
+
+    for (j = 0; j < width; ++ j, ++ pos){
+      pix = src[pos];
+
+      if (0 !== pix){
+        outer = hole = false;
+
+        if (1 === pix && 0 === src[pos - 1]){
+          outer = true;
+        }
+        else if (pix >= 1 && 0 === src[pos + 1]){
+          hole = true;
+        }
+
+        if (outer || hole){
+          ++ nbd;
+
+          contours.push( CV.borderFollowing(src, pos, nbd, {x: j, y: i}, hole, deltas) );
+        }
+      }
+    }
+  }
+
+  return contours;
+};
+
+CV.borderFollowing = function(src, pos, nbd, point, hole, deltas){
+  var contour = [], pos1, pos3, pos4, s, s_end, s_prev;
+
+  contour.hole = hole;
+
+  s = s_end = hole? 0: 4;
+  do{
+    s = (s - 1) & 7;
+    pos1 = pos + deltas[s];
+    if (src[pos1] !== 0){
+      break;
+    }
+  }while(s !== s_end);
+
+  if (s === s_end){
+    src[pos] = -nbd;
+    contour.push( {x: point.x, y: point.y} );
+
+  }else{
+    pos3 = pos;
+    s_prev = s ^ 4;
+
+    while(true){
+      s_end = s;
+
+      do{
+        pos4 = pos3 + deltas[++ s];
+      }while(src[pos4] === 0);
+
+      s &= 7;
+
+      if ( ( (s - 1) >>> 0) < (s_end >>> 0) ){
+        src[pos3] = -nbd;
+      }
+      else if (src[pos3] === 1){
+        src[pos3] = nbd;
+      }
+
+      contour.push( {x: point.x, y: point.y} );
+
+      s_prev = s;
+
+      point.x += CV.neighborhood[s][0];
+      point.y += CV.neighborhood[s][1];
+
+      if ( (pos4 === pos) && (pos3 === pos1) ){
+        break;
+      }
+
+      pos3 = pos4;
+      s = (s + 4) & 7;
+    }
+  }
+
+  return contour;
+};
+
+CV.neighborhood =
+  [ [1, 0], [1, -1], [0, -1], [-1, -1], [-1, 0], [-1, 1], [0, 1], [1, 1] ];
+
+CV.neighborhoodDeltas = function(width){
+  var deltas = [], len = CV.neighborhood.length, i = 0;
+
+  for (; i < len; ++ i){
+    deltas[i] = CV.neighborhood[i][0] + (CV.neighborhood[i][1] * width);
+  }
+
+  return deltas.concat(deltas);
+};
+
+CV.approxPolyDP = function(contour, epsilon){
+  var slice = {start_index: 0, end_index: 0},
+      right_slice = {start_index: 0, end_index: 0},
+      poly = [], stack = [], len = contour.length,
+      pt, start_pt, end_pt, dist, max_dist, le_eps,
+      dx, dy, i, j, k;
+
+  epsilon *= epsilon;
+
+  k = 0;
+
+  for (i = 0; i < 3; ++ i){
+    max_dist = 0;
+
+    k = (k + right_slice.start_index) % len;
+    start_pt = contour[k];
+    if (++ k === len) {k = 0;}
+
+    for (j = 1; j < len; ++ j){
+      pt = contour[k];
+      if (++ k === len) {k = 0;}
+
+      dx = pt.x - start_pt.x;
+      dy = pt.y - start_pt.y;
+      dist = dx * dx + dy * dy;
+
+      if (dist > max_dist){
+        max_dist = dist;
+        right_slice.start_index = j;
+      }
+    }
+  }
+
+  if (max_dist <= epsilon){
+    poly.push( {x: start_pt.x, y: start_pt.y} );
+
+  }else{
+    slice.start_index = k;
+    slice.end_index = (right_slice.start_index += slice.start_index);
+
+    right_slice.start_index -= right_slice.start_index >= len? len: 0;
+    right_slice.end_index = slice.start_index;
+    if (right_slice.end_index < right_slice.start_index){
+      right_slice.end_index += len;
+    }
+
+    stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+    stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+  }
+
+  while(stack.length !== 0){
+    slice = stack.pop();
+
+    end_pt = contour[slice.end_index % len];
+    start_pt = contour[k = slice.start_index % len];
+    if (++ k === len) {k = 0;}
+
+    if (slice.end_index <= slice.start_index + 1){
+      le_eps = true;
+
+    }else{
+      max_dist = 0;
+
+      dx = end_pt.x - start_pt.x;
+      dy = end_pt.y - start_pt.y;
+
+      for (i = slice.start_index + 1; i < slice.end_index; ++ i){
+        pt = contour[k];
+        if (++ k === len) {k = 0;}
+
+        dist = Math.abs( (pt.y - start_pt.y) * dx - (pt.x - start_pt.x) * dy);
+
+        if (dist > max_dist){
+          max_dist = dist;
+          right_slice.start_index = i;
+        }
+      }
+
+      le_eps = max_dist * max_dist <= epsilon * (dx * dx + dy * dy);
+    }
+
+    if (le_eps){
+      poly.push( {x: start_pt.x, y: start_pt.y} );
+
+    }else{
+      right_slice.end_index = slice.end_index;
+      slice.end_index = right_slice.start_index;
+
+      stack.push( {start_index: right_slice.start_index, end_index: right_slice.end_index} );
+      stack.push( {start_index: slice.start_index, end_index: slice.end_index} );
+    }
+  }
+
+  return poly;
+};
+
+CV.warp = function(imageSrc, imageDst, contour, warpSize){
+  var src = imageSrc.data, dst = imageDst.data,
+      width = imageSrc.width, height = imageSrc.height,
+      pos = 0,
+      sx1, sx2, dx1, dx2, sy1, sy2, dy1, dy2, p1, p2, p3, p4,
+      m, r, s, t, u, v, w, x, y, i, j;
+
+  m = CV.getPerspectiveTransform(contour, warpSize - 1);
+
+  r = m[8];
+  s = m[2];
+  t = m[5];
+
+  for (i = 0; i < warpSize; ++ i){
+    r += m[7];
+    s += m[1];
+    t += m[4];
+
+    u = r;
+    v = s;
+    w = t;
+
+    for (j = 0; j < warpSize; ++ j){
+      u += m[6];
+      v += m[0];
+      w += m[3];
+
+      x = v / u;
+      y = w / u;
+
+      sx1 = x >>> 0;
+      sx2 = (sx1 === width - 1)? sx1: sx1 + 1;
+      dx1 = x - sx1;
+      dx2 = 1.0 - dx1;
+
+      sy1 = y >>> 0;
+      sy2 = (sy1 === height - 1)? sy1: sy1 + 1;
+      dy1 = y - sy1;
+      dy2 = 1.0 - dy1;
+
+      p1 = p2 = sy1 * width;
+      p3 = p4 = sy2 * width;
+
+      dst[pos ++] =
+        (dy2 * (dx2 * src[p1 + sx1] + dx1 * src[p2 + sx2]) +
+         dy1 * (dx2 * src[p3 + sx1] + dx1 * src[p4 + sx2]) ) & 0xff;
+
+    }
+  }
+
+  imageDst.width = warpSize;
+  imageDst.height = warpSize;
+
+  return imageDst;
+};
+
+CV.getPerspectiveTransform = function(src, size){
+  var rq = CV.square2quad(src);
+
+  rq[0] /= size;
+  rq[1] /= size;
+  rq[3] /= size;
+  rq[4] /= size;
+  rq[6] /= size;
+  rq[7] /= size;
+
+  return rq;
+};
+
+CV.square2quad = function(src){
+  var sq = [], px, py, dx1, dx2, dy1, dy2, den;
+
+  px = src[0].x - src[1].x + src[2].x - src[3].x;
+  py = src[0].y - src[1].y + src[2].y - src[3].y;
+
+  if (0 === px && 0 === py){
+    sq[0] = src[1].x - src[0].x;
+    sq[1] = src[2].x - src[1].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y;
+    sq[4] = src[2].y - src[1].y;
+    sq[5] = src[0].y;
+    sq[6] = 0;
+    sq[7] = 0;
+    sq[8] = 1;
+
+  }else{
+    dx1 = src[1].x - src[2].x;
+    dx2 = src[3].x - src[2].x;
+    dy1 = src[1].y - src[2].y;
+    dy2 = src[3].y - src[2].y;
+    den = dx1 * dy2 - dx2 * dy1;
+
+    sq[6] = (px * dy2 - dx2 * py) / den;
+    sq[7] = (dx1 * py - px * dy1) / den;
+    sq[8] = 1;
+    sq[0] = src[1].x - src[0].x + sq[6] * src[1].x;
+    sq[1] = src[3].x - src[0].x + sq[7] * src[3].x;
+    sq[2] = src[0].x;
+    sq[3] = src[1].y - src[0].y + sq[6] * src[1].y;
+    sq[4] = src[3].y - src[0].y + sq[7] * src[3].y;
+    sq[5] = src[0].y;
+  }
+
+  return sq;
+};
+
+CV.isContourConvex = function(contour){
+  var orientation = 0, convex = true,
+      len = contour.length, i = 0, j = 0,
+      cur_pt, prev_pt, dxdy0, dydx0, dx0, dy0, dx, dy;
+
+  prev_pt = contour[len - 1];
+  cur_pt = contour[0];
+
+  dx0 = cur_pt.x - prev_pt.x;
+  dy0 = cur_pt.y - prev_pt.y;
+
+  for (; i < len; ++ i){
+    if (++ j === len) {j = 0;}
+
+    prev_pt = cur_pt;
+    cur_pt = contour[j];
+
+    dx = cur_pt.x - prev_pt.x;
+    dy = cur_pt.y - prev_pt.y;
+    dxdy0 = dx * dy0;
+    dydx0 = dy * dx0;
+
+    orientation |= dydx0 > dxdy0? 1: (dydx0 < dxdy0? 2: 3);
+
+    if (3 === orientation){
+        convex = false;
+        break;
+    }
+
+    dx0 = dx;
+    dy0 = dy;
+  }
+
+  return convex;
+};
+
+CV.perimeter = function(poly){
+  var len = poly.length, i = 0, j = len - 1,
+      p = 0.0, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+
+    p += Math.sqrt(dx * dx + dy * dy) ;
+  }
+
+  return p;
+};
+
+CV.minEdgeLength = function(poly){
+  var len = poly.length, i = 0, j = len - 1,
+      min = Infinity, d, dx, dy;
+
+  for (; i < len; j = i ++){
+    dx = poly[i].x - poly[j].x;
+    dy = poly[i].y - poly[j].y;
+
+    d = dx * dx + dy * dy;
+
+    if (d < min){
+      min = d;
+    }
+  }
+
+  return Math.sqrt(min);
+};
+
+CV.countNonZero = function(imageSrc, square){
+  var src = imageSrc.data, height = square.height, width = square.width,
+      pos = square.x + (square.y * imageSrc.width),
+      span = imageSrc.width - width,
+      nz = 0, i, j;
+
+  for (i = 0; i < height; ++ i){
+
+    for (j = 0; j < width; ++ j){
+
+      if ( 0 !== src[pos ++] ){
+        ++ nz;
+      }
+    }
+
+    pos += span;
+  }
+
+  return nz;
+};
+
+CV.binaryBorder = function(imageSrc, dst){
+  var src = imageSrc.data, height = imageSrc.height, width = imageSrc.width,
+      posSrc = 0, posDst = 0, i, j;
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+
+  for (i = 0; i < height; ++ i){
+    dst[posDst ++] = 0;
+
+    for (j = 0; j < width; ++ j){
+      dst[posDst ++] = (0 === src[posSrc ++]? 0: 1);
+    }
+
+    dst[posDst ++] = 0;
+  }
+
+  for (j = -2; j < width; ++ j){
+    dst[posDst ++] = 0;
+  }
+
+  return dst;
+};
+
+window.CV = this.CV || CV;
+/*
+Copyright (c) 2020 Damiano Falcioni
+Copyright (c) 2011 Juan Mellado
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+
+/*
+References:
+- "ArUco: a minimal library for Augmented Reality applications based on OpenCv"
+  http://www.uco.es/investiga/grupos/ava/node/26
+- "js-aruco: a port to JavaScript of the ArUco library"
+  https://github.com/jcmellado/js-aruco
+*/
+
+var AR = {};
+var CV = window.CV;
+this.AR = AR;
+
+/* Ein einziger Marker genügt: Nummer 0 aus ArUco 4x4 */
+AR.DICTIONARIES = { GANG: { nBits: 16, tau: 2, codeList: [0xb532] } };
+
+AR.Dictionary = function (dicName) {
+  this.codes = {};
+  this.codeList = [];
+  this.tau = 0;
+  this._initialize(dicName);
+};
+
+AR.Dictionary.prototype._initialize = function (dicName) {
+  this.codes = {};
+  this.codeList = [];
+  this.tau = 0;
+  this.nBits = 0;
+  this.markSize = 0;
+  this.dicName = dicName;
+  var dictionary = AR.DICTIONARIES[dicName];
+  if (!dictionary)
+    throw 'The dictionary "' + dicName + '" is not recognized.';
+  
+  this.nBits = dictionary.nBits;
+  this.markSize = Math.sqrt(dictionary.nBits) + 2;
+  for (var i = 0; i < dictionary.codeList.length; i++) {
+    var code = null;
+    if (typeof dictionary.codeList[i] === 'number')
+      code = this._hex2bin(dictionary.codeList[i], dictionary.nBits);
+    if (typeof dictionary.codeList[i] === 'string')
+      code = this._hex2bin(parseInt(dictionary.codeList[i], 16), dictionary.nBits);
+    if (Array.isArray(dictionary.codeList[i])) 
+      code = this._bytes2bin(dictionary.codeList[i], dictionary.nBits);
+    if (code === null) 
+      throw 'Invalid code ' + i + ' in dictionary ' + dicName + ': ' + JSON.stringify(dictionary.codeList[i]);
+    if (code.length != dictionary.nBits)
+      throw 'The code ' + i + ' in dictionary ' + dicName + ' is not ' +  dictionary.nBits + ' bits long but ' + code.length + ': ' + code;
+    this.codeList.push(code);
+    this.codes[code] = {
+      id: i
+    };
+  }
+  this.tau = dictionary.tau || this._calculateTau();
+};
+
+AR.Dictionary.prototype.find = function (bits) {
+  var val = '',
+    i, j;
+  for (i = 0; i < bits.length; i++) {
+    var bitRow = bits[i];
+    for (j = 0; j < bitRow.length; j++) {
+      val += bitRow[j];
+    }
+  }
+  var minFound = this.codes[val];
+  if (minFound)
+    return {
+      id: minFound.id,
+      distance: 0
+    };
+
+  for (i = 0; i < this.codeList.length; i++) {
+    var code = this.codeList[i];
+    var distance = this._hammingDistance(val, code);
+    if (this._hammingDistance(val, code) < this.tau) {
+      if (!minFound || minFound.distance > distance) {
+        minFound = {
+          id: this.codes[code].id,
+          distance: distance
+        };
+      }
+    }
+  }
+  return minFound;
+};
+
+AR.Dictionary.prototype._hex2bin = function (hex, nBits) {
+  return hex.toString(2).padStart(nBits, '0');
+};
+
+AR.Dictionary.prototype._bytes2bin = function (byteList, nBits) {
+  var bits = '', byte;
+  for (byte of byteList) {
+    bits += byte.toString(2).padStart(bits.length + 8 > nBits?nBits - bits.length:8, '0');
+  }
+  return bits;
+};
+
+AR.Dictionary.prototype._hammingDistance = function (str1, str2) {
+  if (str1.length != str2.length)
+    throw 'Hamming distance calculation require inputs of the same length';
+  var distance = 0,
+    i;
+  for (i = 0; i < str1.length; i++)
+    if (str1[i] !== str2[i])
+      distance += 1;
+  return distance;
+};
+
+AR.Dictionary.prototype._calculateTau = function () {
+  var tau = Number.MAX_VALUE;
+  for(var i=0;i<this.codeList.length;i++)
+    for(var j=i+1;j<this.codeList.length;j++) {
+      var distance = this._hammingDistance(this.codeList[i], this.codeList[j]);
+      tau = distance < tau ? distance : tau;
+    }
+  return tau;
+};
+
+AR.Dictionary.prototype.generateSVG = function (id) {
+  var code = this.codeList[id];
+  if (code == null)
+    throw 'The id "' + id + '" is not valid for the dictionary "' + this.dicName + '". ID must be between 0 and ' + (this.codeList.length-1) + ' included.';
+  var size = this.markSize - 2;
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+ (size+4) + ' ' + (size+4) + '">';
+  svg += '<rect x="0" y="0" width="' + (size+4) + '" height="' + (size+4) + '" fill="white"/>';
+  svg += '<rect x="1" y="1" width="' + (size+2) + '" height="' + (size+2) + '" fill="black"/>';
+  for(var y=0;y<size;y++) {
+    for(var x=0;x<size;x++) {
+      if (code[y*size+x]=='1') 
+        svg += '<rect x="' + (x+2) + '" y="' + (y+2) + '" width="1" height="1" fill="white"/>';
+    }
+  }
+  svg += '</svg>';
+  return svg;
+};
+
+AR.Marker = function (id, corners, hammingDistance) {
+  this.id = id;
+  this.corners = corners;
+  this.hammingDistance = hammingDistance;
+};
+
+AR.Detector = function (config) {
+  config = config || {};
+  this.grey = new CV.Image();
+  this.thres = new CV.Image();
+  this.homography = new CV.Image();
+  this.binary = [];
+  this.contours = [];
+  this.polys = [];
+  this.candidates = [];
+  config.dictionaryName = config.dictionaryName || 'ARUCO_MIP_36h12';
+  this.dictionary = new AR.Dictionary(config.dictionaryName);
+  this.dictionary.tau = config.maxHammingDistance != null ? config.maxHammingDistance : this.dictionary.tau;
+};
+
+AR.Detector.prototype.detectImage = function (width, height, data) {
+  return this.detect({
+    width: width,
+    height: height,
+    data: data
+  });
+};
+
+AR.Detector.prototype.detectStreamInit = function (width, height, callback) {
+  this.streamConfig = {};
+  this.streamConfig.width = width;
+  this.streamConfig.height = height;
+  this.streamConfig.imageSize = width * height * 4; //provided image must be a sequence of rgba bytes (4 bytes represent a pixel)
+  this.streamConfig.index = 0;
+  this.streamConfig.imageData = new Uint8ClampedArray(this.streamConfig.imageSize);
+  this.streamConfig.callback = callback || function (image, markerList) {};
+};
+
+//accept data chunks of different sizes
+AR.Detector.prototype.detectStream = function (data) {
+  for (var i = 0; i < data.length; i++) {
+    this.streamConfig.imageData[this.streamConfig.index] = data[i];
+    this.streamConfig.index = (this.streamConfig.index + 1) % this.streamConfig.imageSize;
+    if (this.streamConfig.index == 0) {
+      var image = {
+        width: this.streamConfig.width,
+        height: this.streamConfig.height,
+        data: this.streamConfig.imageData
+      };
+      var markerList = this.detect(image);
+      this.streamConfig.callback(image, markerList);
+    }
+  }
+};
+
+AR.Detector.prototype.detectMJPEGStreamInit = function (width, height, callback, decoderFn) {
+  this.mjpeg = {
+    decoderFn: decoderFn,
+    chunks: [],
+    SOI: [0xff, 0xd8],
+    EOI: [0xff, 0xd9]
+  };
+  this.detectStreamInit(width, height, callback);
+};
+
+AR.Detector.prototype.detectMJPEGStream = function (chunk) {
+  var eoiPos = chunk.findIndex(function (element, index, array) {
+    return this.mjpeg.EOI[0] == element && array.length > index + 1 && this.mjpeg.EOI[1] == array[index + 1];
+  });
+  var soiPos = chunk.findIndex(function (element, index, array) {
+    return this.mjpeg.SOI[0] == element && array.length > index + 1 && this.mjpeg.SOI[1] == array[index + 1];
+  });
+
+  if (eoiPos === -1) {
+    this.mjpeg.chunks.push(chunk);
+  } else {
+    var part1 = chunk.slice(0, eoiPos + 2);
+    if (part1.length) {
+      this.mjpeg.chunks.push(part1);
+    }
+    if (this.mjpeg.chunks.length) {
+      var jpegImage = this.mjpeg.chunks.flat();
+      var rgba = this.mjpeg.decoderFn(jpegImage);
+      this.detectStream(rgba);
+    }
+    this.mjpeg.chunks = [];
+  }
+  if (soiPos > -1) {
+    this.mjpeg.chunks = [];
+    this.mjpeg.chunks.push(chunk.slice(soiPos));
+  }
+};
+
+AR.Detector.prototype.detect = function (image) {
+  CV.grayscale(image, this.grey);
+  CV.adaptiveThreshold(this.grey, this.thres, 2, 7);
+
+  this.contours = CV.findContours(this.thres, this.binary);
+  //Scale Fix: https://stackoverflow.com/questions/35936397/marker-detection-on-paper-sheet-using-javascript
+  //this.candidates = this.findCandidates(this.contours, image.width * 0.20, 0.05, 10);
+  this.candidates = this.findCandidates(this.contours, image.width * 0.01, 0.05, 10);
+  this.candidates = this.clockwiseCorners(this.candidates);
+  this.candidates = this.notTooNear(this.candidates, 10);
+
+  return this.findMarkers(this.grey, this.candidates, 49);
+};
+
+AR.Detector.prototype.findCandidates = function (contours, minSize, epsilon, minLength) {
+  var candidates = [],
+    len = contours.length,
+    contour, poly, i;
+
+  this.polys = [];
+
+  for (i = 0; i < len; ++i) {
+    contour = contours[i];
+
+    if (contour.length >= minSize) {
+      poly = CV.approxPolyDP(contour, contour.length * epsilon);
+
+      this.polys.push(poly);
+
+      if ((4 === poly.length) && (CV.isContourConvex(poly))) {
+
+        if (CV.minEdgeLength(poly) >= minLength) {
+          candidates.push(poly);
+        }
+      }
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.clockwiseCorners = function (candidates) {
+  var len = candidates.length,
+    dx1, dx2, dy1, dy2, swap, i;
+
+  for (i = 0; i < len; ++i) {
+    dx1 = candidates[i][1].x - candidates[i][0].x;
+    dy1 = candidates[i][1].y - candidates[i][0].y;
+    dx2 = candidates[i][2].x - candidates[i][0].x;
+    dy2 = candidates[i][2].y - candidates[i][0].y;
+
+    if ((dx1 * dy2 - dy1 * dx2) < 0) {
+      swap = candidates[i][1];
+      candidates[i][1] = candidates[i][3];
+      candidates[i][3] = swap;
+    }
+  }
+
+  return candidates;
+};
+
+AR.Detector.prototype.notTooNear = function (candidates, minDist) {
+  var notTooNear = [],
+    len = candidates.length,
+    dist, dx, dy, i, j, k;
+
+  for (i = 0; i < len; ++i) {
+
+    for (j = i + 1; j < len; ++j) {
+      dist = 0;
+
+      for (k = 0; k < 4; ++k) {
+        dx = candidates[i][k].x - candidates[j][k].x;
+        dy = candidates[i][k].y - candidates[j][k].y;
+
+        dist += dx * dx + dy * dy;
+      }
+
+      if ((dist / 4) < (minDist * minDist)) {
+
+        if (CV.perimeter(candidates[i]) < CV.perimeter(candidates[j])) {
+          candidates[i].tooNear = true;
+        } else {
+          candidates[j].tooNear = true;
+        }
+      }
+    }
+  }
+
+  for (i = 0; i < len; ++i) {
+    if (!candidates[i].tooNear) {
+      notTooNear.push(candidates[i]);
+    }
+  }
+
+  return notTooNear;
+};
+
+AR.Detector.prototype.findMarkers = function (imageSrc, candidates, warpSize) {
+  var markers = [],
+    len = candidates.length,
+    candidate, marker, i;
+
+  for (i = 0; i < len; ++i) {
+    candidate = candidates[i];
+
+    CV.warp(imageSrc, this.homography, candidate, warpSize);
+
+    CV.threshold(this.homography, this.homography, CV.otsu(this.homography));
+
+    marker = this.getMarker(this.homography, candidate);
+    if (marker) {
+      markers.push(marker);
+    }
+  }
+
+  return markers;
+};
+
+AR.Detector.prototype.getMarker = function (imageSrc, candidate) {
+  var markSize = this.dictionary.markSize;
+  var width = (imageSrc.width / markSize) >>> 0,
+    minZero = (width * width) >> 1,
+    bits = [],
+    rotations = [],
+    square, inc, i, j;
+
+  for (i = 0; i < markSize; ++i) {
+    inc = (0 === i || (markSize - 1) === i) ? 1 : (markSize - 1);
+
+    for (j = 0; j < markSize; j += inc) {
+      square = {
+        x: j * width,
+        y: i * width,
+        width: width,
+        height: width
+      };
+      if (CV.countNonZero(imageSrc, square) > minZero) {
+        return null;
+      }
+    }
+  }
+
+  for (i = 0; i < markSize - 2; ++i) {
+    bits[i] = [];
+
+    for (j = 0; j < markSize - 2; ++j) {
+      square = {
+        x: (j + 1) * width,
+        y: (i + 1) * width,
+        width: width,
+        height: width
+      };
+
+      bits[i][j] = CV.countNonZero(imageSrc, square) > minZero ? 1 : 0;
+    }
+  }
+
+  rotations[0] = bits;
+
+  var foundMin = null;
+  var rot = 0;
+  for (i = 0; i < 4; i++) {
+    var found = this.dictionary.find(rotations[i]);
+    if (found && (foundMin === null || found.distance < foundMin.distance)) {
+      foundMin = found;
+      rot = i;
+      if (foundMin.distance === 0)
+        break;
+    }
+    rotations[i + 1] = this.rotate(rotations[i]);
+  }
+
+  if (foundMin)
+    return new AR.Marker(foundMin.id, this.rotate2(candidate, 4 - rot), foundMin.distance);
+
+  return null;
+};
+
+AR.Detector.prototype.rotate = function (src) {
+  var dst = [],
+    len = src.length,
+    i, j;
+
+  for (i = 0; i < len; ++i) {
+    dst[i] = [];
+    for (j = 0; j < src[i].length; ++j) {
+      dst[i][j] = src[src[i].length - j - 1][i];
+    }
+  }
+
+  return dst;
+};
+
+AR.Detector.prototype.rotate2 = function (src, rotation) {
+  var dst = [],
+    len = src.length,
+    i;
+
+  for (i = 0; i < len; ++i) {
+    dst[i] = src[(rotation + i) % len];
+  }
+
+  return dst;
+};
+
+window.AR = AR;
+}).call(window);
+</script>
+<script>/* gang.js */
+/* Derselbe Gang, vier Jahre: Das Gerät steht, jemand geht mit einem ausgedruckten Marker, die Klasse sieht s(t).
+   5. k und d gehen · 6. mittlere Geschwindigkeit · 7. v(t) zeichnen · 8. aus v(t) zurück zum Weg.
+   Die Kamera misst nur die Größe des Markers. Gespeichert wird die Liste der Abstände (alle 0,2 s, in cm), nie ein Bild. */
+'use strict';
+const GT = 10, GN = 50, SM = 6;
+const GANGS = () => LS.js('gang.v1', []) || [], gSpei = a => LS.set('gang.v1', JSON.stringify(a.slice(0, 24)));
+/* Ein Gang als Kurzcode: Klasse, Name, 51 Abstände zu je zwei Zeichen */
+const gPack = g => `${g.k}.${code64(g.n)}.${g.p.map(v => Math.max(0, Math.min(1295, v)).toString(36).padStart(2, '0')).join('')}`;
+const gLies = s => { const m = /^([5-8])\.([\w-]*)\.((?:[0-9a-z]{2}){51})$/.exec(s); if (!m) return null; try { return { k: +m[1], n: String(les64(m[2])).slice(0, 40), p: m[3].match(/../g).map(c => parseInt(c, 36)) }; } catch (_) { return null; } };
+const MUSTER = (() => { const S = [[0, 80], [2.5, 230], [4, 230], [6, 420], [6.6, 430], [10, 170]], p = []; for (let i = 0; i <= GN; i++) { const t = i / 5; let j = 0; while (j < S.length - 2 && t > S[j + 1][0]) j++; const u = (t - S[j][0]) / (S[j + 1][0] - S[j][0]); p.push(S[j][1] + (S[j + 1][1] - S[j][1]) * (3 * u * u - 2 * u * u * u)); } return { k: 5, n: 'Mustergang', p: p.map(Math.round), muster: 1 }; })();
+/* Geglätteter Weg in Metern und seine Ableitung */
+const gGlatt = g => { let a = g.p.map(v => v / 100); for (let r = 0; r < 2; r++) a = a.map((_, i) => { let s = 0, n = 0; for (let j = -2; j <= 2; j++) if (a[i + j] != null) { s += a[i + j]; n++; } return s / n; }); return a; };
+const gS = a => t => { const x = Math.max(0, Math.min(GT, t)) * 5, i = Math.min(GN - 1, Math.floor(x)); return a[i] + (a[i + 1] - a[i]) * (x - i); };
+const gV = a => { const s = gS(a); return t => { const u = Math.max(.2, Math.min(GT - .2, t)); return (s(u + .2) - s(u - .2)) / .4; }; };
+let gAkt = 0;
+/* Achsenkreuz: o = {B, H, y0, y1, sy, yl, ny} */
+function gAchsen(o) {
+  const px = t => 40 + t / GT * (o.B - 56), py = v => o.H - 30 - (v - o.y0) / (o.y1 - o.y0) * (o.H - 54); let s = '';
+  for (let t = 0; t <= GT; t++) s += `<path class="gi" d="M${px(t)} ${py(o.y0)}V${py(o.y1)}"/>` + (t && t % 2 === 0 ? `<text x="${px(t)}" y="${py(Math.max(0, o.y0)) + 19}" text-anchor="middle">${t}</text>` : ''); for (let i = Math.ceil(o.y0 / o.sy - 1e-9); i * o.sy <= o.y1 + 1e-9; i++) s += `<path class="gi" d="M${px(0)} ${py(i * o.sy)}H${px(GT)}"/>` + (i ? `<text x="${px(0) - 8}" y="${py(i * o.sy) + 5}" text-anchor="end">${de(i * o.sy, o.sy < 1 ? 1 : 0)}</text>` : '');
+  return { px, py, s: s + `<path class="ax" d="M${px(0)} ${py(0)}H${px(GT)}M${px(0)} ${py(o.y0)}V${py(o.y1)}"/><text x="${px(0) + 7}" y="${py(o.y1) - 8}">${o.yl}</text><text x="${px(GT)}" y="${py(0) - 8}" text-anchor="end">Sekunden</text>` };
+}
+const gPfad = (f, A, a = 0, b = GT) => { let d = '', n = Math.max(2, Math.round((b - a) * 12)); for (let i = 0; i <= n; i++) { const t = a + (b - a) * i / n; d += (d ? 'L' : 'M') + A.px(t).toFixed(1) + ' ' + A.py(f(t)).toFixed(1); } return d; };
+
+function gang(x) {
+  if (x === 'marker') return gMarker(); const m = /^k\/(.+)$/.exec(x); if (m) return gBekommen(gLies(m[1])); const k = /^[5-8]/.test(x) ? +x[0] : +LS.get('gang.k') || 5; LS.set('gang.k', String(k)); ({ 5: g5, 6: g6, 7: g7, 8: g8 })[k](k);
+}
+const gKlassen = k => el('div', { class: 'tab', role: 'group', 'aria-label': 'Klasse' }, ...[5, 6, 7, 8].map(j => el('button', { 'aria-pressed': String(j === k), 'aria-label': j + '. Klasse', onclick: () => { history.replaceState(null, '', '#gang/' + j); route(); } }, j + '.')));
+/* Welcher Gang? Gespeicherte zuerst, sonst der Mustergang */
+const gWahl = neu => { const A = GANGS().concat(MUSTER); if (gAkt >= A.length) gAkt = 0; return [A[gAkt], el('div', { style: 'display:grid;gap:8px' }, el('b', {}, 'Welcher Gang?'), el('div', { class: 'w' }, ...A.map((g, i) => el('button', { 'aria-pressed': String(i === gAkt), style: 'color:inherit' + (i === gAkt ? ';background:var(--t);color:var(--f)' : ''), onclick: () => { gAkt = i; neu(); } }, g.n + (g.k && !g.muster ? ` (${g.k}.)` : '')))))]; };
+const gKopf = (k, t) => kopfz('Derselbe Gang, vier Jahre', `${k}. Klasse: ${t}`);
+
+function gMarker() {
+  const s = new AR.Dictionary('GANG').generateSVG(0), M = $('#marker'); M.innerHTML = s; M.append(el('p', {}, 'Marker für „Derselbe Gang, vier Jahre“, Gym Knittelfeld. In voller Größe drucken (19 cm), der weiße Rand gehört dazu. Glatt auf Karton kleben.')); AUS.push(() => M.replaceChildren());
+  zeig(5, [el('h1', {}, 'Marker'), el('h2', {}, 'Einmal ausdrucken und auf einen Karton kleben.'), el('p', {}, 'Das Quadrat samt weißem Rand ist 19 cm breit. Wer geht, hält es mit beiden Händen vor die Brust, eben und zum Gerät gedreht.')], [el('div', { style: 'width:min(300px,100%);box-shadow:inset 0 0 0 1px var(--li)', html: s }), el('div', { class: 'zl' }, knopf('Drucken', () => print()), weg('Zurück zum Gang', '#gang/5'))]);
+}
+function gBekommen(g) {
+  if (!g) return zeig(0, [el('h1', {}, 'Gang')], [el('h2', {}, 'Dieser Code ist unvollständig.'), weg('Zum Gang', '#gang', '')]);
+  const box = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto' }), a = gGlatt(g); zeig(g.k, [el('h1', {}, g.n || 'Ein Gang'), el('h2', {}, `Ein Gang aus der ${g.k}. Klasse. Er bleibt auf deinem Gerät, bis du ihn löschst.`), el('p', {}, 'In der 6., 7. und 8. Klasse rechnest du mit genau dieser Kurve weiter.')], [box, el('div', { class: 'zl' }, knopf('Behalten', () => { const L = GANGS().filter(b => b.p.join() !== g.p.join()); L.unshift(Object.assign({ t: Date.now() }, g)); gSpei(L); gAkt = 0; location.hash = 'gang/' + (g.k < 8 ? Math.max(6, g.k + (g.k > 5 ? 0 : 1)) : 8); }), weg('Nicht behalten', '#gang', 'li'))]); gBild(box, a);
+}
+function gBild(box, a, mehr) { const mal = () => { const B = box.clientWidth, H = box.clientHeight; if (!B) return; const A = gAchsen({ B, H, y0: 0, y1: Math.max(5, Math.ceil(Math.max(...a) + .2)), sy: 1, yl: 'Meter vom Gerät' }); box.innerHTML = `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Weg-Zeit-Graph">${A.s}<path d="${gPfad(gS(a), A)}" fill="none" stroke="var(--tx)" stroke-width="4.5"/>${mehr ? mehr(A) : ''}</svg>`; }, ro = new ResizeObserver(mal); ro.observe(box); AUS.push(() => ro.disconnect()); mal(); return mal; }
+
+/* ---------- 5. Klasse: gehen ---------- */
+const ZIELE = [[.3, 1], [-.3, 4], [.4, .8], [0, 2], [.2, 1.5], [-.2, 3]];
+function g5(k) {
+  let ziel = ZIELE[LAB.gang || 0], frei = false, P = [], lauf = 0, t0 = 0, jetzt = null, kam = null, vid = null, stroem = null, kal = LS.js('gang.kal', null), raf = 0, uhr = 0, finger = false, roh = 0, front = LS.get('gang.front') !== '0', verlor = 0;
+  const box = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto;min-height:240px' }), unten = el('div', { style: 'display:grid;gap:12px' }), sag = el('p', { class: 'st', style: 'font-size:20px;min-height:28px', 'aria-live': 'polite' }), aufg = el('h2'), zb = el('div', { style: 'display:grid;gap:12px' }), reihe = el('div', { style: 'flex:1;display:flex;gap:14px;min-height:240px' }, box);
+  const mal = () => { const B = box.clientWidth, H = box.clientHeight; if (!B) return; const A = gAchsen({ B, H, y0: 0, y1: SM, sy: 1, yl: 'Meter vom Gerät' }), kl = v => Math.max(0, Math.min(SM, v)); let s = A.s; if (!frei) s += `<path d="M${A.px(0)} ${A.py(ziel[1])}L${A.px(GT)} ${A.py(ziel[1] + ziel[0] * GT)}" stroke="#C23A1E" stroke-width="4" stroke-dasharray="2 9" stroke-linecap="round"/>`; if (P.length) s += `<path class="d" d="${P.map((p, i) => (i ? 'L' : 'M') + A.px(p[0]).toFixed(1) + ' ' + A.py(kl(p[1])).toFixed(1)).join('')}"/>`; if (jetzt != null) s += `<circle cx="${A.px(lauf === 2 ? Math.min(GT, (performance.now() - t0) / 1000) : 0)}" cy="${A.py(kl(jetzt))}" r="10" fill="var(--zg)" stroke="var(--bg)" stroke-width="3"/>`; box.innerHTML = `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Weg-Zeit-Graph">${s}</svg>`; };
+  const ro = new ResizeObserver(mal); ro.observe(box); const text = () => { aufg.textContent = frei ? 'Geh, wie du willst. Bleib einmal stehen und dreh einmal um, dann gibt die Kurve später viel her.' : `Geh diese Gerade: Fang bei ${de(ziel[1], ziel[1] % 1 ? 1 : 0)} m an und geh ${ziel[0] ? `jede Sekunde ${de(Math.abs(ziel[0]))} m ${ziel[0] > 0 ? 'weiter weg' : 'näher'}` : 'keinen Schritt'}.`; };
+  const aus = () => { cancelAnimationFrame(raf); clearTimeout(uhr); if (stroem) stroem.getTracks().forEach(t => t.stop()); stroem = null; }; AUS.push(aus, () => ro.disconnect(), () => { window.GANGSTOPP = null; }); window.GANGSTOPP = () => { if (stroem) { aus(); kam && kam.remove(); kam = null; jetzt = null; lauf = 0; start('Die Kamera ist aus.'); } };
+  /* Erkennen: Größe des Quadrats im Bild. Abstand = kal / Größe */
+  let D = null, C = null, K = null, werte = [];
+  function schau() {
+    raf = requestAnimationFrame(schau); if (!vid || vid.readyState < 2 || vid.currentTime === schau.t) return; schau.t = vid.currentTime; const w = vid.videoWidth, h = vid.videoHeight; if (!w) return; if (!C) { C = document.createElement('canvas'); K = C.getContext('2d', { willReadFrequently: true }); D = new AR.Detector({ dictionaryName: 'GANG', maxHammingDistance: 1 }); } if (C.width !== w || C.height !== h) { C.width = w; C.height = h; }
+    K.drawImage(vid, 0, 0, w, h); const M = D.detect(K.getImageData(0, 0, w, h)).sort((a, b) => gross(b.corners) - gross(a.corners))[0], rk = kam.querySelector('canvas'), q = rk.getContext('2d'); rk.width = w; rk.height = h; 
+    if (M) { roh = gross(M.corners); q.strokeStyle = '#7CF0A8'; q.lineWidth = Math.max(5, w / 120); q.beginPath(); M.corners.forEach((c, i) => i ? q.lineTo(c.x, c.y) : q.moveTo(c.x, c.y)); q.closePath(); q.stroke(); werte.push(roh); if (werte.length > 3) werte.shift(); const g = werte.slice().sort((a, b) => a - b)[werte.length >> 1]; verlor = 0; if (kal && !finger) melde(kal.c * (w / kal.w) / g); } else { roh = 0; verlor++; if (verlor > 5) { werte = []; if (lauf !== 2) { jetzt = null; mal(); } } }
+    if (lauf === 3) kalText();
+  }
+  const gross = c => { const d = i => Math.hypot(c[i].x - c[(i + 1) % 4].x, c[i].y - c[(i + 1) % 4].y); return Math.max((d(0) + d(2)) / 2, (d(1) + d(3)) / 2); };
+  function melde(v) { jetzt = jetzt == null ? v : jetzt + (v - jetzt) * .6; if (lauf === 2) { const t = (performance.now() - t0) / 1000; if (t <= GT + .05) P.push([t, jetzt]); } mal(); }
+  async function kamera() {
+    finger = false; unten.replaceChildren(el('p', {}, 'Die Kamera wird gefragt …')); aus(); try { stroem = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: front ? 'user' : 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } }); } catch (e) { return start(e && e.name === 'NotAllowedError' ? 'Die Kamera ist für diese Seite gesperrt. In Safari links neben der Adresse: Website-Einstellungen, Kamera erlauben.' : 'Hier gibt es keine Kamera, die ich verwenden kann.'); }
+    if (!box.isConnected) return aus(); vid = el('video', { playsinline: true, muted: true, autoplay: true }); vid.muted = true; vid.srcObject = stroem; vid.play().catch(() => { }); if (kam) kam.remove(); kam = el('div', { class: 'kam', style: 'width:min(31%,250px);align-self:flex-start;aspect-ratio:4/3' + (front ? ';transform:scaleX(-1)' : '') }, vid, el('canvas', { class: 'rahm' })); reihe.append(kam); C = null; schau(); kal && kal.f === front ? bereit() : eichen();
+  }
+  function eichen() { lauf = 3; const b = knopf('Jetzt ist es 1 Meter', () => { if (!roh) return; kal = { c: roh, w: vid.videoWidth, f: front }; LS.set('gang.kal', JSON.stringify(kal)); bereit(); }); unten.replaceChildren(sag, el('div', { class: 'zl' }, b, knopf('Andere Kamera', () => { front = !front; LS.set('gang.front', front ? '1' : '0'); kamera(); }, 'li'))); eichen.b = b; kalText(); }
+  function kalText() { sag.textContent = roh ? 'Marker gesehen. Halt ihn genau einen Meter vor das Gerät.' : 'Halt den Marker vor die Kamera. Er muss eben sein, mit weißem Rand rundherum.'; if (eichen.b) eichen.b.disabled = !roh; }
+  function bereit() { lauf = 0; sag.textContent = finger ? 'Zieh den Balken: Er ist dein Abstand zum Gerät.' : 'Alles bereit. Such deinen Startpunkt, der grüne Punkt zeigt, wo du bist.'; unten.replaceChildren(sag, finger ? balken : '', el('div', { class: 'zl' }, knopf(finger ? 'Los' : 'Los, in 3 Sekunden', los), finger ? knopf('Mit der Kamera', kamera, 'li') : knopf('Neu eichen', eichen, 'li'))); mal(); }
+  const balken = el('div', { class: 'sl' }, el('span', {}, 'Abstand'), el('input', { type: 'range', min: 0, max: SM, step: .02, value: 1, 'aria-label': 'Abstand in Metern', oninput() { jetzt = null; melde(+this.value); } }), el('span'));
+  function los() {
+    P = []; lauf = 1; let n = finger ? 1 : 3; const z = () => { if (n > 0) { sag.textContent = n + ' …'; n--; uhr = setTimeout(z, 900); return; } lauf = 2; t0 = performance.now(); sag.textContent = 'Geh!'; tick(); }; unten.replaceChildren(sag, finger ? balken : ''); z();
+    const tick = () => { if (lauf !== 2 || !box.isConnected) return; const t = (performance.now() - t0) / 1000; if (finger) { P.push([Math.min(GT, t), +balken.children[1].value]); mal(); } else sag.textContent = verlor > 12 ? 'Marker verloren! Dreh ihn zum Gerät.' : `Noch ${Math.max(0, Math.ceil(GT - t))} Sekunden`; if (t >= GT) return auswerten(); uhr = setTimeout(tick, finger ? 40 : 120); };
+  }
+  function auswerten() {
+    lauf = 0; let luecke = 0; for (let i = 1; i < P.length; i++) luecke = Math.max(luecke, P[i][0] - P[i - 1][0]); if (P.length < 25 || P[0][0] > 1.2 || P[P.length - 1][0] < GT - 1.2 || luecke > 1.6) { sag.textContent = 'Der Marker war zu lange nicht zu sehen. Noch einmal, etwas näher oder mit mehr Licht.'; return unten.replaceChildren(sag, el('div', { class: 'zl' }, knopf('Noch einmal', bereit))); }
+    const p = []; for (let i = 0, j = 0; i <= GN; i++) { const t = i / 5; while (j < P.length - 2 && P[j + 1][0] < t) j++; const [a, b] = [P[j], P[j + 1]], u = Math.max(0, Math.min(1, (t - a[0]) / Math.max(1e-6, b[0] - a[0]))); p.push(Math.round(100 * (a[1] + (b[1] - a[1]) * u))); }
+    let st = 0, ss = 0, tt = 0, ts = 0; const n = p.length; p.forEach((v, i) => { const t = i / 5, s = v / 100; st += t; ss += s; tt += t * t; ts += t * s; }); const K1 = (n * ts - st * ss) / (n * tt - st * st), D1 = (ss - K1 * st) / n, r = Math.sqrt(p.reduce((a, v, i) => a + (v / 100 - D1 - K1 * i / 5) ** 2, 0) / n), term = `s(t) = ${de(K1, 2)} · t ${D1 < 0 ? '−' : '+'} ${de(Math.abs(D1), 2)}`;
+    const gd = Math.abs(D1 - ziel[1]) < .35, gk = Math.abs(K1 - ziel[0]) < .07, gr = r < .22, h = frei ? hinweis(GRUEN, 'Gespeichert ist noch nichts.', 'Gefällt dir die Kurve? Dann gib ihr einen Namen, sie begleitet euch bis zur Matura.') : gd && gk && gr ? hinweis(GRUEN, 'Gegangen wie gezeichnet.', `Deine Gerade: ${term}. k ist, wie viele Meter pro Sekunde du gehst, d ist dein Startpunkt.`) : hinweis(GELB, !gr ? 'Noch keine Gerade.' : !gd ? 'Der Startpunkt passt nicht.' : Math.abs(K1) > Math.abs(ziel[0]) ? 'Zu schnell.' : 'Zu langsam.', !gr ? 'Gerade heißt: immer gleich schnell. Zähl im Takt mit und mach gleich große Schritte.' : `Verlangt war s(t) = ${de(ziel[0], 1)} · t + ${de(ziel[1], 1)}, gegangen bist du ungefähr ${term}.`);
+    if (!frei && gd && gk && gr) { LAB.gang = ((LAB.gang || 0) + 1) % ZIELE.length; labSpei(); }
+    const d = new Date(), nm = el('input', { class: 'fal', maxlength: 30, value: `${k}. Klasse, ${d.getDate()}.${d.getMonth() + 1}.${d.getFullYear()}`, 'aria-label': 'Name des Gangs' });
+    const beh = el('div', { style: 'display:grid;gap:10px' }, el('label', { style: 'display:grid;gap:6px;font-weight:650' }, 'Name (Klasse und Datum, kein Schülername)', nm), el('div', { class: 'zl' }, knopf('Behalten und teilen', () => { const g = { k, n: nm.value.trim() || 'Gang', p, t: Date.now() }; gSpei([g].concat(GANGS())); gAkt = 0; aus(); gTeilen(g); }), knopf('Noch einmal', () => { if (gd && gk && gr && !frei) { ziel = ZIELE[LAB.gang || 0]; text(); } P = []; bereit(); }, 'li')));
+    unten.replaceChildren(h, beh); mal(); runter(unten);
+  }
+  function start(t) { lauf = 0; unten.replaceChildren(...[t ? el('p', { class: 'st', style: 'color:' + ROT }, t) : null, el('div', { class: 'zl' }, knopf('Kamera starten', kamera), knopf('Mit dem Finger gehen', () => { aus(); if (kam) { kam.remove(); kam = null; } finger = true; jetzt = 1; balken.children[1].value = 1; bereit(); }, 'li')), el('p', { style: 'font-size:16px;color:var(--grau)' }, 'Die Kamera misst nur, wie groß der Marker im Bild ist. Es wird kein Bild gespeichert und nichts verschickt.')].filter(Boolean)); mal(); }
+  text(); zeig(5, [gKopf(5, 'gleichmäßig'), aufg, el('p', {}, 'Stell das Gerät auf einen Tisch, Kamera auf Brusthöhe, davor fünf Meter frei. Auf dem Beamer sieht die Klasse mit.'), el('div', { class: 'zl' }, weg('Marker drucken', '#gang/marker'), knopf('Frei gehen', function () { frei = !frei; this.textContent = frei ? 'Eine Gerade gehen' : 'Frei gehen'; text(); P = []; mal(); }, 'li')), el('div', { class: 'un' }, gKlassen(5))], [reihe, unten]); start();
+}
+function gTeilen(g) { zeig(g.k, [el('h1', {}, g.n), el('h2', {}, 'Alle scannen mit der Kamera-App. Dann hat jedes Gerät der Klasse dieselbe Kurve.'), el('p', {}, 'Im Code stehen nur Klasse, Name des Gangs und 51 Abstände.')], [qrbild(teil('gang/k/' + gPack(g))), el('div', { class: 'zl' }, weg('Weiter zur 6. Klasse', '#gang/6', ''), weg('Noch ein Gang', '#gang/5'))]); }
+
+/* ---------- 6. Klasse: mittlere Geschwindigkeit ---------- */
+function g6(k) {
+  const [g, W] = gWahl(() => g6(k)), a = gGlatt(g), s = gS(a), w = { a: 1, b: 6 }; let ok = false, best = 0; for (let i = 0; i <= 100; i++) for (let j = i + 20; j <= 100; j++) best = Math.max(best, Math.abs(s(j / 10) - s(i / 10)) / (j - i) * 10);
+  const box = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto;min-height:240px' }), wert = el('p', { style: 'font-size:22px;font-weight:750' }), nach = el('div', { style: 'display:grid;gap:12px;min-height:50px', 'aria-live': 'polite' }), m = () => { const [p, q] = [Math.min(w.a, w.b), Math.max(w.a, w.b)]; return q - p > .05 ? (s(q) - s(p)) / (q - p) : null; };
+  zeig(6, [gKopf(6, 'im Mittel'), el('h2', {}, 'Zwischen welchen zwei Zeitpunkten warst du im Mittel am schnellsten? Mindestens zwei Sekunden müssen dazwischenliegen.'), W, gLoesch(g, () => g6(k)), el('div', { class: 'un' }, gKlassen(6))], [wert, box, el('div', { class: 'sl' }, ...['a', 'b'].flatMap(n => { const o = el('output', {}, de(w[n]) + ' s'), i = el('input', { type: 'range', min: 0, max: GT, step: .1, value: w[n], 'aria-label': n === 'a' ? 'erster Zeitpunkt' : 'zweiter Zeitpunkt', oninput() { w[n] = +i.value; o.textContent = de(w[n]) + ' s'; mal(); }, onchange: urteil }); return [el('span', {}, n === 'a' ? 'von' : 'bis'), i, o]; })), nach]);
+  const mal0 = gBild(box, a, A => { const [p, q] = [Math.min(w.a, w.b), Math.max(w.a, w.b)], v = m(), pt = t => `<circle cx="${A.px(t)}" cy="${A.py(s(t))}" r="9" fill="#B26A12" stroke="var(--bg)" stroke-width="3"/>`; return v == null ? pt(p) : `<path d="M${A.px(p)} ${A.py(s(p))}H${A.px(q)}V${A.py(s(q))}" stroke="#B26A12" stroke-width="2.500" stroke-dasharray="2 7" stroke-linecap="round" fill="none"/><path d="M${A.px(p)} ${A.py(s(p))}L${A.px(q)} ${A.py(s(q))}" stroke="#B26A12" stroke-width="5"/>` + pt(p) + pt(q); });
+  function mal() { const v = m(); wert.textContent = v == null ? 'zwei verschiedene Zeitpunkte, bitte' : `im Mittel ${de(v, 2)} Meter pro Sekunde`; mal0(); }
+  function urteil() { const v = m(); if (ok || v == null || Math.abs(w.b - w.a) < 1.95) return; if (Math.abs(v) > best * .97) { ok = true; const [p, q] = [Math.min(w.a, w.b), Math.max(w.a, w.b)]; nach.replaceChildren(hinweis(GRUEN, 'Das ist die schnellste Stelle.', `(${de(s(q), 2)} − ${de(s(p), 2)}) : (${de(q)} − ${de(p)}) ≈ ${de(v, 2)}. ` + (v < 0 ? 'Negativ heißt: zurück zum Gerät. Gefragt war nach dem Tempo, da zählt der Betrag.' : 'Das ist k der Geraden durch die zwei Punkte, der Differenzenquotient.')), el('div', { class: 'zl' }, weg('Ein Jahr später: 7. Klasse', '#gang/7', ''))); runter(nach); } }
+  mal();
+}
+const gLoesch = (g, neu) => g.muster ? null : el('div', { class: 'w' }, weg('Code zeigen', '#gang/k/' + gPack(g)), el('button', { style: 'color:inherit;text-decoration:underline;box-shadow:none', onclick() { if (this.dataset.j) { gSpei(GANGS().filter(b => b.p.join() !== g.p.join())); gAkt = 0; neu(); } else { this.dataset.j = 1; this.textContent = 'Wirklich löschen?'; } } }, 'Diesen Gang löschen'));
+
+/* ---------- 7. Klasse: v(t) zuerst zeichnen ---------- */
+function g7(k) {
+  const [g, W] = gWahl(() => g7(k)), a = gGlatt(g), v = gV(a), N = 200, Y = Math.max(1, Math.ceil(2 * Math.max(...Array.from({ length: 99 }, (_, i) => Math.abs(v((i + 1) / 10))))) / 2), z = new Array(N + 1).fill(null), oben = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto;min-height:170px' }), box = el('div', { class: 'zb', style: 'min-height:200px;flex:1.2' }), unten = el('div', { style: 'display:grid;gap:12px', 'aria-live': 'polite' }); let zieht = null, fertig = false, A = null;
+  const mal = () => { const B = box.clientWidth, H = box.clientHeight; if (!B) return; A = gAchsen({ B, H, y0: -Y, y1: Y, sy: .5, yl: 'Meter pro Sekunde' }); let d = '', an = 0; z.forEach((w, i) => { if (w == null) { an = 0; return; } d += (an ? 'L' : 'M') + A.px(i / N * GT).toFixed(1) + ' ' + A.py(w).toFixed(1); an = 1; }); box.innerHTML = `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Zeichenfläche für die Geschwindigkeit">${A.s}<path class="d" d="${d}"/>${fertig ? `<path class="e" pathLength="1" d="${gPfad(v, A)}"/>` : ''}</svg>`; }, ro = new ResizeObserver(mal); ro.observe(box); AUS.push(() => ro.disconnect());
+  const ort = e => { const b = box.getBoundingClientRect(); return [Math.max(0, Math.min(N, (e.clientX - b.left - 40) / (b.width - 56) * N)), Math.max(-Y, Math.min(Y, -Y + (b.height - 30 - (e.clientY - b.top)) / (b.height - 54) * 2 * Y))]; }, setz = (p, q) => { const i0 = Math.round(Math.min(p[0], q[0])), i1 = Math.round(Math.max(p[0], q[0])); for (let i = i0; i <= i1; i++) z[i] = p[0] === q[0] ? q[1] : p[1] + (q[1] - p[1]) * (i - p[0]) / (q[0] - p[0]); };
+  box.onpointerdown = e => { if (fertig) return; e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (_) { } zieht = ort(e); setz(zieht, zieht); mal(); }; box.onpointermove = e => { if (!zieht) return; const p = ort(e); setz(zieht, p); zieht = p; mal(); }; box.onpointerup = box.onpointercancel = () => { zieht = null; };
+  const kn = el('div', { class: 'zl' }, knopf('Echte Geschwindigkeit zeigen', pruefe), knopf('Neu ansetzen', () => { z.fill(null); mal(); }, 'li'));
+  function pruefe() {
+    const da = z.map((w, i) => w == null ? -1 : i).filter(i => i >= 0); if (da.length < N * .7) return unten.replaceChildren(el('p', { class: 'st' }, 'Zeichne von ganz links bis ganz rechts.'), kn); fertig = true; mal(); let vz = 0, n = 0, st = 0, sn = 0, hw = 0, hz = 0; da.forEach(i => { const w = v(i / N * GT); hw += Math.abs(w); hz += Math.abs(z[i]); if (Math.abs(w) > .2 * Y) { n++; if (Math.sign(w) === Math.sign(z[i])) vz++; } if (Math.abs(w) < .06 * Y) { sn++; if (Math.abs(z[i]) < .2 * Y) st++; } });
+    const f = n && vz / n < .8 ? ['Schau auf das Vorzeichen.', 'Wo die obere Kurve fällt, geht jemand zurück zum Gerät. Dort ist die Geschwindigkeit negativ, der Graph liegt unter der Achse.'] : sn > 8 && st / sn < .6 ? ['Schau auf die Pausen.', 'Wo die obere Kurve waagrecht ist, steht die Person. Dort ist v = 0, egal wie weit weg sie steht.'] : hz < .45 * hw || hz > 2.2 * hw ? ['Die Vorzeichen stimmen, die Höhe noch nicht.', hz < hw ? 'So langsam war niemand unterwegs. Lies oben ab, wie viele Meter in einer Sekunde dazukommen.' : 'So schnell war niemand unterwegs. Lies oben ab, wie viele Meter in einer Sekunde dazukommen.'] : null;
+    unten.replaceChildren(f ? hinweis(GELB, ...f) : hinweis(GRUEN, 'Die Ableitung sitzt.', 'Steil hinauf ist schnell weg, steil hinunter ist schnell zurück, waagrecht ist stehen. v(t) = s ′(t).'), el('div', { class: 'zl' }, weg('Ein Jahr später: 8. Klasse', '#gang/8', ''), knopf('Noch einmal zeichnen', () => g7(k), 'li'))); runter(unten);
+  }
+  unten.append(kn); zeig(7, [gKopf(7, 'im Augenblick'), el('h2', {}, 'Oben siehst du den Weg. Zeichne darunter, wie schnell die Person in jedem Moment war.'), W, gLoesch(g, () => g7(k)), el('div', { class: 'un' }, gKlassen(7))], [oben, box, unten]); gBild(oben, a); mal(); g7.zeichne = f => { for (let i = 0; i <= N; i++) z[i] = f(i / N * GT); mal(); pruefe(); }; g7.v = v;
+}
+
+/* ---------- 8. Klasse: zurück zum Weg ---------- */
+function g8(k) {
+  const [g, W] = gWahl(() => g8(k)), a = gGlatt(g), s = gS(a), v = gV(a), Y = Math.max(1, Math.ceil(2 * Math.max(...Array.from({ length: 99 }, (_, i) => Math.abs(v((i + 1) / 10))))) / 2), D = Array.from({ length: 101 }, (_, i) => s(i / 10) - s(0)), iM = D.reduce((b, w, i) => Math.abs(w) > Math.abs(D[b]) ? i : b, 0); let t = 1, ok = false, zeigS = false, ruehr = false;
+  const box = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto;min-height:240px' }), wert = el('p', { style: 'font-size:22px;font-weight:750' }), nach = el('div', { style: 'display:grid;gap:12px', 'aria-live': 'polite' }), o = el('output'), i = el('input', { type: 'range', min: 0, max: GT, step: .1, value: 1, 'aria-label': 'Zeitpunkt', oninput() { t = +i.value; ruehr = true; mal(); }, onchange: urteil });
+  const mal = () => { const B = box.clientWidth, H = box.clientHeight; if (!B) return; const A = gAchsen({ B, H, y0: -Y, y1: Y, sy: .5, yl: 'Meter pro Sekunde' }), fl = vz => { let d = `M${A.px(0)} ${A.py(0)}`; for (let u = 0; u <= t + 1e-9; u += .05) d += `L${A.px(u).toFixed(1)} ${A.py(vz > 0 ? Math.max(0, v(u)) : Math.min(0, v(u))).toFixed(1)}`; return d + `L${A.px(t)} ${A.py(0)}Z`; }; box.innerHTML = `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="Geschwindigkeit">${A.s}<path d="${fl(1)}" fill="var(--gut)" fill-opacity=".34"/><path d="${fl(-1)}" fill="var(--rot)" fill-opacity=".34"/><path d="${gPfad(v, A)}" fill="none" stroke="var(--tx)" stroke-width="4"/><path d="M${A.px(t)} ${A.py(-Y)}V${A.py(Y)}" stroke="var(--rot)" stroke-width="3"/></svg>`; o.textContent = de(t) + ' s'; const w = s(t) - s(0); wert.textContent = `Fläche bis dahin: ${de(w, 2)} m`; };
+  function urteil() { if (ok || !ruehr || Math.abs(D[Math.round(t * 10)]) < Math.abs(D[iM]) * .985) return; ok = true; const b = el('div', { class: 'zb', style: 'cursor:default;touch-action:auto;min-height:220px' }); nach.replaceChildren(hinweis(GRUEN, 'Dort war die Person am weitesten vom Start.', `Grün zählt dazu, Rot wird abgezogen: ${de(D[iM], 2)} m vom Startpunkt weg. Wo v das Vorzeichen wechselt, kehrt sie um.`, 'Wie weit sie vom Gerät weg war, verrät v nicht. Dafür braucht man den Anfang s(0), die Integrationskonstante. Hier ist die Kurve, die in der 5. Klasse gegangen wurde:'), b, el('div', { class: 'zl' }, weg('Zurück an den Anfang: 5. Klasse', '#gang/5', ''))); gBild(b, a); runter(nach); }
+  zeig(8, [gKopf(8, 'zurück zum Weg'), el('h2', {}, 'Nur die Geschwindigkeit ist übrig. Wann war die Person am weitesten vom Startpunkt weg?'), el('p', {}, 'Schieb den Zeitpunkt. Meter pro Sekunde mal Sekunden sind Meter, also ist die Fläche der Weg.'), W, gLoesch(g, () => g8(k)), el('div', { class: 'un' }, gKlassen(8))], [wert, box, el('div', { class: 'sl' }, el('span', {}, 'bis'), i, o), nach]); const ro = new ResizeObserver(mal); ro.observe(box); AUS.push(() => ro.disconnect()); mal();
+}
+</script>
 <script>
 'use strict';
 const zeile = (a, b, u) => el('li', {}, el('a', { href: u }, el('b', {}, a), el('em', {}, b)));
