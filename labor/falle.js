@@ -11,11 +11,12 @@ const FALLEN = [
   { k: 8, n: 'Stammfunktion', t: 'te', ab: 1, v: ['f(x)', 'F(x)', ''], z: ['6x² − 4x + 1', '6 · x³/3 − 4 · x²/2 + x', '2x³ − 2x² + x'] },
   { k: 0, n: 'Eigene Gleichung', t: 'gl', z: ['', '', ''] }];
 const FALLE = (() => {
-  const P = [-3.7, -2.3, -1.1, -.4, .6, 1.3, 2.7, 4.1], liesZ = (t, s) => { if (t === 'gl') return FAD.lies(s); s = s.replace(/^.*=/, ''); return { t: FAD.schoen(s), f: FAD.term(FAD.norm(s)) }; };
-  const gleich = (t, a, b) => { if (t === 'gl') return FAD.gleich(a, b); let n = 0; for (const x of P) { const u = a.f(x), v = b.f(x); if (!isFinite(u) || !isFinite(v)) continue; n++; if (Math.abs(u - v) > 1e-6 * (1 + Math.abs(u))) return false; } return n > 2; };
+  const P = [-3.7, -2.3, -1.1, -.4, .6, 1.3, 2.7, 4.1], liesZ = (t, s) => { if (t === 'gl') return FAD.lies(s); s = s.replace(/^.*=/, ''); return { t: FAD.schoen(s), f: FAD.term(FAD.norm(s.replace(/\bc\b/gi, '7,3'))) }; };
+  /* kon: Bei einer Stammfunktion darf eine Konstante dazukommen */
+  const gleich = (t, a, b, kon) => { if (t === 'gl') return FAD.gleich(a, b); let n = 0, k = kon ? null : 0; for (const x of P) { const u = a.f(x), v = b.f(x); if (!isFinite(u) || !isFinite(v)) continue; n++; if (k === null) k = u - v; if (Math.abs(u - v - k) > 1e-6 * (1 + Math.abs(u))) return false; } return n > 2; };
   /* Nummern der Zeilen, die nicht aus der vorigen folgen */
-  const risse = (F, z) => { const L = z.map(s => liesZ(F.t, s)), R = []; for (let i = 1; i < L.length; i++) { const vor = F.ab && i === 1 ? liesZ(F.t, F.z[1]) : L[i - 1]; if (!gleich(F.t, vor, L[i])) R.push(i); } return R; };
-  const passt = (F, z, i, s) => gleich(F.t, F.ab && i === 1 ? liesZ(F.t, F.z[1]) : liesZ(F.t, z[i - 1]), liesZ(F.t, s));
+  const risse = (F, z) => { const L = z.map(s => liesZ(F.t, s)), R = []; for (let i = 1; i < L.length; i++) { const vor = F.ab && i === 1 ? liesZ(F.t, F.z[1]) : L[i - 1]; if (!gleich(F.t, vor, L[i], F.k === 8 && i === 1)) R.push(i); } return R; };
+  const passt = (F, z, i, s) => gleich(F.t, F.ab && i === 1 ? liesZ(F.t, F.z[1]) : liesZ(F.t, z[i - 1]), liesZ(F.t, s), F.k === 8 && i === 1);
   const text = (F, i, s) => { const v = F.v ? F.v[i] : ''; return (v ? v + ' = ' : F.t === 'te' && i ? '= ' : '') + s; }; return { liesZ, risse, passt, text };
 })();
 function falle(x) {

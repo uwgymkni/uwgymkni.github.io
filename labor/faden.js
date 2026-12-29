@@ -3,7 +3,7 @@
 'use strict';
 const FAD = (() => {
   const TOL = .006, R = 40, HOCH = '⁰¹²³⁴⁵⁶⁷⁸⁹', F = { sqrt: Math.sqrt, sin: Math.sin, cos: Math.cos, tan: Math.tan, ln: Math.log, log: Math.log10, abs: Math.abs };
-  const norm = s => s.toLowerCase().replace(/[−–]/g, '-').replace(/[·×⋅]/g, '*').replace(/:/g, '/').replace(/[⁰¹²³⁴-⁹]+/g, m => '^' + [...m].map(c => HOCH.indexOf(c)).join('')).replace(/ˣ/g, '^x').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≈/g, '=').replace(/√|wurzel/g, 'sqrt').replace(/\|([^|]+)\|/g, 'abs($1)').replace(/π/g, 'pi').replace(/(\d),(\d)/g, '$1.$2').replace(/x_?[12₁₂](?=\s*[=<>])/g, 'x');
+  const norm = s => s.toLowerCase().replace(/[−–]/g, '-').replace(/[·×⋅]/g, '*').replace(/:/g, '/').replace(/[⁰¹²³⁴-⁹]+/g, m => '^' + [...m].map(c => HOCH.indexOf(c)).join('')).replace(/ˣ/g, '^x').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/≈/g, '=').replace(/√|wurzel/g, 'sqrt').replace(/\|([^|]+)\|/g, 'abs($1)').replace(/π/g, 'pi').replace(/[½⅓⅔¼¾]/g, c => ({ '½': '(1/2)', '⅓': '(1/3)', '⅔': '(2/3)', '¼': '(1/4)', '¾': '(3/4)' })[c]).replace(/(\d),(\d)/g, '$1.$2').replace(/x_?[12₁₂](?=\s*[=<>])/g, 'x');
   const schoen = s => s.trim().replace(/\s+/g, ' ').replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/\s*(≤|≥|=|<|>|≈)\s*/g, ' $1 ').replace(/\^(\d+)/g, (m, z) => [...z].map(c => HOCH[c]).join('')).replace(/\^x/g, 'ˣ').replace(/\*/g, '·').replace(/sqrt|wurzel/gi, '√').replace(/(\S)\s*\+\s*/g, '$1 + ').replace(/([\dxX²³⁰-⁹ˣ)|])\s*[-–−]\s*/g, '$1 − ').replace(/-/g, '−').replace(/\s*·\s*/g, ' · ').trim();
   function term(q) {
     const t = q.replace(/\s+/g, ''); let i = 0; if (!t) throw 0;
@@ -15,11 +15,11 @@ const FAD = (() => {
     const e = E(); if (i < t.length) throw 0; return e;
   }
   function lies(s) {
-    const q = norm(s), m = /^l\s*=\s*\{(.*)\}$/.exec(q.trim()); let teile;
+    s = s.replace(/\s*\|\s*[+\-−–·*:/]\s*[^|]*$/, ''); const q = norm(s), m = /^l\s*=\s*\{(.*)\}$/.exec(q.trim()); let teile;
     if (m) teile = m[1].split(/[;,]/).filter(a => a.trim()).map(a => 'x=' + a); else teile = q.split(/\s*(?:oder|∨|;|,|\sv\s)\s*/).filter(a => a.trim());
     teile = teile.flatMap(a => a.includes('±') ? [a.replace('±', '+'), a.replace('±', '-')] : [a]); if (!teile.length && !m) throw 0;
     const G = teile.map(a => { const k = a.split(/(<=|>=|=|<|>)/); if (k.length !== 3) throw 0; return { f: term(k[0]), g: term(k[2]), r: k[1], fertig: k[0].trim() === 'x' && !/x/.test(k[2]) }; });
-    const L = { p: [], v: [] }; G.map(loes).forEach(l => { l.p.forEach(p => { if (!L.p.some(o => Math.abs(o - p) < 1e-6)) L.p.push(p); }); L.v.push(...l.v); }); L.p.sort((a, b) => a - b); return { t: schoen(s), G, L, fertig: G.every(g => g.fertig) };
+    const L = { p: [], v: [] }; G.map(loes).forEach(l => { l.p.forEach(p => { if (!L.p.some(o => Math.abs(o - p) < 1e-6)) L.p.push(p); }); L.v.push(...l.v); }); L.p.sort((a, b) => a - b); L.G = G; return { t: schoen(s), G, L, fertig: G.every(g => g.fertig) };
   }
   const gilt = (g, x) => { const a = g.f(x), b = g.g(x), e = 1e-7 * (1 + Math.abs(a)); return !isFinite(a) || !isFinite(b) ? false : g.r === '=' ? Math.abs(a - b) <= e : g.r === '<' ? a < b - e : g.r === '>' ? a > b + e : g.r === '<=' ? a <= b + e : a >= b - e; };
   function loes(g) {
@@ -34,28 +34,32 @@ const FAD = (() => {
         else if (k && Math.abs(y) < .01 && Math.abs(y) < Math.abs(V[k - 1]) && Math.abs(y) <= Math.abs(w)) { let a = X(k - 1), b = X(k + 1); for (let j = 0; j < 80; j++) { const c = a + (b - a) / 3, e = b - (b - a) / 3; Math.abs(d(c)) < Math.abs(d(e)) ? b = e : a = c; } if (Math.abs(d((a + b) / 2)) < 1e-10) n.push((a + b) / 2); }
       } else if (g.r.includes('=')) { /* gilt überall, wo beide Seiten definiert sind: an einzelnen Lücken trennen */ const v = [[-1 / 0, 1 / 0, 0, 0]]; V.forEach((y, k) => { if (!isFinite(y)) { const l = v[v.length - 1]; if (l[0] === X(k)) l[0] = X(k); else { l[1] = X(k); v.push([X(k), 1 / 0, 0, 0]); } } }); return { p: [], v: v.filter(w => w[1] > w[0]) }; } else return { p: [], v: [] };
     } else return { p: [], v: gilt(g, 0) ? [[-1 / 0, 1 / 0, 0, 0]] : [] };
-    if (g.r === '=') return { p: n, v: [] }; const B = [...n, ...br].sort((a, b) => a - b), K = [-1 / 0, ...B, 1 / 0], v = [], p = [], zu = g.r.length > 1;
+    if (g.r === '=') { if (!lin && n.length < 6) [1, -1].forEach(s => { let a = s * R, y = d(a); for (let k = 0; k < 800 && n.length < 9; k++) { const b = a * 1.01, w = d(b); if (isFinite(y) && isFinite(w) && y * w < 0) { let p = a, q = b; for (let j = 0; j < 90; j++) { const c = (p + q) / 2; d(c) * y > 0 ? p = c : q = c; } const x = (p + q) / 2; if (Math.abs(d(x)) < 1e-6 * (1 + Math.abs(g.f(x)))) n.push(Math.abs(x - Math.round(x)) < 1e-6 ? Math.round(x) : x); } else if (w === 0 && b !== R) n.push(b); a = b; y = w; } }); return { p: n, v: [] }; } const B = [...n, ...br].sort((a, b) => a - b), K = [-1 / 0, ...B, 1 / 0], v = [], p = [], zu = g.r.length > 1;
     for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1], m = a === -1 / 0 ? (b === 1 / 0 ? 0 : b - 1) : b === 1 / 0 ? a + 1 : (a + b) / 2; if (gilt(g, m)) { const l = v[v.length - 1], ca = zu && n.includes(a), cb = zu && n.includes(b); if (l && l[1] === a && ca) { l[1] = b; l[3] = cb; } else v.push([a, b, ca, cb]); } }
     if (zu) n.forEach(q => { if (!v.some(w => q >= w[0] && q <= w[1])) p.push(q); }); return { p, v };
   }
   const nah = (a, b) => Math.abs(a - b) < Math.max(TOL, 1e-4 * Math.abs(a)), imBand = (L, x) => L.v.some(w => x > w[0] && x < w[1] || x === w[0] && w[2] || x === w[1] && w[3]), drin = (L, x) => L.p.some(p => nah(p, x)) || imBand(L, x);
   const zahl = n => { const r = Math.round(n * 100) / 100; return (Object.is(r, -0) ? '0' : String(r)).replace('.', ',').replace('-', '−'); };
   function stuecke(A, B, lo, hi) { const K = [lo, hi]; [A, B].forEach(L => L.v.forEach(w => [w[0], w[1]].forEach(e => { if (e > lo && e < hi) K.push(e); }))); K.sort((a, b) => a - b); const S = []; for (let i = 0; i < K.length - 1; i++) { const a = K[i], b = K[i + 1]; if (b - a < TOL) continue; const m = (a + b) / 2, u = imBand(A, m), l = imBand(B, m), s = u && l ? 'h' : u ? 'w' : l ? 'd' : ''; if (!s) continue; const z = S[S.length - 1]; if (z && z.s === s && z.b === a) z.b = b; else S.push({ a, b, s }); } return S; }
-  const wechsel = (A, B) => { const s = stuecke(A, B, -R, R); return { weg: A.p.filter(p => !drin(B, p)), dazu: B.p.filter(p => !drin(A, p)), bw: s.filter(q => q.s === 'w'), bd: s.filter(q => q.s === 'd') }; };
+  /* Ein Punkt, den die Suche übersehen hat (weit draußen, doppelte Lösung), gilt, wenn er die Zeile erfüllt */
+  const erf = (L, x) => (L.G || []).some(g => gilt(g, x));
+  /* Randpunkte: aus < darf nicht ≤ werden */
+  const rand = (L, x) => L.p.some(p => nah(p, x)) || L.v.some(w => nah(w[0], x) ? w[2] : nah(w[1], x) ? w[3] : x > w[0] && x < w[1]);
+  const wechsel = (A, B) => { const s = stuecke(A, B, -R, R), E = []; [A, B].forEach(L => L.v.forEach(w => [w[0], w[1]].forEach(e => { e = Math.round(e * 1e9) / 1e9; if (isFinite(e) && !E.some(o => nah(o, e))) E.push(e); }))); return { weg: A.p.filter(p => !drin(B, p) && !erf(B, p)).concat(E.filter(e => rand(A, e) && !rand(B, e))), dazu: B.p.filter(p => !drin(A, p) && !erf(A, p)).concat(E.filter(e => !rand(A, e) && rand(B, e))), bw: s.filter(q => q.s === 'w'), bd: s.filter(q => q.s === 'd') }; };
   const gleich = (A, B) => { const w = wechsel(A.L, B.L); return !(w.weg.length || w.dazu.length || w.bw.length || w.bd.length); };
-  const echt = (Z, i, x) => { for (let j = 0; j <= i; j++) if (!drin(Z[j].L, x)) return false; return true; };
+  const echt = (Z, i, x) => { for (let j = 0; j <= i; j++) if (!drin(Z[j].L, x) && !erf(Z[j].L, x)) return false; return true; };
   const probe = (z, x) => { const g = z.G.find(q => gilt(q, x)) || (z.G.length === 1 ? z.G[0] : null); if (!g) return null; const a = g.f(x), b = g.g(x); return isFinite(a) && isFinite(b) ? zahl(a) + '\u00a0' + g.r.replace('<=', '≤').replace('>=', '≥') + '\u00a0' + zahl(b) : null; };
-  const allesHeil = Z => { const i = Z.length - 1, L = Z[i].L; return Z[0].L.p.every(p => echt(Z, i, p)) && L.p.every(p => echt(Z, i, p)) && !stuecke(Z[0].L, L, -R, R).some(q => q.s !== 'h'); };
+  const allesHeil = Z => { const i = Z.length - 1, L = Z[i].L; return Z[0].L.p.every(p => echt(Z, i, p)) && L.p.every(p => echt(Z, i, p)) && !stuecke(Z[0].L, L, -R, R).some(q => q.s !== 'h') && (!L.v.length || gleich(Z[0], Z[i])); };
   /* [Überschrift, Satz, Art]: Art g = gut, r = Riss, x = Zusatzlösung, f = fertig */
   function satz(Z) {
     const i = Z.length - 1; if (i < 0) return ['Deine Gleichung', 'Schreib sie rechts hin, zum Beispiel 2x + 1 = 7.', 'g'];
-    const band = Z[0].L.v.length > 0, L = Z[i].L; if (!i) return band ? ['Das Band', 'zeigt alle Lösungen. Schreib die nächste Zeile deiner Rechnung.', 'g'] : L.p.length ? [L.p.length > 1 ? L.p.length + ' Punkte' : 'Ein Punkt', (L.p.length > 1 ? 'Jeder ist eine Lösung. Wie sie heißen,' : 'Das ist die Lösung. Wie sie heißt,') + ' steht erst am Schluss da. Schreib die nächste Zeile deiner Rechnung.', 'g'] : ['Keine Lösung', 'Zwischen −40 und 40 gibt es keine.', 'g'];
+    const band = Z[0].L.v.length > 0, L = Z[i].L; if (!i) return band ? ['Das Band', 'zeigt alle Lösungen. Schreib die nächste Zeile deiner Rechnung.', 'g'] : L.p.length ? [L.p.length > 1 ? L.p.length + ' Punkte' : 'Ein Punkt', (L.p.length > 1 ? 'Jeder ist eine Lösung. Wie sie heißen,' : 'Das ist die Lösung. Wie sie heißt,') + ' steht erst am Schluss da. Schreib die nächste Zeile deiner Rechnung.', 'g'] : ['Keine Lösung in Sicht', 'Zwischen −40 und 40 gibt es keine. Weiter draußen schaue ich nur grob nach.', 'g'];
     const w = wechsel(Z[i - 1].L, L); w.weg.sort((a, b) => Math.abs(a) - Math.abs(b)); w.dazu.sort((a, b) => Math.abs(a) - Math.abs(b)); const o = 'Zeile ' + i, u = 'Zeile ' + (i + 1);
     /* In der nächsten Zeile richtiggestellt: kein neuer Riss, aber der Fehler steht noch da */
     const vor = i > 1 && wechsel(Z[0].L, Z[i - 1].L); if (vor && (vor.weg.length || vor.bw.length) && gleich(Z[0], Z[i])) { let k = 1; while (gleich(Z[0], Z[k])) k++; return ['Wieder richtig', `${u} hat dieselben Lösungen wie die Angabe. Der Fehler steht noch in Zeile ${k + 1}.`, 'r']; }
     const mit = x => { const a = probe(Z[i - 1], x), b = probe(Z[i], x); return a && b ? `Probe${band ? ' mit ' + zahl(x) : ''}: ${o} ergibt ${a}, ${u} ergibt ${b}.` : ''; };
     if (!w.weg.length && !w.bw.length && w.dazu.length + w.bd.length && w.dazu.every(x => drin(Z[0].L, x)) && w.bd.every(q => drin(Z[0].L, (q.a + q.b) / 2))) return ['Wieder da', `Was oben verloren ging, ist zurück. Aus ${o} folgt ${u} aber nicht.`, 'r'];
-    if (w.bw.length || w.bd.length) { const q = w.bw[0] || w.bd[0]; let x = q.a < 0 && q.b > 0 ? 0 : q.a >= 0 ? Math.ceil(q.a + .01) : Math.floor(q.b - .01); if (x <= q.a || x >= q.b) x = (q.a + q.b) / 2; return [w.bw.length && w.bd.length ? 'Das Band kippt' : w.bw.length ? 'Das Band reißt' : 'Das Band wird zu breit', mit(x), 'r']; }
+    if (w.bw.length || w.bd.length) { const q = w.bw[0] || w.bd[0]; let x = q.a < 0 && q.b > 0 ? 0 : q.a >= 0 ? Math.ceil(q.a + .01) : Math.floor(q.b - .01); if (x <= q.a || x >= q.b) x = (q.a + q.b) / 2; const an = (w.bw[0] ? L : Z[i - 1].L).p, y = [x, x + 1, x - 1, x + 2, x - 2, (q.a + q.b) / 2, (3 * q.a + q.b) / 4].find(y => y > q.a && y < q.b && !an.some(p => nah(p, y))); if (y != null) x = y; return [w.bw.length && w.bd.length ? 'Das Band kippt' : w.bw.length ? 'Das Band reißt' : 'Das Band wird zu breit', mit(x), 'r']; }
     if (w.weg.length && w.dazu.length) return ['Der Faden reißt', 'Die Lösung springt. ' + mit(w.weg[0]), 'r'];
     if (w.weg.length) { if (w.weg.every(x => !echt(Z, i - 1, x))) return [Z[i].fertig && allesHeil(Z) ? 'Fertig' : 'Faden abgeschnitten', 'Der zusätzliche Faden ist weg, dafür ist die Probe da.', allesHeil(Z) && Z[i].fertig ? 'f' : 'g']; return [w.weg.length > 1 ? 'Fäden reißen' : 'Ein Faden reißt', `${u} verliert ${w.weg.length > 1 ? 'Lösungen' : 'eine Lösung'}. ` + mit(w.weg[0]), 'r']; }
     if (w.dazu.length) return ['Ein Faden kommt dazu', `${u} hat eine Lösung, die ${o} nicht hat. ` + mit(w.dazu[0]), 'x'];
