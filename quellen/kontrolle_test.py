@@ -26,6 +26,9 @@ async def main():
       # Überspringen wertet, was schon dasteht
       await g.goto('about:blank'); await g.goto(B+f'{k}-lernen/#karte'); await w(300)
       r=await ev(f"""(()=>{{const x=GEN.find(q=>{{const a=q.f(2);return a.f&&a.f.length===1&&typeof a.f[0].v==='number'&&Number.isInteger(a.f[0].v)&&a.f[0].v>9&&a.f[0].v<999&&!a.fig}});vUeben([x],{{probe:1,titel:'x',zur:'probe',k:3}});return 1}})()"""); await w(200)
+    # 7.1 Geh den Graphen: im Vorlauf wird nichts aufgezeichnet, Abbrechen räumt auf, der Graph beginnt bei 0 am Startpunkt
+    await g.goto('about:blank'); await g.goto(B+'4-lernen/#karte'); await w(300)
+    r=await ev("""(()=>{const x=SC.find(q=>q.k==7&&q.i==1),kn=x.ui(x.st).find(u=>u[0]=='btn')[2],A={redraw(){},commit(){}},s={...x.st,l:2,y:0};kn(s,A);const a=[s.t,s.y];x.tick(2.5,s,A);const b=[s.S.length,x.draw(s).includes('>1</text>')];kn(s,A);const c=[s.a,s.t,s.S.length];kn(s,A);for(let i=0;i<900;i++)x.tick(1/60,s,A);return JSON.stringify([a,b,c,s.f,s.a,s.S[0][0]<.05,s.S[0][1]])})()"""); assert r=='[[-3,9],[0,true],[0,0,0],1,0,true,9]',r
     # Minus nach einer falschen Antwort: 5 falsch, dann − und 8 gibt −8
     for k,(z,m,q) in {2:('[data-u=z%s]','[data-u=z−]','[data-u=p]'),3:('[data-u=z%s]','[data-u=z−]','[data-u=p]'),4:('[data-u=z%s]','[data-u=z−]','[data-u=p]')}.items():
       await g.goto('about:blank'); await g.goto(B+f'{k}-lernen/#karte'); await w(300)

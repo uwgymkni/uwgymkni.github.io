@@ -199,3 +199,10 @@ MEHR.update({'4-lernen':L4,'4-ueben':U4})
 LUPE = [('Lupe neben den Zahlen', """class="fig" viewBox="0 0 ${w} ${h}" role""", """class="fig" viewBox="${gr?`-8 0 ${w+16} ${h+14}`:`0 0 ${w} ${h}`}" role"""),
     ('Lupe neben den Zahlen 2', """${o}<g class="lup"><circle""", """${o}<g class="lup"${gr?' transform="translate(8 14)"':''}><circle""")]
 for m in ('4-lernen','4-ueben'): MEHR[m] = MEHR[m] + LUPE
+
+# 7.1 Geh den Graphen: drei Sekunden Vorlauf (t läuft von -3 bis 0), damit der Finger rechtzeitig auf der Figur ist (Wunsch vom 29.12.2026)
+VORLAUF = [('7.1: Vorlauf beginnt', "else{s.a=1;s.t=0;s.S=[];s.f=0;s.ab=9}", "else{s.a=1;s.t=-3;s.S=[];s.f=0;s.ab=9;s.y=GEH[s.l].P[0][1]}"),
+ ('7.1: im Vorlauf nichts aufzeichnen', "s.t+=d;const P=GEH[s.l].P,E=P.at(-1)[0];", "s.t+=d;if(s.t<0)return 1;const P=GEH[s.l].P,E=P.at(-1)[0];"),
+ ('7.1: Zahlen und Startpunkt', "if(s.a)o+=X.l(g.x(s.t),650,g.x(s.t),320,'so w2');", "if(s.a){const t=Math.max(s.t,0);o+=X.l(g.x(t),650,g.x(t),320,'so w2');if(s.t<.8)o+=`<text x=\"${s.y<5?780:250}\" y=\"200\" font-size=\"130\" font-weight=\"800\" text-anchor=\"middle\" class=\"fi\">${s.t<0?Math.ceil(-s.t):'Los!'}</text>`;if(s.t<0)o+=X.c(g.x(0),g.y(s.y),11,'fr si w2')+X.s(600,290,'Finger auf die Figur!','fw',27)}"),
+ ('7.1: Urteil nicht über der Linie', "o+=X.s(720,380,s.ab<=.5?", "o+=X.s(600,290,s.ab<=.5?")]
+for m in ('4-lernen','4-ueben'): MEHR[m] = MEHR[m] + VORLAUF
